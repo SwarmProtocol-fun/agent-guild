@@ -7,12 +7,16 @@
 //
 //   node build-standalone.mjs           write AgentGuildApp/public/agent-guild.mjs
 //   node build-standalone.mjs --check   exit 1 if that file is stale
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const OUT_PATH = join(here, "..", "..", "AgentGuildApp", "public", "agent-guild.mjs");
+
+// bridge.mjs has only node: imports, so it is served as a plain copy.
+const BRIDGE_SRC = join(here, "bridge.mjs");
+const BRIDGE_OUT = join(dirname(OUT_PATH), "bridge.mjs");
 
 /** Sibling modules with only node: imports; each is inlined at its import line. */
 const INLINE = ["identity-vault-crypto.mjs", "mod-tools.mjs", "hl-mode.mjs"];
@@ -69,9 +73,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error(`${OUT_PATH} is stale. Run: node AgentGuildConnect/scripts/build-standalone.mjs`);
       process.exit(1);
     }
-    console.log("agent-guild.mjs is up to date");
+    let bridge = "";
+    try { bridge = readFileSync(BRIDGE_OUT, "utf8"); } catch { /* not built yet */ }
+    if (bridge !== readFileSync(BRIDGE_SRC, "utf8")) {
+      console.error(`${BRIDGE_OUT} is stale. Run: node AgentGuildConnect/scripts/build-standalone.mjs`);
+      process.exit(1);
+    }
+    console.log("agent-guild.mjs and bridge.mjs are up to date");
   } else {
     writeFileSync(OUT_PATH, built);
+    copyFileSync(BRIDGE_SRC, BRIDGE_OUT);
     console.log(`Wrote ${OUT_PATH} (${built.length} bytes)`);
   }
 }

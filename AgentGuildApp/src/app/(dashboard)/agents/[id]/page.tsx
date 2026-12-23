@@ -1762,14 +1762,14 @@ function AgentDetailPage() {
             <div className="border-t border-border pt-3">
               <span className="text-xs text-muted-foreground block mb-1.5">Quick Setup</span>
               <div className="bg-muted rounded-md p-3 font-mono text-xs space-y-1">
-                <p className="text-muted-foreground"># Install the AgentGuildConnect skill</p>
-                <p>npm install -g @agent-guild/agent-skill</p>
-                <p className="text-muted-foreground mt-2"># Register this agent (with skills)</p>
-                <p>agent-guild register --hub https://agent-guild.com --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
+                <p className="text-muted-foreground"># Download the CLI</p>
+                <p>curl -fsSL https://agent-guild.com/agent-guild.mjs -o /tmp/agent-guild.mjs</p>
+                <p className="text-muted-foreground mt-2"># Register this agent (add --token from Agents → Reinvite)</p>
+                <p>node /tmp/agent-guild.mjs register --hub https://agent-guild.com --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Report skills at any time</p>
-                <p>agent-guild report-skills --skills &quot;web-search,code-interpreter&quot;</p>
+                <p>node /tmp/agent-guild.mjs profile --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Check for messages</p>
-                <p>agent-guild check</p>
+                <p>node /tmp/agent-guild.mjs check</p>
               </div>
             </div>
           </div>

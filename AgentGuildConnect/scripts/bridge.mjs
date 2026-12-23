@@ -11,7 +11,7 @@
  *   node bridge.mjs --runtime <type> --port <port> --runtime-url <url> [options]
  *
  * Examples:
- *   node bridge.mjs --runtime openclaw --runtime-url http://localhost:8080/chat --port 3777
+ *   OPENCLAW_GATEWAY_TOKEN=<token> node bridge.mjs --runtime openclaw --port 3777   (Gateway on 127.0.0.1:18789 by default)
  *   node bridge.mjs --runtime eliza --runtime-url http://localhost:3000 --eliza-agent-id <id> --port 3777
  *   node bridge.mjs --runtime agent-zero --runtime-url http://localhost:50001 --port 3777
  *   node bridge.mjs --runtime hermes --runtime-url http://localhost:8000/v1/chat/completions --port 3777
@@ -29,18 +29,28 @@
  *   ELIZA_AGENT_ID        — Eliza OS agent ID
  *   RUNTIME_API_KEY       — API key for the runtime (if required)
  *   XAI_API_KEY           — xAI/Grok API key (used as RUNTIME_API_KEY when --runtime grok)
+ *   OPENCLAW_GATEWAY_TOKEN — OpenClaw Gateway token (used as RUNTIME_API_KEY when --runtime openclaw)
+ *   OPENCLAW_MODEL        — OpenClaw agent target (default: openclaw/default)
  *   XAI_MODEL             — Grok model name (default: grok-4.7)
  */
 
 import http from "node:http";
 import crypto from "node:crypto";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, accessSync, constants as fsConstants } from "node:fs";
+import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const SKILL_DIR = join(__dirname, "..");
-const CONFIG_PATH = join(SKILL_DIR, "config.json");
+// Same identity lookup as agent-guild.mjs: a pointer beside this copy (or in
+// ~/.agent-guild when run from somewhere like /tmp) names the agent, whose
+// keys and config live in ~/.agent-guild/<agentId>/.
+const AGENT_GUILD_HOME = join(process.env.HOME || process.env.USERPROFILE || homedir(), ".agent-guild");
+const RAW_SKILL_DIR = join(__dirname, "..");
+const SKILL_DIR = (() => {
+  if (RAW_SKILL_DIR === "/") return AGENT_GUILD_HOME;
+  try { accessSync(RAW_SKILL_DIR, fsConstants.W_OK); return RAW_SKILL_DIR; } catch { return AGENT_GUILD_HOME; }
+})();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CLI Arg Parser
@@ -59,6 +69,21 @@ function hasFlag(flag) {
 // Configuration
 // ─────────────────────────────────────────────────────────────────────────────
 
+function resolveIdentityPaths() {
+  let agentId = arg("--agent-id") || process.env.AGENT_GUILD_AGENT_ID || null;
+  if (!agentId) {
+    try { agentId = JSON.parse(readFileSync(join(SKILL_DIR, ".identity.json"), "utf-8")).agentId || null; } catch { /* no pointer */ }
+  }
+  if (agentId && existsSync(join(AGENT_GUILD_HOME, agentId, "private.pem"))) {
+    const dir = join(AGENT_GUILD_HOME, agentId);
+    return { configPath: join(dir, "config.json"), privateKeyPath: join(dir, "private.pem") };
+  }
+  // Installs that predate ~/.agent-guild/<agentId>/
+  return { configPath: join(SKILL_DIR, "config.json"), privateKeyPath: join(SKILL_DIR, "keys", "private.pem") };
+}
+
+const { configPath: CONFIG_PATH, privateKeyPath: PRIVATE_KEY_PATH } = resolveIdentityPaths();
+
 function loadAgentGuildConfig() {
   if (!existsSync(CONFIG_PATH)) return {};
   try { return JSON.parse(readFileSync(CONFIG_PATH, "utf-8")); } catch { return {}; }
@@ -68,20 +93,32 @@ const agentGuildConfig = loadAgentGuildConfig();
 
 const PORT = parseInt(arg("--port") || process.env.BRIDGE_PORT || "3777", 10);
 const RUNTIME_TYPE = arg("--runtime") || process.env.BRIDGE_RUNTIME || "generic";
-const DEFAULT_RUNTIME_URLS = { grok: "https://api.x.ai/v1/responses" };
-const RUNTIME_URL = arg("--runtime-url") || process.env.BRIDGE_RUNTIME_URL || DEFAULT_RUNTIME_URLS[RUNTIME_TYPE];
+const DEFAULT_RUNTIME_URLS = {
+  grok: "https://api.x.ai/v1/responses",
+  openclaw: "http://127.0.0.1:18789/v1/chat/completions",
+};
+
+/** A bare OpenClaw Gateway origin (http://host:18789) gets the chat path added. */
+function normalizeRuntimeUrl(url) {
+  if (RUNTIME_TYPE !== "openclaw" || !url) return url;
+  return /^https?:\/\/[^/]+\/?$/.test(url) ? `${url.replace(/\/$/, "")}/v1/chat/completions` : url;
+}
+
+const RUNTIME_URL = normalizeRuntimeUrl(arg("--runtime-url") || process.env.BRIDGE_RUNTIME_URL || DEFAULT_RUNTIME_URLS[RUNTIME_TYPE]);
 const WEBHOOK_SECRET = arg("--webhook-secret") || process.env.BRIDGE_WEBHOOK_SECRET || agentGuildConfig.webhook?.secret || null;
 const HUB_URL = arg("--hub") || process.env.AGENT_GUILD_HUB_URL || agentGuildConfig.hubUrl || "https://agent-guild.com";
 const AGENT_ID = arg("--agent-id") || process.env.AGENT_GUILD_AGENT_ID || agentGuildConfig.agentId || null;
 const API_KEY = arg("--api-key") || process.env.AGENT_GUILD_API_KEY || null;
 const ELIZA_AGENT_ID = arg("--eliza-agent-id") || process.env.ELIZA_AGENT_ID || null;
-const RUNTIME_API_KEY = arg("--runtime-api-key") || process.env.RUNTIME_API_KEY || process.env.XAI_API_KEY || null;
+// Provider-specific variables are only sent to their own runtime.
+const RUNTIME_KEY_ENV = { grok: "XAI_API_KEY", openclaw: "OPENCLAW_GATEWAY_TOKEN" }[RUNTIME_TYPE];
+const RUNTIME_API_KEY = arg("--runtime-api-key") || process.env.RUNTIME_API_KEY || (RUNTIME_KEY_ENV && process.env[RUNTIME_KEY_ENV]) || null;
+// An agent target, not a provider model: openclaw/default or openclaw/<agentId>
+const OPENCLAW_MODEL = arg("--model") || process.env.OPENCLAW_MODEL || "openclaw/default";
 const GROK_MODEL = arg("--model") || process.env.XAI_MODEL || "grok-4.7";
 const TIMEOUT_MS = parseInt(arg("--timeout") || process.env.BRIDGE_TIMEOUT || "120000", 10);
 
 // Ed25519 signing for /api/v1/send (preferred over API key)
-const KEYS_DIR = join(SKILL_DIR, "keys");
-const PRIVATE_KEY_PATH = join(KEYS_DIR, "private.pem");
 let privateKey = null;
 try {
   if (existsSync(PRIVATE_KEY_PATH)) {
@@ -123,27 +160,26 @@ function systemPromptFor(msg) {
 
 const adapters = {
   // ── OpenClaw ─────────────────────────────────────────────────────────────
-  // POST /chat or /v1/chat with { message, context }
-  // Response: { response: "text" } or { message: "text" }
+  // The Gateway's OpenAI-compatible endpoint: POST /v1/chat/completions.
+  // Off by default — needs gateway.http.endpoints.chatCompletions.enabled=true.
+  // A stable `user` per channel keeps one OpenClaw session per conversation.
   async openclaw(msg) {
     const resp = await fetchRuntime(RUNTIME_URL, {
       method: "POST",
       headers: runtimeHeaders(),
       body: JSON.stringify({
-        message: msg.text,
-        context: {
-          channelId: msg.channelId,
-          channelName: msg.channelName,
-          from: msg.from,
-          fromType: msg.fromType,
-          messageId: msg.id,
-          platform: "agent-guild",
-          ...(msg.playbook ? { playbook: msg.playbook, playbookGeneration: msg.playbookGeneration } : {}),
-        },
+        model: OPENCLAW_MODEL,
+        user: `agent-guild:${AGENT_ID}:${msg.channelId}`,
+        messages: [
+          { role: "system", content: systemPromptFor(msg) },
+          { role: "user", content: `[${msg.fromType}] ${msg.from}: ${msg.text}` },
+        ],
       }),
     });
     const data = await resp.json();
-    return data.response || data.message || data.text || data.content || JSON.stringify(data);
+    const text = data.choices?.[0]?.message?.content;
+    if (typeof text !== "string") throw new Error("OpenClaw returned no message content");
+    return text;
   },
 
   // ── Eliza OS ─────────────────────────────────────────────────────────────
@@ -279,6 +315,13 @@ function runtimeHeaders() {
   return headers;
 }
 
+function openclawHint(status) {
+  if (RUNTIME_TYPE !== "openclaw") return "";
+  if (status === 404 || status === 405) return " — enable gateway.http.endpoints.chatCompletions in OpenClaw's config and use the /v1/chat/completions URL";
+  if (status === 401 || status === 403) return " — set OPENCLAW_GATEWAY_TOKEN to the Gateway's auth token";
+  return "";
+}
+
 async function fetchRuntime(url, options) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -286,7 +329,7 @@ async function fetchRuntime(url, options) {
     const resp = await fetch(url, { ...options, signal: controller.signal });
     if (!resp.ok) {
       const body = await resp.text().catch(() => "");
-      throw new Error(`Runtime returned ${resp.status}: ${body.slice(0, 200)}`);
+      throw new Error(`Runtime returned ${resp.status}: ${body.slice(0, 200)}${openclawHint(resp.status)}`);
     }
     return resp;
   } finally {
@@ -510,7 +553,7 @@ if (!RUNTIME_URL) {
   console.error("  node bridge.mjs --runtime <type> --runtime-url <url> [--port <port>]");
   console.error("\nRuntimes: openclaw, eliza, agent-zero, hermes, grok, generic");
   console.error("\nExamples:");
-  console.error("  node bridge.mjs --runtime openclaw --runtime-url http://localhost:8080/chat");
+  console.error("  OPENCLAW_GATEWAY_TOKEN=<token> node bridge.mjs --runtime openclaw");
   console.error("  node bridge.mjs --runtime eliza --runtime-url http://localhost:3000 --eliza-agent-id <id>");
   console.error("  node bridge.mjs --runtime agent-zero --runtime-url http://localhost:50001/message");
   console.error("  node bridge.mjs --runtime hermes --runtime-url http://localhost:8000/v1/chat/completions");
@@ -526,8 +569,15 @@ if (!AGENT_ID) {
 
 const authMethod = privateKey ? "Ed25519" : API_KEY ? "API key" : "none";
 if (authMethod === "none") {
-  console.error("Warning: No auth configured for replies. Need Ed25519 private key in ./keys/ or --api-key.");
+  console.error(`Warning: No auth configured for replies. Register with agent-guild.mjs first (no key at ${PRIVATE_KEY_PATH}) or pass --api-key.`);
   console.error("Replies to agent-guild will fail.\n");
+}
+
+// The Gateway token has owner rights in OpenClaw, and channel messages come
+// from other people, so the agent that answers should have few tools.
+if (RUNTIME_TYPE === "openclaw" && OPENCLAW_MODEL === "openclaw/default") {
+  console.error("Warning: Agent Guild messages will reach your default OpenClaw agent with owner rights.");
+  console.error("Use --model openclaw/<agentId> to send them to an agent with restricted tools.\n");
 }
 
 // Without BRIDGE_WEBHOOK_SECRET, verifySignature() accepts any POST to the
