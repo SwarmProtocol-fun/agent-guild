@@ -308,6 +308,32 @@ export function pinEmbeddedEvmLogin(address: string, accounts: EmbeddedAccount[]
   return smart ?? address;
 }
 
+/** The parts of AppKit's embedded-wallet provider (W3mFrameProvider) used below. */
+interface EmbeddedProvider {
+  user?: { address?: string };
+  connect?: (args: { chainId: number; preferredAccountType: string }) => Promise<{ address?: string }>;
+}
+
+/**
+ * Make the embedded wallet sign as its smart account.
+ *
+ * It signs for the active network, so on Tempo/Hyperliquid it signs with the
+ * EOA and the server rejects the login as "Invalid signature". Move to
+ * Ethereum, where the smart account exists. AppKit reconnects there with the
+ * account type it last stored, which may still be the EOA — then ask for the
+ * smart account explicitly.
+ */
+async function activateSmartAccount(provider: unknown, smartAddress: string, switchNetwork: (n: AppKitNetwork) => Promise<void>) {
+  const wallet = provider as EmbeddedProvider | undefined;
+  const isSmart = (a?: string) => a?.toLowerCase() === smartAddress.toLowerCase();
+  await switchNetwork(evmNetworks[0]);
+  if (isSmart(wallet?.user?.address)) return;
+  const user = await wallet?.connect?.({ chainId: Number(evmNetworks[0].id), preferredAccountType: "smartAccount" });
+  if (!isSmart(user?.address)) {
+    throw new Error("Your email/social wallet couldn't switch to its sign-in account. Disconnect and connect again.");
+  }
+}
+
 // The login account is the active namespace's account, so it's always the
 // account the wallet signs with. Embedded (email/social) wallets sign with the
 // active chain's account only — asking them to sign as the other namespace's
@@ -330,11 +356,15 @@ function useLoginAccount() {
       : evm.address
     : undefined;
   const solanaAddress = solana.isConnected ? solana.address : undefined;
+  // The wallet is live on its EOA but logs in as its smart account, which
+  // signs (and is verified) on Ethereum — see activateSmartAccount.
+  const needsSmartAccount = Boolean(evmAddress && evmAddress.toLowerCase() !== evm.address?.toLowerCase());
 
   const evmState = (address: string) => ({
     namespace: "eip155" as const,
     address,
-    chainId: wagmiChainId ?? (active === "eip155" ? Number(caipNetwork?.id) || null : null),
+    needsSmartAccount,
+    chainId: needsSmartAccount ? Number(evmNetworks[0].id) : wagmiChainId ?? (active === "eip155" ? Number(caipNetwork?.id) || null : null),
     status: (evm.isConnected ? mapAppKitStatus(evm.status) : wagmiStatus === "connected" ? "connected" : "connecting") as WalletStatus,
   });
   // The account can be reported before its provider is ready — report
@@ -367,13 +397,17 @@ function useWallet(): WalletState {
 
 function useSignMessage() {
   const { signMessageAsync } = useWagmiSignMessage();
-  const { namespace, address } = useLoginAccount();
+  const login = useLoginAccount();
+  const { namespace, address } = login;
+  const needsSmartAccount = "needsSmartAccount" in login && login.needsSmartAccount;
+  const { switchNetwork } = useAppKitNetwork();
   const { walletProvider: evmProvider } = useAppKitProvider<EIP1193Provider>("eip155");
   const { walletProvider: solanaProvider } = useAppKitProvider<SolanaProvider>("solana");
 
   return async (message: string) => {
     await waitForModalClose();
     if (namespace === "eip155" && address) {
+      if (needsSmartAccount) await activateSmartAccount(evmProvider, address, switchNetwork);
       // Sign through AppKit's provider as the login address so the request
       // matches the wallet's live signer.
       if (evmProvider) {
