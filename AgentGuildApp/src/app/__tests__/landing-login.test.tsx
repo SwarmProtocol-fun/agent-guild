@@ -147,6 +147,13 @@ describe("landing page login", () => {
     await waitFor(() => expect(m.replace).toHaveBeenCalledWith("/lending"));
   });
 
+  it("ignores a ?redirect= to another site", async () => {
+    m.session = { authenticated: true, loading: false };
+    m.search = new URLSearchParams("redirect=https://evil.com");
+    render(<LandingPage />);
+    await waitFor(() => expect(m.replace).toHaveBeenCalledWith("/dashboard"));
+  });
+
   it("does not redirect while the session is loading", () => {
     m.session = { authenticated: true, loading: true };
     render(<LandingPage />);

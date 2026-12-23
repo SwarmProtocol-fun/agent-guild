@@ -19,7 +19,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { signOut as firebaseSignOut } from "firebase/auth";
+import { signInWithCustomToken, signOut as firebaseSignOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { clearWalletStorage } from "@/lib/wallet";
 import { debug } from "@/lib/debug";
@@ -56,6 +56,56 @@ export function useSession() {
   return useContext(SessionContext);
 }
 
+/**
+ * The session cookie can outlive the browser's Firebase Auth user. Without
+ * that user every client Firestore call fails with "Missing or insufficient
+ * permissions", so mint a new one from the session. Failure is not fatal:
+ * server routes still work with the cookie alone.
+ */
+async function restoreFirebaseUser(): Promise<void> {
+  try {
+    await auth.authStateReady();
+    if (auth.currentUser) return;
+    const res = await fetch("/api/auth/firebase-token", {
+      method: "POST",
+      credentials: "include",
+      signal: AbortSignal.timeout(8_000), // the whole app waits on this
+    });
+    if (!res.ok) throw new Error(`Firebase token request failed: ${res.status}`);
+    const { firebaseToken } = await res.json();
+    await signInWithCustomToken(auth, firebaseToken);
+  } catch (err) {
+    debug.error("[Agent Guild:Session] Firebase restore failed:", err);
+  }
+}
+
+/** Delays before re-trying a session check that failed (not a "signed out" answer). */
+const SESSION_RETRY_DELAYS_MS = [500, 1_500];
+
+/**
+ * GET /api/auth/session, retrying network and server errors. Throws if the
+ * session still can't be checked, so callers can tell that from signed out.
+ */
+async function loadSession(): Promise<Session> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch("/api/auth/session", { credentials: "include" });
+      debug.log("[Agent Guild:Session] Session response:", res.status);
+      if (!res.ok) throw new Error(`Session check failed: ${res.status}`);
+      const data = await res.json();
+      return {
+        authenticated: data.authenticated ?? false,
+        address: data.address ?? null,
+        role: data.role ?? null,
+        sessionId: data.sessionId ?? null,
+      };
+    } catch (err) {
+      if (attempt >= SESSION_RETRY_DELAYS_MS.length) throw err;
+      await new Promise((r) => setTimeout(r, SESSION_RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({
     authenticated: false,
@@ -65,6 +115,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   });
   const [loading, setLoading] = useState(true);
   const fetchedRef = useRef(false);
+  // Last check errored, so "not authenticated" is unknown rather than confirmed.
+  const checkFailedRef = useRef(false);
 
   // Debug: log session state changes
   useEffect(() => {
@@ -74,37 +126,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const fetchSession = useCallback(async () => {
     debug.log("[Agent Guild:Session] Fetching session...");
     try {
-      const res = await fetch("/api/auth/session", { credentials: "include" });
-      debug.log("[Agent Guild:Session] Session response:", res.status);
-      if (!res.ok) {
-        debug.log("[Agent Guild:Session] Not authenticated");
-        setSession({
-          authenticated: false,
-          address: null,
-          role: null,
-          sessionId: null,
-        });
-        return;
-      }
-
-      const data = await res.json();
-      debug.log("[Agent Guild:Session] Session data:", data);
-      const newSession = {
-        authenticated: data.authenticated ?? false,
-        address: data.address ?? null,
-        role: data.role ?? null,
-        sessionId: data.sessionId ?? null,
-      };
+      const newSession = await loadSession();
+      checkFailedRef.current = false;
+      // Before setSession: consumers start reading Firestore once authenticated.
+      if (newSession.authenticated) await restoreFirebaseUser();
       debug.log("[Agent Guild:Session] Setting session state to:", newSession);
       setSession(newSession);
     } catch (err) {
+      // Keep whatever session we had: an outage isn't a logout.
+      checkFailedRef.current = true;
       debug.error("[Agent Guild:Session] Fetch error:", err);
-      setSession({
-        authenticated: false,
-        address: null,
-        role: null,
-        sessionId: null,
-      });
     } finally {
       setLoading(false);
       debug.log("[Agent Guild:Session] Loading complete");
@@ -125,7 +156,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // externally (not through our logout flow).
   const cleanedRef = useRef(false);
   useEffect(() => {
-    if (loading || session.authenticated || cleanedRef.current) return;
+    if (loading || session.authenticated || cleanedRef.current || checkFailedRef.current) return;
     cleanedRef.current = true;
     const removed = clearWalletStorage();
     if (removed > 0) debug.log("[Agent Guild:Session] Not authenticated — cleared stale wallet state:", removed, "keys");

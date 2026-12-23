@@ -12,6 +12,7 @@ import { ArrowRight, Sun, Moon, Loader2, Star, Clock, Wallet, Bot, BadgeDollarSi
 import { useTheme } from "next-themes";
 import { useSession } from "@/contexts/SessionContext";
 import { debug } from "@/lib/debug";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { useFeatured } from "@/hooks/useFeatured";
 import { useAutoLoginStatus, retryAutoLogin } from "@/hooks/useAutoSiwe";
 
@@ -88,7 +89,7 @@ function LandingPageContent() {
   useEffect(() => {
     if (loading || !authenticated) return;
 
-    const target = redirectParam || "/dashboard";
+    const target = safeRedirectPath(redirectParam);
     debug.log("[Agent Guild:Landing] Authenticated, navigating to:", target);
     router.replace(target);
   }, [authenticated, loading, router, redirectParam]);

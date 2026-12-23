@@ -175,6 +175,8 @@ export function useAutoSiwe() {
 
         // 5. Refresh session context to pick up the new cookie
         await refresh();
+        // refresh() retries the Firebase sign-in, so the warning may be moot.
+        if (auth.currentUser?.uid === canonicalizeWalletAddress(walletAddress)) warning = null;
         setStatus({ ...IDLE, warning });
       } catch (err) {
         debug.error("[Agent Guild:autoLogin] Login failed:", err);
