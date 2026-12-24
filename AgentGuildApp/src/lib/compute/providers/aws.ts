@@ -301,6 +301,7 @@ ${config.startupScript || ""}
   /** Escape text for safe shell single-quote interpolation */
   private shellEscape(text: string): string {
     // Replace single quotes with properly escaped version and strip control chars
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
     return text.replace(/[\x00-\x1f\x7f]/g, "").replace(/'/g, "'\\''");
   }
 

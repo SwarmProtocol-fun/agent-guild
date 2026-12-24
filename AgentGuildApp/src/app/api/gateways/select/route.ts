@@ -6,6 +6,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireOrgMember } from "@/lib/auth-guard";
 import { selectGateway } from "@/lib/firestore-admin";
 
 export async function GET(request: NextRequest) {
@@ -17,6 +18,9 @@ export async function GET(request: NextRequest) {
   if (!orgId) {
     return Response.json({ error: "orgId is required" }, { status: 400 });
   }
+
+  const auth = await requireOrgMember(request, orgId);
+  if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
 
   try {
     const userLat = lat ? parseFloat(lat) : undefined;

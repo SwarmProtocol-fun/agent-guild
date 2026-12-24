@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { requirePlatformAdmin } from '@/lib/auth-guard';
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || path.join(os.homedir(), '.openclaw');
 const AGENT_ID = process.env.OPENCLAW_AGENT || 'main';
@@ -14,6 +15,10 @@ export async function GET(req: NextRequest) {
     const sessionAddress = req.headers.get('x-session-address');
     if (!sessionAddress) {
         return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    }
+    // This is the server's own OpenClaw data, not the caller's.
+    if (process.env.NODE_ENV === 'production' && !requirePlatformAdmin(req).ok) {
+        return NextResponse.json({ error: 'Platform admin access required' }, { status: 403 });
     }
 
     try {

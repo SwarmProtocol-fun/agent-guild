@@ -412,32 +412,13 @@ async function getOrgSubscriptions(orgId: string): Promise<MarketSubscription[]>
   });
 }
 
-export async function subscribeToItem(
-  orgId: string,
-  itemId: string,
-  plan: SubscriptionPlan,
-  subscribedBy: string,
-): Promise<string> {
-  const now = new Date();
-  let endDate: Date | null = null;
-  if (plan === "monthly") {
-    endDate = new Date(now);
-    endDate.setMonth(endDate.getMonth() + 1);
-  } else if (plan === "yearly") {
-    endDate = new Date(now);
-    endDate.setFullYear(endDate.getFullYear() + 1);
-  }
-
-  const ref = await adminDb().collection(SUBSCRIPTION_COLLECTION).add({
-    orgId,
-    itemId,
-    plan,
-    status: "active",
-    subscribedBy,
-    startDate: FieldValue.serverTimestamp(),
-    endDate: endDate ?? null,
-  });
-  return ref.id;
+/** When a plan bought now runs out. Null means it never does. */
+export function subscriptionEndDate(plan: SubscriptionPlan): Date | null {
+  const end = new Date();
+  if (plan === "monthly") end.setMonth(end.getMonth() + 1);
+  else if (plan === "yearly") end.setFullYear(end.getFullYear() + 1);
+  else return null;
+  return end;
 }
 
 export async function submitMarketItem(

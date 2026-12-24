@@ -47,6 +47,7 @@ export async function executeBinding(agent: CallingAgent, req: ExecuteRequest): 
 
   if (!(await reserveCall(b))) return denied(name, `Binding "${name}" hit its limit of ${b.maxCallsPerHour} calls/hour`, 429);
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a vault call, not a React hook
   const secret = await useSecretValue(b.orgId, b.secretId);
   const built = buildUpstreamRequest(b, req, secret);
   if (!built.ok) return denied(name, built.error, 400); // unreachable in practice — same checks as the dry run

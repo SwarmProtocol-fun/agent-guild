@@ -15,6 +15,7 @@
  *   agentId  — agent ID for API key auth
  *   apiKey   — API key for fallback auth
  */
+import { agentApiKey } from "@/lib/auth-guard";
 import { NextRequest } from "next/server";
 import { verifyAgentRequest, isTimestampFresh, unauthorized } from "../verify";
 import { rateLimit } from "../rate-limit";
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest) {
     } else {
         // Fallback: API key auth
         const paramAgentId = url.searchParams.get("agentId");
-        const apiKey = url.searchParams.get("apiKey");
+        const apiKey = agentApiKey(req);
         const auth = await authenticateAgent(paramAgentId, apiKey);
         if (!auth) return webhookUnauthorized();
     }

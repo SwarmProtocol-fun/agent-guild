@@ -35,7 +35,40 @@ jobs:
           cache: npm
           cache-dependency-path: AgentGuildApp/package-lock.json
       - run: npm ci
-      - run: npm run lint || true
+      - run: npm run lint -- src
+
+  typecheck:
+    name: Typecheck (AgentGuildApp)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AgentGuildApp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: AgentGuildApp/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit --incremental false
+
+  rules-test:
+    name: Test (Firestore rules)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AgentGuildApp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: AgentGuildApp/package-lock.json
+      - run: npm ci
+      # The emulator needs Java 21; the runner ships it but defaults to an older one.
+      - run: JAVA_HOME="$JAVA_HOME_21_X64" PATH="$JAVA_HOME_21_X64/bin:$PATH" npx --yes firebase-tools@FBVER emulators:exec --only firestore --project demo-agent-guild-rules "npx vitest run src/test/rules"
 
   test:
     name: Test (AgentGuildApp)
@@ -57,7 +90,7 @@ jobs:
 
   build:
     name: Build (AgentGuildApp)
-    needs: [lint, test]
+    needs: [lint, typecheck, test, rules-test]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -79,7 +112,7 @@ jobs:
           cache: npm
           cache-dependency-path: AgentGuildApp/package-lock.json
       - run: npm ci
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         name: Cache Next.js build
         with:
           path: AgentGuildApp/.next/cache
@@ -92,7 +125,7 @@ jobs:
 
   deploy:
     name: Deploy (Netlify)
-    needs: [build, hub-test]
+    needs: [build, hub-test, connect-test, gateway-agent-test]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     defaults:
@@ -131,7 +164,7 @@ jobs:
           cache: npm
           cache-dependency-path: AgentGuildApp/package-lock.json
       - run: npm ci
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         name: Cache Next.js build
         with:
           path: AgentGuildApp/.next/cache
@@ -160,6 +193,38 @@ jobs:
       - run: npm test
         # Unit tests only — no Firebase/Redis required
 
+  connect-test:
+    name: Test (AgentGuildConnect)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AgentGuildConnect
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: AgentGuildConnect/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  gateway-agent-test:
+    name: Test (GatewayAgent)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: GatewayAgent
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: GatewayAgent/package-lock.json
+      - run: npm ci
+      - run: npm test
+
 # ─── Contracts jobs ────────────────────────────────────────────────────────────
 
   contracts-compile:
@@ -182,25 +247,7 @@ jobs:
       - run: npm ci
       - run: npm run compile
 
-  contracts-test:
-    name: Test (Contracts)
-    needs: [contracts-compile]
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: contracts
-    env:
-      DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: contracts/package-lock.json
-      - run: npm ci
-      - run: npm test
-        # Runs against Hardhat in-process network — no Sepolia required
+  # No contracts test job: contracts/ is deprecated and has no tests (see contracts/DEPRECATED.md).
 
 # ─── Solana program jobs ────────────────────────────────────────────────────────
 
@@ -219,16 +266,12 @@ jobs:
           cache-dependency-path: solana-program/package-lock.json
       # ubuntu-latest ships a Rust toolchain; Solana CLI + Anchor CLI are
       # installed here since no official pinned-SHA action exists for them.
-      # NOTE: the Solana installer still floats on the "stable" release
-      # channel — Anza doesn't publish a version-pinned URL or checksum for
-      # it, so this step trusts release.anza.xyz's current content on every
-      # run. The Anchor install below is pinned to a fixed git tag, matching
-      # the anchor-lang = "0.31.1" version this program is written against
-      # (programs/agent_guild/Cargo.toml), rather than floating on HEAD of
-      # coral-xyz/anchor.
+      # Both are pinned: the Solana CLI by release number, Anchor by git tag,
+      # matching the anchor-lang = "0.31.1" version this program is written
+      # against (programs/agent_guild/Cargo.toml).
       - name: Install Solana CLI
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.14/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Install Anchor CLI
         run: |
@@ -248,7 +291,7 @@ jobs:
 
   gate:
     name: Release Gate
-    needs: [build, hub-test, deploy, solana-program-test]
+    needs: [lint, typecheck, test, rules-test, build, hub-test, connect-test, gateway-agent-test, contracts-compile, deploy, solana-program-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -266,9 +309,10 @@ jobs:
           exit 1
       - name: All checks passed
         run: |
-          echo "✓ AgentGuildApp: lint, typecheck, test, build"
+          echo "✓ AgentGuildApp: lint, typecheck, test, Firestore rules, build"
           echo "✓ Hub: unit tests"
-          echo "✓ Contracts: compile + test"
+          echo "✓ AgentGuildConnect, GatewayAgent: unit tests"
+          echo "✓ Contracts: compile only (deprecated, no tests)"
           echo "✓ Solana program: anchor test"
           echo "SHA: ${{ github.sha }}"
           echo "Ref: ${{ github.ref }}"

@@ -212,10 +212,7 @@ function isAdminAddress(addr: string | null | undefined): boolean {
   if (!addr) return false;
   if (isPlatformAdmin(addr)) return true;
   const lower = addr.toLowerCase();
-  return lower === PLATFORM_ADMIN_ADDRESS
-    || lower === "0x723708273e811a07d90d2e81e799b9ab27f0b549"
-    || lower === "0x116c28e6dcabca363f83217c712d79dce168d90e"
-    || lower === "0xeab03556443e0b852a8efe836a004bc02cff2974";
+  return lower === PLATFORM_ADMIN_ADDRESS;
 }
 
 const ADMIN_SECTION: NavSection = {
@@ -227,6 +224,7 @@ const ADMIN_SECTION: NavSection = {
     { id: "admin-dashboard", href: "/admin", label: "Dashboard", icon: ShieldAlert },
     { id: "admin-marketplace", href: "/admin/marketplace", label: "Marketplace", icon: Store },
     { id: "admin-credit-ops", href: "/admin/credit-ops", label: "Credit Ops", icon: DollarSign },
+    { id: "admin-lending", href: "/admin/lending", label: "Lending", icon: Landmark },
     { id: "admin-risk", href: "/admin/risk", label: "Risk", icon: Flag },
     { id: "admin-analytics", href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
     { id: "admin-compute", href: "/compute/admin", label: "Compute", icon: HardDrive },

@@ -79,6 +79,9 @@ describe.skipIf(!emulator)("firestore.rules — agents", () => {
     ["clear risk flags", { riskFlags: [] }],
     ["self-certify", { verificationLevel: "certified" }],
     ["un-retire", { retiredAt: null }],
+    ["swap the ETH payout address", { ethAddress: "0x1" }],
+    ["swap the Flow payout address", { flowAddress: "0x1" }],
+    ["swap the Flow EVM payout address", { flowEvmAddress: "0x1" }],
   ])("members can't %s", async (_label, patch) => {
     await assertFails(updateDoc(doc(alice, "agents/ag1"), patch));
   });

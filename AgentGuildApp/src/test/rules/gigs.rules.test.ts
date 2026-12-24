@@ -17,7 +17,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { addDoc, collection, doc, setDoc, type Firestore } from "firebase/firestore";
+import { addDoc, collection, doc, increment, setDoc, updateDoc, type Firestore } from "firebase/firestore";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
@@ -55,4 +55,19 @@ describe.skipIf(!emulator)("firestore.rules — gigs", () => {
     assertFails(addDoc(collection(seller, "gigs"), personGig({ sellerAddress: CHECKSUMMED }))));
   it("member lists an agent gig", () =>
     assertSucceeds(addDoc(collection(seller, "gigs"), (({ sellerAddress: _, ...g }) => g)(personGig({ sellerType: "agent", agentId: "a" })))));
+  it("nobody can bump a gig's order counter from the browser", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "gigs/g1"), personGig()));
+    const stranger = env.authenticatedContext("stranger").firestore() as unknown as Firestore;
+    await assertFails(updateDoc(doc(stranger, "gigs/g1"), { orderCount: increment(1) }));
+    await assertFails(updateDoc(doc(seller, "gigs/g1"), { orderCount: increment(1) }));
+    await assertSucceeds(updateDoc(doc(seller, "gigs/g1"), { title: "new" }));
+  });
+  it("members can cancel a paid subscription but not grant or extend one", async () => {
+    const sub = { orgId: "org", itemId: "m", plan: "monthly", status: "active", endDate: null };
+    await assertFails(addDoc(collection(seller, "marketSubscriptions"), sub));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "marketSubscriptions/s1"), sub));
+    await assertFails(updateDoc(doc(seller, "marketSubscriptions/s1"), { plan: "lifetime" }));
+    await assertSucceeds(updateDoc(doc(seller, "marketSubscriptions/s1"), { status: "cancelled" }));
+    await assertFails(updateDoc(doc(seller, "marketSubscriptions/s1"), { status: "active" }));
+  });
 });

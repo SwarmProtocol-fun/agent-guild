@@ -16,6 +16,7 @@
  *   agent, sig, ts        — Ed25519 auth (optional)
  *   agentId, apiKey        — API key auth (optional, only read if Ed25519 absent)
  */
+import { agentApiKey } from "@/lib/auth-guard";
 import { NextRequest } from "next/server";
 import { verifyAgentRequest, isTimestampFresh } from "@/app/api/v1/verify";
 import { rateLimit } from "@/app/api/v1/rate-limit";
@@ -47,7 +48,7 @@ export async function GET(
     if (verified) viewerOrgId = verified.orgId;
   } else {
     const paramAgentId = url.searchParams.get("agentId");
-    const apiKey = url.searchParams.get("apiKey");
+    const apiKey = agentApiKey(req);
     if (paramAgentId && apiKey) {
       const auth = await authenticateAgent(paramAgentId, apiKey);
       if (auth) viewerOrgId = auth.orgId;

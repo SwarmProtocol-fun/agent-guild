@@ -4,6 +4,7 @@
  */
 import { NextRequest } from "next/server";
 import { getWalletAddress } from "@/lib/auth-guard";
+import { requireComputeScope } from "@/lib/compute/access";
 import { getSessions } from "@/lib/compute/firestore";
 
 export async function GET(req: NextRequest) {
@@ -17,6 +18,13 @@ export async function GET(req: NextRequest) {
 
   if (!computerId && !workspaceId) {
     return Response.json({ error: "computerId or workspaceId required" }, { status: 400 });
+  }
+
+  // Both filters apply together, so each one named must be readable.
+  for (const [type, id] of [["computer", computerId], ["workspace", workspaceId]] as const) {
+    if (!id) continue;
+    const denied = await requireComputeScope(req, type, id);
+    if (denied) return denied;
   }
 
   const sessions = await getSessions({ computerId, workspaceId, limit });

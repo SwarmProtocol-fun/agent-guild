@@ -2,7 +2,7 @@
  * POST /api/tasks/[id]/block
  *
  * Block a task with dependent tasks or reason.
- * Body: { orgId, blockedBy?: string[], blockReason?: string }
+ * Body: { blockedBy?: string[], blockReason?: string }
  */
 
 import { NextRequest } from "next/server";
@@ -34,15 +34,7 @@ export async function POST(
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { orgId, blockedBy, blockReason } = body;
-
-  // Verify org membership if orgId provided
-  if (orgId) {
-    const auth = await requireOrgMember(request, orgId as string);
-    if (!auth.ok) {
-      return auth.status === 403 ? forbidden(auth.error) : unauthorized(auth.error);
-    }
-  }
+  const { blockedBy, blockReason } = body;
 
   if (!blockedBy && !blockReason) {
     return Response.json(
@@ -52,6 +44,14 @@ export async function POST(
   }
 
   try {
+    // Membership is checked against the task's own org, not a client-supplied orgId
+    const task = await adminDb().collection("kanbanTasks").doc(id).get();
+    if (!task.exists) return Response.json({ error: "Task not found" }, { status: 404 });
+    const auth = await requireOrgMember(request, task.data()!.orgId);
+    if (!auth.ok) {
+      return auth.status === 403 ? forbidden(auth.error) : unauthorized(auth.error);
+    }
+
     await adminDb().collection("kanbanTasks").doc(id).set(
       {
         blockedBy: blockedBy || [],

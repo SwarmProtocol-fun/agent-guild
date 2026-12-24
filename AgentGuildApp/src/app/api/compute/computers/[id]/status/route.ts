@@ -4,7 +4,7 @@
  * Returns comprehensive state information for debugging stuck instances
  */
 import { NextRequest } from "next/server";
-import { getWalletAddress } from "@/lib/auth-guard";
+import { requireOrgMember } from "@/lib/auth-guard";
 import { getComputer } from "@/lib/compute/firestore";
 import { probeInstanceHealth } from "@/lib/compute/health";
 
@@ -13,11 +13,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const wallet = getWalletAddress(req);
-  if (!wallet) return Response.json({ error: "Authentication required" }, { status: 401 });
-
   const computer = await getComputer(id);
   if (!computer) return Response.json({ error: "Computer not found" }, { status: 404 });
+
+  const auth = await requireOrgMember(req, computer.orgId);
+  if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 401 });
 
   // Calculate time in current state
   const lastUpdated = computer.updatedAt ? new Date(computer.updatedAt) : null;

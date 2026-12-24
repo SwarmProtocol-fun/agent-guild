@@ -1247,7 +1247,12 @@ export async function orderGig(
     updatedAt: serverTimestamp(),
   });
 
-  await updateDoc(doc(db, "gigs", gigId), { orderCount: increment(1) });
+  // The public order counter is server-only. The order stands even if this fails.
+  await fetch(`/api/v1/gigs/${encodeURIComponent(gigId)}/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jobId: jobRef.id }),
+  }).catch(() => {});
 
   return jobRef.id;
 }

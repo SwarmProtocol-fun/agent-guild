@@ -9,6 +9,7 @@
  * Ed25519 query params: agent, sig, ts
  * API key query params: agentId, apiKey
  */
+import { agentApiKey } from "@/lib/auth-guard";
 import { NextRequest } from "next/server";
 import { verifyAgentRequestDetailed, isTimestampFresh, unauthorized, unauthorizedFor, configUnavailable, isAdminConfigError } from "../verify";
 import { authenticateAgent, unauthorized as webhookUnauthorized } from "../../webhooks/auth";
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     } else {
         // Fallback: API key auth
         const paramAgentId = url.searchParams.get("agentId");
-        const apiKey = url.searchParams.get("apiKey");
+        const apiKey = agentApiKey(req);
         const auth = await authenticateAgent(paramAgentId, apiKey);
         if (!auth) return webhookUnauthorized();
         agentId = auth.agentId;

@@ -14,6 +14,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { adminDb } from "@/lib/firebase-admin";
 import { getActiveAlerts, getAlertHistory, resolveAlert } from "@/lib/vitals-collector";
 import { getWalletAddress, requireOrgMember } from "@/lib/auth-guard";
 
@@ -78,6 +79,11 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const alert = await adminDb().collection("vitalAlerts").doc(String(alertId)).get();
+    if (!alert.exists) return Response.json({ error: "Alert not found" }, { status: 404 });
+    const auth = await requireOrgMember(request, alert.data()!.orgId);
+    if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
+
     await resolveAlert(alertId as string);
 
     return Response.json({

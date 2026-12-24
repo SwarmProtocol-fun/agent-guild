@@ -13,6 +13,7 @@
  *   agentId — agent Firestore ID
  *   apiKey  — agent API key
  */
+import { agentApiKey } from "@/lib/auth-guard";
 import { NextRequest } from "next/server";
 import { verifyAgentRequest, isTimestampFresh, unauthorized } from "../verify";
 import { rateLimit } from "../rate-limit";
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
 
     // Fallback: API key auth
     const agentId = url.searchParams.get("agentId");
-    const apiKey = url.searchParams.get("apiKey");
+    const apiKey = agentApiKey(req);
     const auth = await authenticateAgent(agentId, apiKey);
     if (!auth) return webhookUnauthorized();
 

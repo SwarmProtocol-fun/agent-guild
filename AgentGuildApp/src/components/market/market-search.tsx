@@ -6,6 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { SortOption, SourceFilter } from "@/lib/market/types";
 
+const ACCENT_CLASSES = {
+    amber: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
+    purple: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
+    blue: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
+    cyan: "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30",
+    pink: "bg-pink-500/20 text-pink-400 border border-pink-500/30",
+    emerald: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
+};
+
 interface MarketSearchProps {
     search: string;
     onSearchChange: (value: string) => void;
@@ -15,7 +24,7 @@ interface MarketSearchProps {
     onSourceChange: (source: SourceFilter) => void;
     placeholder?: string;
     resultCounts?: Record<string, number>;
-    accentColor?: "amber" | "purple";
+    accentColor?: keyof typeof ACCENT_CLASSES;
 }
 
 export function MarketSearch({
@@ -26,9 +35,7 @@ export function MarketSearch({
     resultCounts,
     accentColor = "amber",
 }: MarketSearchProps) {
-    const activeClass = accentColor === "purple"
-        ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-        : "bg-amber-500/20 text-amber-400 border border-amber-500/30";
+    const activeClass = ACCENT_CLASSES[accentColor];
 
     return (
         <div className="flex flex-wrap items-center gap-3 mb-4">

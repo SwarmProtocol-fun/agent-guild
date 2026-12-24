@@ -5,7 +5,7 @@
  * per-minute granularity even if the evaluator runs multiple times per minute.
  *
  * 5-field format: minute hour dayOfMonth month dayOfWeek
- * Supports: *, N, N-M (ranges), N,M (lists), *​/N (steps)
+ * Supports: *, N, N-M (ranges), N,M (lists), * /N (steps)
  */
 
 import { adminDb } from "@/lib/firebase-admin";

@@ -9,6 +9,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireAgentAuth } from "@/lib/auth-guard";
 import {
     runSecurityScan,
     runDependencyAudit,
@@ -36,11 +37,11 @@ export async function POST(req: NextRequest) {
     // Auth: wallet or agent header
     const wallet =
         req.headers.get("x-wallet-address")?.toLowerCase() ||
-        req.headers.get("x-agent-id")?.toLowerCase();
+        (await requireAgentAuth(req, "POST:/v1/marketplace/scan")).agent?.agentId;
 
     if (!wallet) {
         return Response.json(
-            { error: "Authentication required (wallet or agent header)" },
+            { error: "Authentication required (wallet session or signed agent request)" },
             { status: 401 },
         );
     }

@@ -19,6 +19,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import { getRedis } from "@/lib/redis";
 import { startRun } from "./executor";
+import { evaluateExpression } from "./expression";
 import crypto from "crypto";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -254,32 +255,12 @@ export async function checkIdempotencyFor(policyId: string, eventId: string): Pr
   }
 }
 
-/**
- * Evaluate a filter expression against event data.
- *
- * Only allows safe expressions: property access, comparisons, logical ops,
- * and literals. No function calls, assignments, or arbitrary code.
- */
-const SAFE_FILTER_RE = /^[\s\w.'"` \d\-+*/%<>=!&|?:,[\]()]+$/;
-
-const FORBIDDEN_FILTER_PATTERNS = [
-  /\b(eval|Function|constructor|__proto__|prototype)\b/,
-  /\b(require|import|export|process|globalThis|window|document)\b/,
-  /\b(fetch|XMLHttpRequest|WebSocket|setTimeout|setInterval)\b/,
-  /[;{}]/,
-  /=(?!=)/,
-];
-
-function evaluateFilter(expression: string, event: Record<string, unknown>): boolean {
+/** Whether an event passes a policy's filter. A filter that errors never matches. */
+export function evaluateFilter(expression: string, event: Record<string, unknown>): boolean {
   try {
-    if (!SAFE_FILTER_RE.test(expression)) return false;
-    for (const pattern of FORBIDDEN_FILTER_PATTERNS) {
-      if (pattern.test(expression)) return false;
-    }
-    const frozen = Object.freeze({ ...event });
-    const fn = new Function("event", `"use strict"; return !!(${expression});`);
-    return fn(frozen);
-  } catch {
+    return Boolean(evaluateExpression(expression, { event }));
+  } catch (err) {
+    console.warn(`[triggers] Filter "${expression}" failed:`, err instanceof Error ? err.message : err);
     return false;
   }
 }

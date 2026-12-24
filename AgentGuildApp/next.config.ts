@@ -60,6 +60,13 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=60" },
         ],
       },
+      {
+        source: "/bridge.mjs",
+        headers: [
+          { key: "Content-Type", value: "text/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=60" },
+        ],
+      },
       // Agent-facing docs (llms.txt convention + the agent skill). Explicit
       // charset so non-ASCII punctuation survives for fetchers that don't sniff.
       {

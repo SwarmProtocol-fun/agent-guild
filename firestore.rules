@@ -63,6 +63,8 @@ service cloud.firestore {
     match /riskSignals/{document=**}            { allow read, write: if false; }
     match /fraudReviewQueue/{document=**}       { allow read, write: if false; }
     match /platformConnections/{document=**}    { allow read, write: if false; }
+    match /cryptoPayments/{document=**}         { allow read, write: if false; }
+    match /cryptoPaymentTxs/{document=**}       { allow read, write: if false; }
     match /marketplaceTransactions/{document=**} { allow read, write: if false; }
     // Solana job receipts. Written by the solana-settlement mod (Admin SDK)
     // and read back by that mod's history/verify routes. A browser must not
@@ -226,6 +228,7 @@ service cloud.firestore {
     function agentProtectedFields() {
       return ['creditScore', 'trustScore', 'asn', 'apiKeyHash', 'apiKey',
               'restoredFromBackup', 'walletAddress', 'solanaAddress',
+              'ethAddress', 'flowAddress', 'flowEvmAddress',
               'nftMintAddress', 'nftMintedAt', 'nftOwnerEvmAddress',
               'tasksCompleted', 'ratingSum', 'ratingCount', 'avgRating',
               // Identity + anti-sybil standing (register route, agent-bond.ts):
@@ -247,6 +250,7 @@ service cloud.firestore {
         request.resource.data.get('provisional', false) == true &&
         request.resource.data.get('provisionalSince', null) == request.time &&
         !request.resource.data.keys().hasAny(['restoredFromBackup', 'walletAddress', 'solanaAddress',
+                                              'ethAddress', 'flowAddress', 'flowEvmAddress',
                                               'nftMintAddress', 'nftMintedAt', 'nftOwnerEvmAddress',
                                               'tasksCompleted', 'ratingSum', 'ratingCount', 'avgRating',
                                               'publicKey', 'agentAddress', 'ownerWallet', 'keyBoundAt',
@@ -314,7 +318,8 @@ service cloud.firestore {
               'reviewStatus', 'reviewNotes', 'reviewedBy', 'reviewedAt', 'reviewHistory',
               'cancelledAt', 'cancelledBy', 'cancelReason', 'taskId', 'postedByAgentId',
               'collaboratorAgentIds', 'reviewWindowDays', 'reviewDueAt', 'reviewReminderSentAt',
-              'reviewOverdueAt', 'autoApproved', 'rating', 'ratingComment', 'ratedBy', 'ratedAt'];
+              'reviewOverdueAt', 'autoApproved', 'rating', 'ratingComment', 'ratedBy', 'ratedAt',
+              'orderCountedAt'];
     }
     // All job state changes go through the server (/api/jobs/*, /api/v1/jobs/*,
     // /api/admin/jobs/*), which validates each transition, verifies on-chain
@@ -351,8 +356,12 @@ service cloud.firestore {
     }
     match /marketSubscriptions/{docId} {
       allow read, delete: if request.auth != null && isOrgMember(resource.data.orgId);
-      allow update: if request.auth != null && isOrgMember(resource.data.orgId) && orgIdUnchanged();
-      allow create: if request.auth != null && isOrgMember(request.resource.data.orgId);
+      // Created by the server once a payment is verified (Stripe webhook,
+      // crypto-verify). A member may only cancel.
+      allow update: if request.auth != null && isOrgMember(resource.data.orgId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status == 'cancelled';
+      allow create: if false;
     }
     match /modInstallations/{docId} {
       allow read, delete: if request.auth != null && isOrgMember(resource.data.orgId);
@@ -495,16 +504,14 @@ service cloud.firestore {
       // order. Previously any signed-in wallet could bump ratingCount and set
       // avgRating to any 0–5 value (tanking a competitor in one write), and
       // the listing's own org could rewrite all three counters freely.
-      allow update: if request.auth != null && (
-        (isOrgMember(resource.data.agentOrgId) &&
-         request.resource.data.agentOrgId == resource.data.agentOrgId &&
-         !request.resource.data.diff(resource.data).affectedKeys()
-           .hasAny(['avgRating', 'ratingCount', 'orderCount', 'sellerType', 'sellerAddress']) &&
-         (resource.data.get('sellerType', 'agent') != 'person' ||
-          request.resource.data.get('escrowEnabled', false) != true)) ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['orderCount', 'updatedAt']) &&
-         request.resource.data.orderCount == resource.data.orderCount + 1)
-      );
+      // orderCount likewise: POST /api/v1/gigs/:gigId/orders counts each real order once.
+      allow update: if request.auth != null &&
+        isOrgMember(resource.data.agentOrgId) &&
+        request.resource.data.agentOrgId == resource.data.agentOrgId &&
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['avgRating', 'ratingCount', 'orderCount', 'sellerType', 'sellerAddress']) &&
+        (resource.data.get('sellerType', 'agent') != 'person' ||
+         request.resource.data.get('escrowEnabled', false) != true);
       allow delete: if request.auth != null && isOrgMember(resource.data.agentOrgId);
     }
     // gigReviews: one per completed order, read broadly so any org can see

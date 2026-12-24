@@ -31,6 +31,12 @@ const upstashConfigured = !!(
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
 );
 
+if (!upstashConfigured && process.env.NODE_ENV === "production") {
+  console.error(
+    "[middleware] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are not set: logged-out sessions stay valid until they expire, and rate limits are per instance only.",
+  );
+}
+
 const ratelimit = upstashConfigured
   ? new Ratelimit({
       redis: Redis.fromEnv(),
@@ -129,23 +135,40 @@ const PROTECTED_PAGE_PREFIXES = [
   "/compute",
 ];
 
-/** API routes that require operator session (not agent auth) */
-const PROTECTED_API_PREFIXES = [
-  "/api/auth/session", // needs cookie read, but doesn't need protection
-];
-
-/** API routes that should pass through without session check */
+/**
+ * API routes that answer without a session: they are public, or authenticate
+ * the caller themselves (agent signature, service secret, webhook HMAC).
+ * Every other /api route gets a 401 here when there is no session, so a
+ * handler that forgets its own check is not open to the internet.
+ */
 const PUBLIC_API_PREFIXES = [
-  "/api/auth/payload",
-  "/api/auth/verify",
-  "/api/auth/logout",
-  "/api/auth/session",
+  "/api/auth",
   "/api/webhooks",
   "/api/v1",
   "/api/cron-jobs",
-  "/api/github/webhook",
-  "/api/github/callback",
+  "/api/health",
+  "/api/mods",
+  "/api/nft",
+  "/api/workflows/webhook",
+  "/api/compute/templates", // gallery; handlers hide private templates
 ];
+
+function isPublicApi(pathname: string): boolean {
+  return PUBLIC_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/**
+ * The request carries a credential only its route handler can check (service
+ * or platform secret, agent key or signature). It is let through, not trusted.
+ */
+function hasOwnCredential(req: NextRequest): boolean {
+  const q = req.nextUrl.searchParams;
+  return (
+    ["authorization", "x-service-secret", "x-platform-secret", "x-internal-secret", "x-api-key"].some((h) => req.headers.has(h)) ||
+    q.has("sig") ||
+    q.has("apiKey")
+  );
+}
 
 interface SessionPayload {
   sub: string;
@@ -255,10 +278,21 @@ export async function middleware(req: NextRequest) {
 
   // Check if this is a public API route — pass through, but with the
   // sanitized/re-signed headers computed above, not the raw client headers.
-  if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
+  if (isPublicApi(pathname)) {
     return withSecurityHeaders(
       NextResponse.next({ request: { headers: requestHeaders } })
     );
+  }
+
+  if (
+    pathname.startsWith("/api/") &&
+    !session &&
+    req.method !== "OPTIONS" &&
+    !hasOwnCredential(req) &&
+    // Local development: the workspace-files route does its own localhost check.
+    !(process.env.NODE_ENV === "development" && pathname === "/api/workspace-files")
+  ) {
+    return withSecurityHeaders(NextResponse.json({ error: "Authentication required" }, { status: 401 }));
   }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
@@ -292,8 +326,12 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    // Every API path, with no file-extension exception: skipping one (say
+    // /api/admin/credit-policy/org/x.png) would hand the handler forged
+    // session headers.
+    "/api/:path*",
     /*
-     * Match all paths except:
+     * Match all other paths except:
      * - _next (static files)
      * - favicon.ico
      * - public files with extensions (images, etc.)

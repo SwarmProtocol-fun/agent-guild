@@ -4,8 +4,9 @@
  * Creates a crypto payment intent for mod subscriptions.
  * Returns a payment ID, recipient address, and amount for the user to pay on-chain.
  *
- * Supports all payment-enabled chains: Ethereum, Avalanche, Base, Sepolia, Solana.
- * Accepts native currency or USDC as payment token.
+ * Supports the chains in CHECKOUT_CHAINS. Prices are in USD: USDC is charged 1:1,
+ * native currency at the live rate. The payment must come from the signed-in wallet.
+ * Testnet chains are refused in production unless ALLOW_TESTNET_PAYMENTS=1.
  *
  * Input: { modId, plan, orgId, chain, paymentToken?: "native" | "usdc" }
  * Returns: { ok, paymentId, recipientAddress, amount, currency, expiresAt, paymentToken, usdcContractAddress? }
@@ -17,12 +18,20 @@ import { FieldValue } from "firebase-admin/firestore";
 import { SKILL_REGISTRY, type MarketPricing, type SubscriptionPlan } from "@/lib/skills";
 // [agent-guild-core] mod-gateway extracted — remote mod lookup disabled
 const getModService = async (_id: string): Promise<{ name?: string; pricing?: MarketPricing } | null> => null;
-import { CHAIN_CONFIGS, PAYMENT_CHAINS, USDC_CONTRACTS, USDC_DECIMALS } from "@/lib/chains";
+import { CHAIN_CONFIGS, CHECKOUT_CHAINS, NATIVE_PRICE_ASSET, USDC_CONTRACTS } from "@/lib/chains";
+import { getWalletAddress, requireOrgMember } from "@/lib/auth-guard";
+import { getUsdPrice } from "@/lib/lending/prices";
+import { isAddress } from "viem";
 
 const CRYPTO_PAYMENTS_COLLECTION = "cryptoPayments";
 
 /** Valid chain keys that accept payments */
-const VALID_PAYMENT_CHAINS = new Set<string>(PAYMENT_CHAINS.map((c) => c.key));
+const VALID_PAYMENT_CHAINS = new Set<string>(CHECKOUT_CHAINS.map((c) => c.key));
+
+/** Paying with worthless testnet coins must not buy a real subscription. */
+function isTestnet(chain: string): boolean {
+    return chain === "sepolia" || (chain === "solana" && process.env.SOLANA_CLUSTER !== "mainnet-beta");
+}
 
 /** Sentinel addresses that indicate "not configured" */
 const UNCONFIGURED_ADDRESSES = new Set([
@@ -38,7 +47,7 @@ function getRecipientAddress(chain: string): string | undefined {
 }
 
 export async function POST(req: NextRequest) {
-    const wallet = req.headers.get("x-wallet-address")?.toLowerCase();
+    const wallet = getWalletAddress(req);
     if (!wallet) {
         return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
@@ -62,6 +71,21 @@ export async function POST(req: NextRequest) {
         }, { status: 400 });
     }
 
+    const auth = await requireOrgMember(req, orgId);
+    if (!auth.ok) {
+        return NextResponse.json({ error: auth.error }, { status: auth.status || 403 });
+    }
+
+    if (isTestnet(chain) && process.env.NODE_ENV === "production" && process.env.ALLOW_TESTNET_PAYMENTS !== "1") {
+        return NextResponse.json({ error: `${CHAIN_CONFIGS[chain].name} payments are not accepted here` }, { status: 400 });
+    }
+
+    if (isAddress(wallet) === (chain === "solana")) {
+        return NextResponse.json({
+            error: `Sign in with the ${chain === "solana" ? "Solana" : "Ethereum"} wallet you want to pay from`,
+        }, { status: 400 });
+    }
+
     if (paymentToken !== "native" && paymentToken !== "usdc") {
         return NextResponse.json({ error: "paymentToken must be 'native' or 'usdc'" }, { status: 400 });
     }
@@ -70,6 +94,13 @@ export async function POST(req: NextRequest) {
     if (paymentToken === "usdc" && !USDC_CONTRACTS[chain]) {
         return NextResponse.json({
             error: `USDC not available on ${chain}. Use native currency instead.`,
+        }, { status: 400 });
+    }
+
+    const priceAsset = NATIVE_PRICE_ASSET[chain];
+    if (paymentToken === "native" && !priceAsset) {
+        return NextResponse.json({
+            error: `${CHAIN_CONFIGS[chain].nativeCurrency.symbol} payments are not supported. Pay with USDC instead.`,
         }, { status: 400 });
     }
 
@@ -94,8 +125,21 @@ export async function POST(req: NextRequest) {
 
     const chainConfig = CHAIN_CONFIGS[chain];
     const currency = paymentToken === "usdc" ? "USDC" : chainConfig.nativeCurrency.symbol;
-    // For now, use the USD price directly — in production, convert via oracle for native tokens
-    const amount = tier.price;
+    let amount: number;
+    let amountUsd: number;
+    try {
+        // Tiers are priced in USD, or in SOL.
+        const inSol = tier.currency?.toUpperCase() === "SOL";
+        amountUsd = inSol ? tier.price * (await getUsdPrice("sol")) : tier.price;
+        amount =
+            paymentToken === "usdc" ? amountUsd
+            : inSol && chain === "solana" ? tier.price
+            : amountUsd / (await getUsdPrice(priceAsset!));
+        // Rounded up to 6 decimals, which USDC and every supported coin can represent.
+        amount = Math.ceil(Number((amount * 1e6).toFixed(3))) / 1e6;
+    } catch (err) {
+        return NextResponse.json({ error: err instanceof Error ? err.message : "Price unavailable" }, { status: 503 });
+    }
 
     // Resolve publisherWallet for revenue attribution
     let publisherWallet = "";
@@ -123,10 +167,10 @@ export async function POST(req: NextRequest) {
             wallet,
             recipientAddress,
             amount,
+            amountUsd: Math.round(amountUsd * 100) / 100,
             currency,
             paymentToken,
             usdcContractAddress: usdcContractAddress || null,
-            usdcDecimals: paymentToken === "usdc" ? USDC_DECIMALS : null,
             publisherWallet,
             status: "pending",
             expiresAt,

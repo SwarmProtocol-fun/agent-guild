@@ -92,8 +92,9 @@ export async function requestOverride(params: {
     creditDelta,
     trustDelta,
     reason: params.reason,
-    reviewQueueItemId: params.reviewQueueItemId,
-    appealId: params.appealId,
+    // Firestore rejects undefined — omit unset links.
+    ...(params.reviewQueueItemId ? { reviewQueueItemId: params.reviewQueueItemId } : {}),
+    ...(params.appealId ? { appealId: params.appealId } : {}),
     requestedBy: params.requestedBy,
     approvedBy: requiresApproval ? [] : [params.requestedBy],
     approvalStatus: requiresApproval ? "pending" : "approved",
@@ -363,31 +364,40 @@ export async function getOverride(
   return { id: snap.id, ...snap.data() } as CreditOpsOverride;
 }
 
-/** Expire temporary overrides that have passed their expiry date. */
-export async function expireTemporaryOverrides(): Promise<number> {
-  const now = new Date();
+/**
+ * Roll back temporary overrides that have passed their expiry date.
+ * Only applied overrides qualify: a pending one never changed the agent's
+ * scores, so "restoring" them would overwrite the live values. One failing
+ * override doesn't stop the rest.
+ */
+export async function expireTemporaryOverrides(): Promise<{ expired: string[]; errors: string[] }> {
+  const now = Date.now();
   const snap = await adminDb()
     .collection(OVERRIDE_COLLECTION)
     .where("overrideType", "==", "temporary")
     .where("expired", "==", false)
     .where("rolledBack", "==", false)
     .get();
-  let count = 0;
+  const expired: string[] = [];
+  const errors: string[] = [];
 
   for (const d of snap.docs) {
     const data = d.data();
-    if (!data.expiresAt) continue;
+    if (!data.expiresAt || !data.appliedAt || data.approvalStatus !== "approved") continue;
 
     const expiresAt = data.expiresAt.seconds
-      ? new Date(data.expiresAt.seconds * 1000)
-      : new Date(data.expiresAt);
+      ? data.expiresAt.seconds * 1000
+      : new Date(data.expiresAt).getTime();
+    if (!(expiresAt <= now)) continue;
 
-    if (expiresAt <= now) {
+    try {
       await rollbackOverride(d.id, "system", "Temporary override expired");
-      await adminDb().collection(OVERRIDE_COLLECTION).doc(d.id).update({ expired: true });
-      count++;
+      await d.ref.update({ expired: true });
+      expired.push(d.id);
+    } catch (err) {
+      errors.push(`${d.id}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
-  return count;
+  return { expired, errors };
 }

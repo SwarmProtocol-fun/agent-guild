@@ -124,8 +124,8 @@ export function computeRiskProfile(agentId: string, signals: RiskSignal[]): Risk
   const counterpartySet = new Set<string>();
   let totalVelocity = 0;
   let velocityCount = 0;
-  let totalComplexity = 0;
-  let complexityCount = 0;
+  const totalComplexity = 0;
+  const complexityCount = 0;
   let maxClusterSize = 0;
   let maxWalletCluster = 0;
 

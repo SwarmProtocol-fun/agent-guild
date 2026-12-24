@@ -5,6 +5,7 @@
 import { NextRequest } from "next/server";
 import { getWalletAddress } from "@/lib/auth-guard";
 import { getMemoryEntries, createMemoryEntry } from "@/lib/compute/firestore";
+import { requireComputeScope } from "@/lib/compute/access";
 import type { MemoryScopeType } from "@/lib/compute/types";
 
 export async function GET(req: NextRequest) {
@@ -17,6 +18,9 @@ export async function GET(req: NextRequest) {
   if (!scopeType || !scopeId) {
     return Response.json({ error: "scopeType and scopeId required" }, { status: 400 });
   }
+
+  const denied = await requireComputeScope(req, scopeType, scopeId);
+  if (denied) return denied;
 
   const pinnedParam = req.nextUrl.searchParams.get("pinned");
   const entries = await getMemoryEntries(scopeType, scopeId, {
@@ -47,6 +51,10 @@ export async function POST(req: NextRequest) {
   if (tags && (!Array.isArray(tags) || tags.length > 20)) {
     return Response.json({ error: "tags must be an array with at most 20 items" }, { status: 400 });
   }
+
+  const denied = await requireComputeScope(req, scopeType, scopeId)
+    ?? (workspaceId ? await requireComputeScope(req, "workspace", workspaceId) : null);
+  if (denied) return denied;
 
   const id = await createMemoryEntry({
     scopeType,

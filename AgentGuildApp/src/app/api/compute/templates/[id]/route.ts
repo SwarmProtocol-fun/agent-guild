@@ -19,6 +19,7 @@ export async function GET(
   if (!template.isPublic) {
     const wallet = getWalletAddress(req);
     if (!wallet) return Response.json({ error: "Authentication required" }, { status: 401 });
+    if (template.creatorUserId !== wallet) return Response.json({ error: "Template not found" }, { status: 404 });
   }
 
   return Response.json({ ok: true, template });

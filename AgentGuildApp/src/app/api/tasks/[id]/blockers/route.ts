@@ -5,6 +5,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireOrgMember } from "@/lib/auth-guard";
 import { adminDb } from "@/lib/firebase-admin";
 
 export async function GET(
@@ -21,6 +22,8 @@ export async function GET(
     }
 
     const taskData = taskDoc.data()!;
+    const auth = await requireOrgMember(request, taskData.orgId);
+    if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
     const blockedBy = taskData.blockedBy || [];
 
     if (blockedBy.length === 0) {
@@ -38,7 +41,8 @@ export async function GET(
     );
 
     const blockers = blockerDocs
-      .filter((d) => d.exists)
+      // blockedBy is client-written, so it can name another org's task.
+      .filter((d) => d.exists && d.data()?.orgId === taskData.orgId)
       .map((d) => ({
         id: d.id,
         ...d.data(),

@@ -26,11 +26,9 @@ export async function POST(
     return Response.json({ error: "Task not found" }, { status: 404 });
   }
   const taskData = taskSnap.data()!;
-  if (taskData.orgId) {
-    const orgAuth = await requireOrgMember(request, taskData.orgId);
-    if (!orgAuth.ok) {
-      return Response.json({ error: orgAuth.error }, { status: orgAuth.status || 403 });
-    }
+  const orgAuth = await requireOrgMember(request, taskData.orgId);
+  if (!orgAuth.ok) {
+    return Response.json({ error: orgAuth.error }, { status: orgAuth.status || 403 });
   }
 
   try {

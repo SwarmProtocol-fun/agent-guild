@@ -368,6 +368,19 @@ export const USDC_CONTRACTS: Record<string, string> = Object.fromEntries(
         .map(([k, c]) => [k, c.contracts.usdc!]),
 );
 
+/** Chains whose native coin has a USD price feed (lib/lending/prices.ts), so a USD price can be charged in it. */
+export const NATIVE_PRICE_ASSET: Partial<Record<string, "eth" | "sol">> = {
+    ethereum: "eth",
+    base: "eth",
+    sepolia: "eth",
+    solana: "sol",
+};
+
+/** Chains the marketplace checkout can both price and verify a payment on. */
+export const CHECKOUT_CHAINS = PAYMENT_CHAINS.filter(
+    (c) => c.key !== "tempo" && (NATIVE_PRICE_ASSET[c.key] || c.contracts.usdc),
+);
+
 /** USDC uses 6 decimals on all chains */
 export const USDC_DECIMALS = 6;
 

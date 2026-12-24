@@ -23,7 +23,7 @@ import { applyLivePresence } from "@/lib/presence";
 
 /** Hash an API key with SHA-256 for secure storage (Web Crypto API for client-side). */
 async function hashApiKeyClient(apiKey: string): Promise<string> {
-  const encoded = new TextEncoder().encode(apiKey);
+  const encoded = new Uint8Array(new TextEncoder().encode(apiKey));
   const hashBuffer = await globalThis.crypto.subtle.digest("SHA-256", encoded);
   return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
 }

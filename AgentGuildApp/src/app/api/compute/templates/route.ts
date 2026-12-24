@@ -13,11 +13,12 @@ export async function GET(req: NextRequest) {
   const isPublicParam = req.nextUrl.searchParams.get("isPublic");
   const workspaceId = req.nextUrl.searchParams.get("workspaceId") || undefined;
 
-  const templates = await getTemplates({
+  const wallet = getWalletAddress(req);
+  const templates = (await getTemplates({
     category: category || undefined,
     isPublic: isPublicParam ? isPublicParam === "true" : undefined,
     workspaceId,
-  });
+  })).filter((t) => t.isPublic || (wallet !== null && t.creatorUserId === wallet));
 
   return Response.json({ ok: true, templates });
 }

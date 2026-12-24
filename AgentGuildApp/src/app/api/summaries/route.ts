@@ -10,6 +10,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireOrgMember } from "@/lib/auth-guard";
 import { getDailySummary, getAllSummaries, formatSummary } from "@/lib/daily-summary";
 
 export async function GET(request: NextRequest) {
@@ -22,6 +23,9 @@ export async function GET(request: NextRequest) {
   if (!orgId) {
     return Response.json({ error: "orgId is required" }, { status: 400 });
   }
+
+  const auth = await requireOrgMember(request, orgId);
+  if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
 
   try {
     // If agentId and date specified, get specific summary

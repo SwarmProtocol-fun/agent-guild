@@ -180,6 +180,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
     return providerError(provider, 400, `Blocked by Agent Guild Shroud (risk score ${inspection.score}): ${inspection.signals.map((s) => s.detail).join("; ")}`);
   }
 
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a vault call, not a React hook
   const apiKey = await useSecretValue(claims.orgId, secretId);
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (provider === "anthropic") {

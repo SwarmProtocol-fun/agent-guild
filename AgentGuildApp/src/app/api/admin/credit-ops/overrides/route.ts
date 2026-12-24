@@ -6,7 +6,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { requirePlatformAdmin } from "@/lib/auth-guard";
+import { getWalletAddress, requirePlatformAdmin } from "@/lib/auth-guard";
 import { listOverrides, requestOverride } from "@/lib/credit-ops/override";
 import type { OverrideType } from "@/lib/credit-ops/types";
 
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
       newTrustScore,
       reason,
       overrideType: overrideType || "permanent",
-      requestedBy: "platform-admin",
+      requestedBy: getWalletAddress(req) || "platform-admin",
       reviewQueueItemId,
       appealId,
       expiresAt: expiresAt ? new Date(expiresAt) : undefined,

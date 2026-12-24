@@ -20,6 +20,7 @@ import type {
   AzureProductType,
 } from "../types";
 import { AZURE_PRODUCTS } from "../types";
+import { AzureComputeProvider } from "./azure";
 
 // ═══════════════════════════════════════════════════════════════
 // Base Azure Provider
@@ -541,7 +542,6 @@ export function getAzureProvider(productType: AzureProductType = "vm"): ComputeP
     case "batch":
     default:
       // For now, AVD and Batch fall back to regular VM (to be implemented)
-      const { AzureComputeProvider } = require("./azure");
       return new AzureComputeProvider();
   }
 }

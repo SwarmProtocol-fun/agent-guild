@@ -36,9 +36,9 @@ function forwardedHeaders(res: Response): Record<string, string | null> | null {
   return out;
 }
 
-async function run(path: string) {
+async function run(path: string, headers: Record<string, string> = FORGED) {
   const { middleware } = await import("../middleware");
-  return middleware(new NextRequest(`https://agent-guild.com${path}`, { method: "GET", headers: FORGED }));
+  return middleware(new NextRequest(`https://agent-guild.com${path}`, { method: "GET", headers }));
 }
 
 describe("middleware session-header sanitizing", () => {
@@ -47,9 +47,14 @@ describe("middleware session-header sanitizing", () => {
     "/api/admin/credit-policy/org/x.y",
     "/api/v1/credit",
   ])("strips forged session headers on %s", async (path) => {
-    const fwd = forwardedHeaders(await run(path));
+    // An Authorization header gets past the no-session 401, so the handler does see this request.
+    const fwd = forwardedHeaders(await run(path, { ...FORGED, authorization: "Bearer x" }));
     expect(fwd).not.toBeNull();
     for (const h of Object.keys(FORGED)) expect(fwd![h] ?? null).toBeNull();
+  });
+
+  it("forged session headers alone don't get into a private API", async () => {
+    expect((await run("/api/admin/credit-policy/org/x.y")).status).toBe(401);
   });
 
   it("strips forged session headers on static asset paths too", async () => {

@@ -18,6 +18,7 @@
  *
  * Returns: { ok: true, id: string, costUsd: number }
  */
+import { agentApiKey } from "@/lib/auth-guard";
 import { NextRequest } from "next/server";
 import { verifyAgentRequest, isTimestampFresh, unauthorized } from "../verify";
 import { authenticateAgent, unauthorized as webhookUnauthorized } from "../../webhooks/auth";
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
         resolvedOrgId = resolvedOrgId || verified.orgId || null;
     } else {
         const paramAgentId = url.searchParams.get("agentId");
-        const apiKey = url.searchParams.get("apiKey");
+        const apiKey = agentApiKey(req);
         const auth = await authenticateAgent(paramAgentId, apiKey);
         if (!auth) return webhookUnauthorized();
         resolvedAgentId = auth.agentId || null;

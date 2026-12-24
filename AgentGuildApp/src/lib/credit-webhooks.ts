@@ -7,6 +7,7 @@
  * Firestore collection: "creditWebhooks"
  */
 
+import { sendUpstream } from "@/lib/vault/egress";
 import { adminDb } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import crypto from "crypto";
@@ -115,8 +116,9 @@ export async function fireWebhooks(
             signature,
         };
 
-        // Fire-and-forget with 10s timeout
-        fetch(wh.url, {
+        // Fire-and-forget with 10s timeout, through the SSRF-guarded client
+        Promise.resolve().then(() => sendUpstream({
+            url: new URL(wh.url),
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -124,8 +126,7 @@ export async function fireWebhooks(
                 "X-Webhook-Event": event,
             },
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(10_000),
-        }).catch(err => {
+        }, { timeoutMs: 10_000 })).catch(err => {
             console.error(`[credit-webhooks] Delivery failed for ${wh.id} -> ${wh.url}:`, err);
         });
     }

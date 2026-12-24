@@ -50,23 +50,24 @@ export async function POST(
 
   // HMAC validation
   const config = policy.config as WebhookTriggerConfig;
-  if (config.secret) {
-    const signature = req.headers.get("x-webhook-signature") || "";
-    const expected = crypto
-      .createHmac("sha256", config.secret)
-      .update(bodyText)
-      .digest("hex");
+  if (!config.secret) {
+    return Response.json({ error: "This webhook has no secret. Recreate the trigger to get one." }, { status: 403 });
+  }
+  const signature = req.headers.get("x-webhook-signature") || "";
+  const expected = crypto
+    .createHmac("sha256", config.secret)
+    .update(bodyText)
+    .digest("hex");
 
-    try {
-      if (
-        signature.length !== expected.length ||
-        !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
-      ) {
-        return Response.json({ error: "Invalid signature" }, { status: 401 });
-      }
-    } catch {
+  try {
+    if (
+      signature.length !== expected.length ||
+      !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
+    ) {
       return Response.json({ error: "Invalid signature" }, { status: 401 });
     }
+  } catch {
+    return Response.json({ error: "Invalid signature" }, { status: 401 });
   }
 
   // IP allowlist

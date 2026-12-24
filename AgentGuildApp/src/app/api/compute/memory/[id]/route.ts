@@ -3,8 +3,9 @@
  * DELETE /api/compute/memory/[id]  — Delete memory entry
  */
 import { NextRequest } from "next/server";
-import { getWalletAddress, requireOrgMember } from "@/lib/auth-guard";
-import { updateMemoryEntry, deleteMemoryEntry, getWorkspace } from "@/lib/compute/firestore";
+import { getWalletAddress } from "@/lib/auth-guard";
+import { updateMemoryEntry, deleteMemoryEntry } from "@/lib/compute/firestore";
+import { requireComputeScope } from "@/lib/compute/access";
 
 /** Look up memory entry and verify workspace access */
 async function getMemoryAndVerifyAccess(req: NextRequest, memoryId: string) {
@@ -15,15 +16,9 @@ async function getMemoryAndVerifyAccess(req: NextRequest, memoryId: string) {
   const snap = await adminDb().collection("computeMemory").doc(memoryId).get();
   if (!snap.exists) return { error: "Memory entry not found", status: 404 };
 
-  const data = snap.data()!;
-  // Memory entries scoped to a workspace — verify org access
-  if (data.workspaceId) {
-    const workspace = await getWorkspace(data.workspaceId);
-    if (workspace) {
-      const auth = await requireOrgMember(req, workspace.orgId);
-      if (!auth.ok) return { error: auth.error, status: auth.status || 401 };
-    }
-  }
+  const { scopeType, scopeId } = snap.data()!;
+  const denied = await requireComputeScope(req, scopeType, scopeId);
+  if (denied) return { denied };
 
   return { ok: true };
 }
@@ -34,7 +29,8 @@ export async function PATCH(
 ) {
   const { id } = await params;
   const access = await getMemoryAndVerifyAccess(req, id);
-  if (!("ok" in access)) return Response.json({ error: access.error }, { status: access.status });
+  if ("denied" in access) return access.denied;
+  if ("error" in access) return Response.json({ error: access.error }, { status: access.status });
 
   const body = await req.json();
   const allowed = ["content", "tags", "pinned"];
@@ -65,7 +61,8 @@ export async function DELETE(
 ) {
   const { id } = await params;
   const access = await getMemoryAndVerifyAccess(req, id);
-  if (!("ok" in access)) return Response.json({ error: access.error }, { status: access.status });
+  if ("denied" in access) return access.denied;
+  if ("error" in access) return Response.json({ error: access.error }, { status: access.status });
 
   await deleteMemoryEntry(id);
   return Response.json({ ok: true });

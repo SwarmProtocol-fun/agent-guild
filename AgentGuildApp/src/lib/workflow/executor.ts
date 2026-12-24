@@ -23,6 +23,7 @@ import type {
   RunStatus,
   WorkflowNodeType,
   QAGate,
+  ConditionalConfig,
 } from "./types";
 import {
   getWorkflowDefinition,
@@ -33,6 +34,7 @@ import {
 } from "./store";
 import { getNodeHandler } from "./nodes";
 import { evaluateGate } from "./packs";
+import { getAssignment } from "@/lib/assignments";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -95,41 +97,66 @@ function isTerminal(status: NodeRunStatus): boolean {
   return status === "completed" || status === "failed" || status === "skipped" || status === "cancelled";
 }
 
-/** Compute which nodes are ready to execute */
+const UPSTREAM_FAILED = "Upstream step failed";
+
+/** Failed, cancelled, or skipped because something above it failed. */
+function isFailedState(state: NodeRunState | undefined): boolean {
+  return state?.status === "failed" || state?.status === "cancelled" ||
+    (state?.status === "skipped" && state.error === UPSTREAM_FAILED);
+}
+
+/** True when `parent` is a condition that sent the run down a branch other than `nodeId`. */
+function branchNotTaken(nodeId: string, parent: WorkflowNode | undefined, state: NodeRunState | undefined): boolean {
+  if (parent?.type !== "conditional" || state?.status !== "completed") return false;
+  const { branches = {}, defaultBranch } = parent.config as Partial<ConditionalConfig>;
+  const isBranchTarget = defaultBranch === nodeId || Object.values(branches).includes(nodeId);
+  return isBranchTarget && (state.output as { targetNodeId?: string } | undefined)?.targetNodeId !== nodeId;
+}
+
+/** What to do next with a waiting node: run it, skip it, or keep waiting (null). */
+export function nextAction(
+  nodeId: string,
+  nodes: WorkflowNode[],
+  edges: WorkflowEdge[],
+  nodeStates: Record<string, NodeRunState>,
+): "run" | "skip-failed" | "skip-branch" | null {
+  const parents = getParents(nodeId, edges);
+  if (parents.length === 0) return "run";
+  if (parents.some((pid) => isFailedState(nodeStates[pid]))) return "skip-failed";
+  if (!parents.every((pid) => isTerminal(nodeStates[pid]?.status))) return null;
+  const reached = parents.some((pid) =>
+    nodeStates[pid].status === "completed" &&
+    !branchNotTaken(nodeId, nodes.find((n) => n.id === pid), nodeStates[pid]));
+  return reached ? "run" : "skip-branch";
+}
+
+/** Compute which nodes can be run or skipped now */
 function computeReadySet(
   nodes: WorkflowNode[],
   edges: WorkflowEdge[],
   nodeStates: Record<string, NodeRunState>,
 ): string[] {
-  const ready: string[] = [];
+  return nodes
+    // "ready" covers first steps, retries and reruns; "pending" waits on parents.
+    .filter((n) => ["pending", "ready"].includes(nodeStates[n.id]?.status))
+    .filter((n) => nextAction(n.id, nodes, edges, nodeStates) !== null)
+    .map((n) => n.id);
+}
 
-  for (const node of nodes) {
-    const state = nodeStates[node.id];
-    if (!state || state.status !== "pending") continue;
-
-    const parents = getParents(node.id, edges);
-
-    // Node is ready if ALL parents are completed (or there are no parents)
-    const allParentsCompleted = parents.every((pid) => {
-      const ps = nodeStates[pid];
-      return ps && ps.status === "completed";
-    });
-
-    // If any parent failed/cancelled, skip this node
-    const anyParentFailed = parents.some((pid) => {
-      const ps = nodeStates[pid];
-      return ps && (ps.status === "failed" || ps.status === "cancelled");
-    });
-
-    if (anyParentFailed) {
-      // Mark as skipped (cascade failure)
-      ready.push(node.id); // Will be handled specially
-    } else if (allParentsCompleted) {
-      ready.push(node.id);
-    }
+/**
+ * Outcome of an agent-task node's assignment, or null while it's still open.
+ */
+async function assignmentOutcome(assignmentId: string): Promise<Pick<NodeRunState, "status" | "output" | "error"> | null> {
+  const assignment = await getAssignment(assignmentId);
+  if (!assignment) return { status: "failed", error: "Assignment no longer exists" };
+  if (assignment.status === "completed") {
+    return { status: "completed", output: { assignmentId, result: assignment.completionNotes ?? null } };
   }
-
-  return ready;
+  if (assignment.status === "rejected") {
+    return { status: "failed", error: `Agent rejected the task${assignment.rejectionReason ? `: ${assignment.rejectionReason}` : ""}` };
+  }
+  if (assignment.status === "cancelled") return { status: "failed", error: "Assignment was cancelled" };
+  return null;
 }
 
 /** Merge outputs from upstream nodes into inputs for a node */
@@ -290,6 +317,16 @@ export async function advanceRun(
         }
       }
 
+      if (node?.type === "agent-task" && state.externalRef) {
+        const outcome = await assignmentOutcome(state.externalRef);
+        if (outcome) {
+          nodeStates[nodeId] = { ...state, ...outcome, completedAt: Date.now() };
+          log(runId, nodeId, node.label, node.type, outcome.status === "completed" ? "info" : "error",
+            outcome.error ?? "Agent finished the task");
+          continue;
+        }
+      }
+
       // Timeout check
       if (Date.now() - state.startedAt > nodeTimeout) {
         const timeoutSec = Math.round(nodeTimeout / 1000);
@@ -336,8 +373,11 @@ export async function advanceRun(
       return (await getWorkflowRun(runId))!;
     }
 
-    // Some nodes still running — nothing ready yet, wait
-    return run;
+    // Some nodes still running — save anything that settled above, then wait
+    const settled = Object.keys(nodeStates).some((id) => nodeStates[id] !== run.nodeStates[id]);
+    if (!settled) return run;
+    await updateWorkflowRun(runId, { nodeStates, progress: calculateProgress(nodeStates, def.nodes.length) });
+    return (await getWorkflowRun(runId))!;
   }
 
   // Pick the first ready node (topological order priority)
@@ -350,20 +390,18 @@ export async function advanceRun(
 
   const parents = getParents(nextId, def.edges);
 
-  // Check for cascade failure/skip
-  const anyParentFailed = parents.some((pid) => {
-    const ps = nodeStates[pid];
-    return ps && (ps.status === "failed" || ps.status === "cancelled");
-  });
+  const action = nextAction(nextId, def.nodes, def.edges, nodeStates);
 
-  if (anyParentFailed) {
-    // Skip this node and cascade
+  if (action !== "run") {
+    const upstreamFailed = action === "skip-failed";
     nodeStates[nextId] = {
       ...nodeStates[nextId],
       status: "skipped",
+      ...(upstreamFailed ? { error: UPSTREAM_FAILED } : {}),
       completedAt: Date.now(),
     };
-    log(runId, nextId, node.label, node.type, "info", "Node skipped — upstream dependency failed");
+    log(runId, nextId, node.label, node.type, "info",
+      upstreamFailed ? "Node skipped — upstream dependency failed" : "Node skipped — branch not taken");
   } else {
     // Execute the node
     const inputs = collectInputs(nextId, def.edges, nodeStates);

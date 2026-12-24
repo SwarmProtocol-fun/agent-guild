@@ -6,6 +6,8 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireOrgMember } from "@/lib/auth-guard";
+import { getAgent } from "@/lib/firestore-admin";
 import { getVitalsHistory, calculateVitalsStats } from "@/lib/vitals-collector";
 
 export async function GET(
@@ -18,6 +20,11 @@ export async function GET(
   const hoursBack = isNaN(rawHours) ? 24 : Math.max(1, Math.min(rawHours, 720));
 
   try {
+    const agent = await getAgent(agentId);
+    if (!agent) return Response.json({ error: "Agent not found" }, { status: 404 });
+    const auth = await requireOrgMember(request, agent.orgId);
+    if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
+
     const history = await getVitalsHistory(agentId, hoursBack);
     const stats = calculateVitalsStats(history);
 

@@ -37,8 +37,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
         await startShadowMode(id);
         return Response.json({ ok: true, shadowStarted: true });
       case "compute_shadow":
-        const results = await computeShadowComparison(id);
-        return Response.json({ ok: true, results });
+        return Response.json({ ok: true, results: await computeShadowComparison(id) });
       case "promote":
         await promoteModel(id, "platform-admin");
         return Response.json({ ok: true, promoted: true });

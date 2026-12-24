@@ -6,6 +6,7 @@
  */
 
 import { NextRequest } from "next/server";
+import { requireOrgMember } from "@/lib/auth-guard";
 import { getAgentTree } from "@/lib/agent-hierarchy";
 
 export async function GET(
@@ -19,6 +20,9 @@ export async function GET(
   if (!orgId) {
     return Response.json({ error: "orgId is required" }, { status: 400 });
   }
+
+  const auth = await requireOrgMember(request, orgId);
+  if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
 
   try {
     const tree = await getAgentTree(orgId, agentId);

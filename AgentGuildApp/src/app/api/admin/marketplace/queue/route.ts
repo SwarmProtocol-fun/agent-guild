@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
           newEntry.result = "passed";
           break;
         }
-        case "approve":
+        case "approve": {
           newStatus = "approved";
           newStage = "decision";
           newEntry.result = "passed";
@@ -154,6 +154,7 @@ export async function POST(req: NextRequest) {
             try { await updatePublisherStats(publisherWallet); } catch { /* best-effort */ }
           }
           break;
+        }
         case "reject":
           newStatus = "rejected";
           newEntry.result = "failed";

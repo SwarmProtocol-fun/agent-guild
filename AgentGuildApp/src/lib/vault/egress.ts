@@ -1,5 +1,6 @@
 /**
- * Outbound HTTP for bindings, with SSRF protection.
+ * Outbound HTTP to user-supplied URLs (bindings, workflow API calls, webhooks),
+ * with SSRF protection.
  *
  * Uses node:http(s) with a custom `lookup` so the address that was checked is
  * the address that gets connected to — a hostname can't pass the check and
@@ -26,6 +27,15 @@ export function insecureEgressAllowed(): boolean {
 
 const BLOCKED_HOSTNAMES = [/^localhost$/i, /\.localhost$/i, /\.local$/i, /\.internal$/i, /^metadata$/i];
 
+/** The eight 16-bit groups of a valid IPv6 address. */
+function ipv6Groups(ip: string): number[] {
+  const v = ip.split("%")[0].replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/, (_m, a, b, c, d) =>
+    `${((+a << 8) | +b).toString(16)}:${((+c << 8) | +d).toString(16)}`);
+  const [head, tail] = v.split("::").map((part) => (part ? part.split(":").map((x) => parseInt(x, 16)) : []));
+  if (tail === undefined) return head;
+  return [...head, ...Array(8 - head.length - tail.length).fill(0), ...tail];
+}
+
 export function isPrivateAddress(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split(".").map(Number);
@@ -41,11 +51,20 @@ export function isPrivateAddress(ip: string): boolean {
     );
   }
   if (net.isIPv6(ip)) {
-    const v = ip.toLowerCase();
-    if (v === "::" || v === "::1") return true;
-    const mapped = v.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateAddress(mapped[1]);
-    return /^(fc|fd|fe8|fe9|fea|feb|ff)/.test(v) || v.startsWith("64:ff9b:") || v.startsWith("2001:db8:");
+    // Work on the parsed groups: URL rewrites ::ffff:127.0.0.1 as ::ffff:7f00:1,
+    // so matching the text form misses IPv4 addresses embedded in IPv6 ones.
+    const g = ipv6Groups(ip);
+    if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0 || g[5] === 0xffff)) {
+      return isPrivateAddress([g[6] >> 8, g[6] & 255, g[7] >> 8, g[7] & 255].join("."));
+    }
+    return (
+      (g[0] & 0xfe00) === 0xfc00 || // unique local
+      (g[0] & 0xff80) === 0xfe80 || // link-local + site-local
+      (g[0] & 0xff00) === 0xff00 || // multicast
+      (g[0] === 0x64 && g[1] === 0xff9b) || // NAT64
+      g[0] === 0x2002 || // 6to4, embeds an IPv4 address
+      (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0xdb8)) // Teredo, documentation
+    );
   }
   return true; // not an IP at all — refuse
 }
@@ -82,7 +101,8 @@ export interface EgressResponse {
   truncated: boolean;
 }
 
-export function sendUpstream(req: UpstreamRequest): Promise<EgressResponse> {
+export function sendUpstream(req: UpstreamRequest, opts: { timeoutMs?: number } = {}): Promise<EgressResponse> {
+  const timeoutMs = Math.min(opts.timeoutMs ?? EGRESS_TIMEOUT_MS, EGRESS_TIMEOUT_MS);
   const hostError = checkHostname(req.url.hostname);
   if (hostError) return Promise.reject(new Error(hostError));
   if (req.url.protocol !== "https:" && !insecureEgressAllowed()) return Promise.reject(new Error("Only https upstreams are allowed"));
@@ -94,7 +114,7 @@ export function sendUpstream(req: UpstreamRequest): Promise<EgressResponse> {
   return new Promise((resolve, reject) => {
     const r = lib.request(
       req.url,
-      { method: req.method, headers, lookup: safeLookup as never, timeout: EGRESS_TIMEOUT_MS },
+      { method: req.method, headers, lookup: safeLookup as never, timeout: timeoutMs, signal: AbortSignal.timeout(timeoutMs) },
       (res) => {
         const chunks: Buffer[] = [];
         let size = 0;
@@ -122,7 +142,7 @@ export function sendUpstream(req: UpstreamRequest): Promise<EgressResponse> {
         res.on("error", (e) => { if (!truncated) reject(e); });
       },
     );
-    r.on("timeout", () => r.destroy(new Error(`Upstream timed out after ${EGRESS_TIMEOUT_MS / 1000}s`)));
+    r.on("timeout", () => r.destroy(new Error(`Upstream timed out after ${timeoutMs / 1000}s`)));
     r.on("error", reject);
     if (req.body !== undefined) r.write(req.body);
     r.end();

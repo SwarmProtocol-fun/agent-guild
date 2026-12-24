@@ -15,6 +15,7 @@
  * Timeout detection: stale claimed tasks are re-queued.
  */
 
+import { sendUpstream } from "@/lib/vault/egress";
 import { getRedis } from "@/lib/redis";
 import {
   getWorker,
@@ -194,7 +195,8 @@ export async function reportTaskComplete(
   // Fire callback if configured
   if (task.callbackUrl) {
     try {
-      await fetch(task.callbackUrl, {
+      await sendUpstream({
+        url: new URL(task.callbackUrl),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -203,8 +205,7 @@ export async function reportTaskComplete(
           result,
           completedAt: Date.now(),
         }),
-        signal: AbortSignal.timeout(5000),
-      });
+      }, { timeoutMs: 5_000 });
     } catch {
       // Callback failure is non-fatal
     }
@@ -269,7 +270,8 @@ export async function reportTaskFailed(
   // Fire callback if configured and this was the final failure
   if (task.callbackUrl && task.retriesUsed >= task.maxRetries) {
     try {
-      await fetch(task.callbackUrl, {
+      await sendUpstream({
+        url: new URL(task.callbackUrl),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -278,8 +280,7 @@ export async function reportTaskFailed(
           error,
           completedAt: Date.now(),
         }),
-        signal: AbortSignal.timeout(5000),
-      });
+      }, { timeoutMs: 5_000 });
     } catch {
       // non-fatal
     }

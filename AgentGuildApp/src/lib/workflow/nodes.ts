@@ -15,6 +15,10 @@ import type {
   TransformConfig,
   DelayConfig,
 } from "./types";
+import { evaluateExpression } from "./expression";
+import { sendUpstream } from "@/lib/vault/egress";
+import { createAssignment } from "@/lib/assignments";
+import { getAgent } from "@/lib/firestore-admin";
 
 // ── Template interpolation ───────────────────────────────────────────────────
 
@@ -35,41 +39,6 @@ function interpolate(
     }
     return String(value ?? "");
   });
-}
-
-/**
- * Safely evaluate a restricted expression against inputs.
- *
- * Allows only: property access (a.b.c), comparisons (===, !==, >, <, >=, <=),
- * logical operators (&&, ||, !), string/number/boolean literals, and ternary.
- * NO function calls, assignments, or arbitrary code execution.
- */
-const SAFE_EXPRESSION_RE =
-  /^[\s\w.'"` \d\-+*/%<>=!&|?:,[\]()]+$/;
-
-const FORBIDDEN_PATTERNS = [
-  /\b(eval|Function|constructor|__proto__|prototype)\b/,
-  /\b(require|import|export|process|globalThis|window|document)\b/,
-  /\b(fetch|XMLHttpRequest|WebSocket|setTimeout|setInterval)\b/,
-  /[;{}]/, // no statements or blocks
-  /=(?!=)/, // no assignment (but allow == and ===)
-];
-
-function safeEval(expression: string, inputs: Record<string, unknown>): unknown {
-  // Validate expression against allowlist
-  if (!SAFE_EXPRESSION_RE.test(expression)) {
-    throw new Error("Expression contains disallowed characters");
-  }
-  for (const pattern of FORBIDDEN_PATTERNS) {
-    if (pattern.test(expression)) {
-      throw new Error(`Expression contains forbidden pattern: ${pattern}`);
-    }
-  }
-
-  // Evaluate with a frozen shallow copy — no prototype pollution
-  const frozen = Object.freeze({ ...inputs });
-  const fn = new Function("inputs", `"use strict"; return (${expression});`);
-  return fn(frozen);
 }
 
 // ── Trigger handler ──────────────────────────────────────────────────────────
@@ -101,36 +70,31 @@ const apiCallHandler: NodeHandler = {
       }
     }
 
-    const fetchOptions: RequestInit = {
-      method: config.method,
-      headers,
-      signal: AbortSignal.timeout(timeoutMs),
-    };
-
+    let body: string | undefined;
     if (config.bodyTemplate && config.method !== "GET") {
-      const body = interpolate(config.bodyTemplate, inputs);
-      fetchOptions.body = body;
+      body = interpolate(config.bodyTemplate, inputs);
       if (!headers["content-type"] && !headers["Content-Type"]) {
         headers["Content-Type"] = "application/json";
       }
     }
 
-    const response = await fetch(url, fetchOptions);
-    const contentType = response.headers.get("content-type") || "";
+    // Users choose this URL and see the response, so it goes through the
+    // guarded client: https only, no private addresses, no redirects.
+    const response = await sendUpstream(
+      { url: new URL(url), method: config.method, headers, body },
+      { timeoutMs },
+    );
+    if (response.truncated) return { status: "failed", error: "Response is larger than 1 MB" };
 
-    let output: unknown;
-    if (contentType.includes("application/json")) {
-      output = await response.json();
-    } else {
-      output = await response.text();
+    let output: unknown = response.body;
+    if ((response.headers["content-type"] || "").includes("application/json")) {
+      output = JSON.parse(response.body);
     }
 
-    if (!response.ok) {
-      return {
-        status: "failed",
-        error: `HTTP ${response.status}: ${typeof output === "string" ? output.slice(0, 200) : JSON.stringify(output).slice(0, 200)}`,
-        output,
-      };
+    if (response.status < 200 || response.status >= 300) {
+      const text = typeof output === "string" ? output : JSON.stringify(output);
+      const hint = response.status >= 300 && response.status < 400 ? " (redirects are not followed)" : "";
+      return { status: "failed", error: `HTTP ${response.status}${hint}: ${text.slice(0, 200)}`, output };
     }
 
     return { status: "completed", output };
@@ -139,53 +103,32 @@ const apiCallHandler: NodeHandler = {
 
 // ── Agent Task handler ───────────────────────────────────────────────────────
 
+const ASSIGNMENT_PRIORITY = { low: "low", normal: "medium", high: "high", critical: "urgent" } as const;
+
 const agentTaskHandler: NodeHandler = {
   type: "agent-task",
   async execute(node, inputs, run): Promise<NodeExecutionResult> {
     const config = node.config as AgentTaskConfig;
     const description = interpolate(config.descriptionTemplate, inputs);
 
-    // Create a task assignment via the internal API
-    // This delegates to the existing assignment system
     try {
-      const origin =
-        process.env.NEXT_PUBLIC_APP_DOMAIN
-          ? `https://${process.env.NEXT_PUBLIC_APP_DOMAIN}`
-          : "http://localhost:3000";
-
-      const response = await fetch(`${origin}/api/workflows/internal/assign`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Internal-Secret": process.env.INTERNAL_SERVICE_SECRET || "",
-        },
-        body: JSON.stringify({
-          orgId: run.orgId,
-          agentId: config.agentId,
-          description,
-          priority: config.priority || "normal",
-          requiresAcceptance: config.requiresAcceptance ?? false,
-          workflowRunId: run.id,
-          nodeId: node.id,
-        }),
-        signal: AbortSignal.timeout(config.timeoutMs || 9000),
+      const agent = await getAgent(config.agentId);
+      if (!agent || agent.orgId !== run.orgId) {
+        return { status: "failed", error: `Agent ${config.agentId} not found in this organization` };
+      }
+      const assignmentId = await createAssignment({
+        orgId: run.orgId,
+        fromHumanId: run.triggeredBy,
+        fromHumanName: "Workflow",
+        toAgentId: agent.id,
+        toAgentName: agent.name,
+        title: node.label || "Workflow task",
+        description,
+        priority: ASSIGNMENT_PRIORITY[config.priority || "normal"] ?? "medium",
+        requiresAcceptance: config.requiresAcceptance ?? false,
       });
-
-      if (!response.ok) {
-        const err = await response.text();
-        return { status: "failed", error: `Assignment failed: ${err}` };
-      }
-
-      const data = await response.json();
-
-      // If the task is synchronous (no acceptance needed), it's done
-      if (data.completed) {
-        return { status: "completed", output: data.result, externalRef: data.assignmentId };
-      }
-
-      // Otherwise, the task is pending acceptance/completion — mark as running
-      // The assignment system will callback when done
-      return { status: "running", externalRef: data.assignmentId };
+      // The executor checks the assignment on later polls and finishes the node.
+      return { status: "running", externalRef: assignmentId };
     } catch (err) {
       return {
         status: "failed",
@@ -203,7 +146,7 @@ const conditionalHandler: NodeHandler = {
     const config = node.config as ConditionalConfig;
 
     try {
-      const result = safeEval(config.expression, inputs);
+      const result = evaluateExpression(config.expression, { inputs });
       const branch = String(result);
 
       const targetNodeId = config.branches[branch] || config.defaultBranch;
@@ -233,7 +176,7 @@ const transformHandler: NodeHandler = {
     const config = node.config as TransformConfig;
 
     try {
-      const result = safeEval(config.expression, inputs);
+      const result = evaluateExpression(config.expression, { inputs });
       return { status: "completed", output: result };
     } catch (err) {
       return {

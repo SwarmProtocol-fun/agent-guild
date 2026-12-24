@@ -8,6 +8,9 @@
     "agent-guild": "scripts/agent-guild.mjs",
     "agent-guild-bridge": "scripts/bridge.mjs"
   },
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs"
+  },
   "files": [
     "scripts/",
     "SKILL.md",

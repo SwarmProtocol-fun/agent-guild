@@ -12,7 +12,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { getWalletAddress, requireOrgMember } from "@/lib/auth-guard";
+import { getWalletAddress, requireInternalService, requireOrgMember } from "@/lib/auth-guard";
 import { fireEvent, type TriggerEventName } from "@/lib/workflow/triggers";
 
 const VALID_EVENTS = new Set<TriggerEventName>([
@@ -33,8 +33,7 @@ const VALID_EVENTS = new Set<TriggerEventName>([
 
 export async function POST(req: NextRequest) {
   // Auth: internal service secret OR wallet session
-  const internalSecret = req.headers.get("x-internal-secret");
-  const isInternal = internalSecret && internalSecret === process.env.INTERNAL_SERVICE_SECRET;
+  const isInternal = requireInternalService(req).ok;
 
   if (!isInternal) {
     const wallet = getWalletAddress(req);

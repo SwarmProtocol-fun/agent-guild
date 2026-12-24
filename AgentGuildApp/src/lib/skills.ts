@@ -1284,37 +1284,6 @@ export interface MarketSubscription {
     endDate: Date | null;   // null = lifetime
 }
 
-/** Subscribe an org to a market item */
-export async function subscribeToItem(
-    orgId: string,
-    itemId: string,
-    plan: SubscriptionPlan,
-    subscribedBy: string,
-): Promise<string> {
-    // Calculate end date based on plan
-    const now = new Date();
-    let endDate: Date | null = null;
-    if (plan === "monthly") {
-        endDate = new Date(now);
-        endDate.setMonth(endDate.getMonth() + 1);
-    } else if (plan === "yearly") {
-        endDate = new Date(now);
-        endDate.setFullYear(endDate.getFullYear() + 1);
-    }
-    // lifetime = null endDate (never expires)
-
-    const ref = await addDoc(collection(db, SUBSCRIPTION_COLLECTION), {
-        orgId,
-        itemId,
-        plan,
-        status: "active",
-        subscribedBy,
-        startDate: serverTimestamp(),
-        endDate: endDate ? Timestamp.fromDate(endDate) : null,
-    });
-    return ref.id;
-}
-
 /** Cancel a subscription */
 export async function cancelSubscription(subscriptionId: string): Promise<void> {
     await updateDoc(doc(db, SUBSCRIPTION_COLLECTION, subscriptionId), {

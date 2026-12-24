@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Crown, Infinity, CreditCard, Zap, Loader2 } from "lucide-react";
+import { Calendar, Crown, Infinity as InfinityIcon, CreditCard, Zap, Loader2 } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -48,7 +48,7 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                         <div className="flex items-center gap-3">
                                             {tier.plan === "monthly" && <Calendar className="h-5 w-5 text-purple-400" />}
                                             {tier.plan === "yearly" && <Crown className="h-5 w-5 text-amber-400" />}
-                                            {tier.plan === "lifetime" && <Infinity className="h-5 w-5 text-emerald-400" />}
+                                            {tier.plan === "lifetime" && <InfinityIcon className="h-5 w-5 text-emerald-400" />}
                                             <div>
                                                 <div className="font-semibold text-sm capitalize">{tier.plan}</div>
                                                 <div className="text-xs text-muted-foreground">

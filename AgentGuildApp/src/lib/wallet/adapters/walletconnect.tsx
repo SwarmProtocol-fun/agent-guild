@@ -257,7 +257,7 @@ export function waitForModalClose(): Promise<void> {
   const kit = appKit;
   if (!kit?.isOpen()) return Promise.resolve();
   return new Promise((resolve) => {
-    let unsubscribe: (() => void) | undefined;
+    let unsubscribe: (() => void) | undefined = undefined as (() => void) | undefined;
     const done = () => {
       clearTimeout(timer);
       unsubscribe?.();
@@ -516,6 +516,7 @@ async function switchOrAddChain(provider: EIP1193Provider, chain: EvmChainParams
 
 function useDisconnect() {
   // Only reachable when AppKit was created; unconfigured → nothing to disconnect.
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- projectId is fixed at build time, so the hook order never changes
   return projectId ? useConfiguredDisconnect() : () => {};
 }
 

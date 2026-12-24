@@ -24,7 +24,7 @@ import {
     DialogDescription,
     DialogFooter,
 } from "@/components/ui/dialog";
-import { PAYMENT_CHAINS, CHAIN_CONFIGS, type ChainConfig } from "@/lib/chains";
+import { CHECKOUT_CHAINS, CHAIN_CONFIGS, NATIVE_PRICE_ASSET, type ChainConfig } from "@/lib/chains";
 
 // ═══════════════════════════════════════════════════════════════
 // Types
@@ -170,6 +170,10 @@ export function CryptoCheckoutDialog({
             }
 
             const signer = await provider.getSigner();
+            // The server only accepts a payment sent by the signed-in wallet.
+            if ((await signer.getAddress()).toLowerCase() !== walletAddress.toLowerCase()) {
+                throw new Error("Switch your wallet to the account you signed in with, then try again.");
+            }
             let hash: string;
 
             if (paymentIntent.paymentToken === "usdc" && paymentIntent.usdcContractAddress) {
@@ -206,7 +210,7 @@ export function CryptoCheckoutDialog({
                 setStep("error");
             }
         }
-    }, [paymentIntent, selectedChain, selectedChainConfig]);
+    }, [paymentIntent, selectedChain, selectedChainConfig, walletAddress]);
 
     // Verify transaction (works for all chains)
     const verifyTransaction = useCallback(async (hash?: string) => {
@@ -276,12 +280,12 @@ export function CryptoCheckoutDialog({
                             Choose a blockchain to pay with. You can use native currency or USDC where available.
                         </p>
                         <div className="grid gap-2">
-                            {PAYMENT_CHAINS.map((chain) => (
+                            {CHECKOUT_CHAINS.map((chain) => (
                                 <button
                                     key={chain.key}
                                     onClick={() => {
                                         setSelectedChain(chain.key);
-                                        setPaymentToken("native");
+                                        setPaymentToken(NATIVE_PRICE_ASSET[chain.key] ? "native" : "usdc");
                                     }}
                                     className={`flex items-center gap-3 p-3 rounded-lg border transition-colors text-left ${
                                         selectedChain === chain.key
@@ -292,8 +296,7 @@ export function CryptoCheckoutDialog({
                                     <div className="flex-1">
                                         <div className="font-medium text-sm">{chain.name}</div>
                                         <div className="text-xs text-muted-foreground">
-                                            {chain.nativeCurrency.symbol}
-                                            {chain.contracts.usdc && " / USDC"}
+                                            {[NATIVE_PRICE_ASSET[chain.key] && chain.nativeCurrency.symbol, chain.contracts.usdc && "USDC"].filter(Boolean).join(" / ")}
                                         </div>
                                     </div>
                                     {EVM_CHAIN_KEYS.has(chain.key) && (
@@ -307,7 +310,7 @@ export function CryptoCheckoutDialog({
                         </div>
 
                         {/* USDC toggle */}
-                        {selectedChain && CHAIN_CONFIGS[selectedChain]?.contracts.usdc && (
+                        {selectedChain && NATIVE_PRICE_ASSET[selectedChain] && CHAIN_CONFIGS[selectedChain]?.contracts.usdc && (
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setPaymentToken("native")}
@@ -397,7 +400,7 @@ export function CryptoCheckoutDialog({
                         ) : (
                             <div className="space-y-3">
                                 <p className="text-xs text-muted-foreground">
-                                    Send the exact amount to the address above using your {paymentIntent.chainName} wallet,
+                                    Send the exact amount to the address above from the {paymentIntent.chainName} wallet you are signed in with,
                                     then paste the transaction hash below to verify.
                                 </p>
                                 <div className="flex gap-2">

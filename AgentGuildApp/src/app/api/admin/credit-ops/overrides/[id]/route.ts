@@ -6,7 +6,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { requirePlatformAdmin } from "@/lib/auth-guard";
+import { getWalletAddress, requirePlatformAdmin } from "@/lib/auth-guard";
 import {
   getOverride,
   approveOverride,
@@ -44,6 +44,9 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   if (!auth.ok) return Response.json({ error: auth.error }, { status: 403 });
 
   const { id } = await ctx.params;
+  // Large overrides need two distinct approvers, so each admin is recorded by
+  // wallet. Secret-based callers have none and share one identity.
+  const adminWallet = getWalletAddress(req) || "platform-admin";
   const body = await req.json();
   const { action, reason } = body as {
     action: "approve" | "rollback";
@@ -57,14 +60,14 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   try {
     switch (action) {
       case "approve": {
-        const result = await approveOverride(id, "platform-admin");
+        const result = await approveOverride(id, adminWallet);
         return Response.json({ ok: true, applied: result.applied });
       }
       case "rollback": {
         if (!reason) {
           return Response.json({ error: "reason required for rollback" }, { status: 400 });
         }
-        await rollbackOverride(id, "platform-admin", reason);
+        await rollbackOverride(id, adminWallet, reason);
         return Response.json({ ok: true, rolledBack: true });
       }
       default:

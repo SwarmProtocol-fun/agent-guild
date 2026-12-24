@@ -30,7 +30,6 @@ import {
     getCommunityItems,
     getUserSubmissions,
     getOrgSubscriptions,
-    subscribeToItem,
     cancelSubscription,
     getAgentInstalls,
     getFeaturedItems,
@@ -522,29 +521,20 @@ export function useMarketplace() {
                     window.location.href = data.url;
                     return;
                 }
-                if (data.error?.includes("not configured")) {
-                    await subscribeToItem(currentOrg.id, itemId, plan, userAddress);
-                    // Also add to inventory so the sidebar picks it up
-                    if (!inventoryMap.has(itemId)) {
-                        await acquireItem(currentOrg.id, itemId, userAddress);
-                    }
-                    await loadSubscriptions();
-                    await loadInventory();
-                    window.dispatchEvent(new Event("agent-guild-inventory-changed"));
-                    setSubscribeTarget(null);
-                }
-            } else {
-                const targetItem = allItems.find((s) => s.id === itemId || s.id === `community-${itemId}`);
-                const tier = targetItem?.pricing?.tiers?.find((t) => t.plan === plan);
-                setCryptoCheckout({
-                    itemId,
-                    itemName: targetItem?.name || itemId,
-                    itemIcon: targetItem?.icon || "",
-                    plan,
-                    priceUsd: tier?.price || 0,
-                    currency: tier?.currency || "USD",
-                });
+                // Card payments are off on this deployment: offer crypto instead.
+                if (!data.error?.includes("not configured")) return;
             }
+            const targetItem = allItems.find((s) => s.id === itemId || s.id === `community-${itemId}`);
+            const tier = targetItem?.pricing?.tiers?.find((t) => t.plan === plan);
+            setSubscribeTarget(null);
+            setCryptoCheckout({
+                itemId,
+                itemName: targetItem?.name || itemId,
+                itemIcon: targetItem?.icon || "",
+                plan,
+                priceUsd: tier?.price || 0,
+                currency: tier?.currency || "USD",
+            });
         } finally {
             setBusyId(null);
         }

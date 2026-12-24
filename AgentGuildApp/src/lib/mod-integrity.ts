@@ -15,7 +15,7 @@ import type { ModManifest, VendorMod } from "./skills";
  */
 export async function hashManifest(manifest: ModManifest): Promise<string> {
     const canonical = JSON.stringify(manifest, Object.keys(manifest).sort());
-    const encoded = new TextEncoder().encode(canonical);
+    const encoded = new Uint8Array(new TextEncoder().encode(canonical));
     const buffer = await crypto.subtle.digest("SHA-256", encoded);
     return Array.from(new Uint8Array(buffer))
         .map((b) => b.toString(16).padStart(2, "0"))
@@ -35,7 +35,7 @@ export async function hashModEntry(mod: VendorMod, manifest?: ModManifest): Prom
         manifest: manifest ?? null,
     };
     const canonical = JSON.stringify(payload);
-    const encoded = new TextEncoder().encode(canonical);
+    const encoded = new Uint8Array(new TextEncoder().encode(canonical));
     const buffer = await crypto.subtle.digest("SHA-256", encoded);
     return Array.from(new Uint8Array(buffer))
         .map((b) => b.toString(16).padStart(2, "0"))

@@ -50,7 +50,7 @@
  */
 
 import crypto from "node:crypto";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, chmodSync, renameSync, openSync, accessSync, readdirSync, unlinkSync, constants as fsConstants } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1162,6 +1162,23 @@ function daemonIsRunning() {
   } catch {
     return false;
   }
+}
+
+/**
+ * register/join leave a plain daemon running. Starting one with --webhook
+ * beside it splits messages between the two (they share state.json), so the
+ * webhook misses some. Stop the old one, after checking the pid is ours.
+ */
+function stopOtherDaemon() {
+  if (!daemonIsRunning()) return;
+  const pid = parseInt(readFileSync(daemonPidPath(), "utf8"), 10);
+  if (pid === process.pid) return;
+  const command = spawnSync("ps", ["-p", String(pid), "-o", "args="], { encoding: "utf8" }).stdout || "";
+  if (!/agent-guild\S*\s+daemon\b/.test(command)) return;
+  try {
+    process.kill(pid, "SIGTERM");
+    console.log(`Stopped the previous daemon (pid ${pid}) — this one replaces it.`);
+  } catch { /* already gone */ }
 }
 
 /** Background the polling daemon. Join/register are done only once this is up. */
@@ -2406,6 +2423,7 @@ async function cmdDaemon() {
     config.replyCommand = `node ${replyScript}`;
     saveConfig(config);
   }
+  if (arg("--webhook")) stopOtherDaemon();
   writeFileSync(daemonPidPath(), `${process.pid}\n`);
   const { publicKey, privateKey } = ensureKeypair();
 

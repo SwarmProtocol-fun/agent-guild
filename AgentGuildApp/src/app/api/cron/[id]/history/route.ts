@@ -7,7 +7,8 @@
 
 import { NextRequest } from "next/server";
 import { getCronExecutionHistory, calculateCronStats } from "@/lib/cron-history";
-import { getWalletAddress } from "@/lib/auth-guard";
+import { getCronJob } from "@/lib/firestore-admin";
+import { getWalletAddress, requireOrgMember } from "@/lib/auth-guard";
 
 export async function GET(
   request: NextRequest,
@@ -24,6 +25,11 @@ export async function GET(
   const limit = isNaN(rawLimit) ? 50 : Math.max(1, Math.min(rawLimit, 500));
 
   try {
+    const job = await getCronJob(id);
+    if (!job) return Response.json({ error: "Cron job not found" }, { status: 404 });
+    const auth = await requireOrgMember(request, job.orgId);
+    if (!auth.ok) return Response.json({ error: auth.error }, { status: auth.status || 403 });
+
     const history = await getCronExecutionHistory(id, limit);
     const stats = calculateCronStats(history);
 

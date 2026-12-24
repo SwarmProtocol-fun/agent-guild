@@ -109,7 +109,8 @@ export function requireInternalService(req: NextRequest): { ok: boolean; error?:
   }
 
   const authHeader = req.headers.get("authorization") || "";
-  const headerSecret = req.headers.get("x-service-secret") || "";
+  // The hub sends the same secret as x-internal-secret.
+  const headerSecret = req.headers.get("x-service-secret") || req.headers.get("x-internal-secret") || "";
 
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
@@ -293,6 +294,11 @@ export async function requireMemoryAccess(
   return orgAuth;
 }
 
+/** An agent's API key: the x-api-key header (kept out of URLs and access logs), or the older apiKey query param. */
+export function agentApiKey(req: Pick<Request, "headers" | "url">): string | null {
+  return req.headers.get("x-api-key") || new URL(req.url).searchParams.get("apiKey");
+}
+
 // ─── Agent auth (unified Ed25519 + API key) ──────────────
 
 export interface AgentAuthResult {
@@ -305,7 +311,7 @@ export interface AgentAuthResult {
  * Authenticate an agent via Ed25519 signature OR API key.
  *
  * Ed25519 params (query): agent, sig, ts
- * API key params (query): agentId, apiKey
+ * API key params: agentId (query) with the key in an x-api-key header, or apiKey (query)
  *
  * @param signedMessage — The message format to verify against (e.g. "POST:/v1/credit/task-complete:<ts>")
  *                        Only needed for Ed25519. If null, skips Ed25519 and only tries API key.
@@ -346,7 +352,7 @@ export async function requireAgentAuth(
 
   // Fallback: API key
   const agentId = url.searchParams.get("agentId") || (agentParam ?? null);
-  const apiKey = url.searchParams.get("apiKey");
+  const apiKey = agentApiKey(req);
   const auth = await authenticateAgent(agentId, apiKey);
   if (!auth) {
     return { ok: false, error: "Invalid agent credentials" };
