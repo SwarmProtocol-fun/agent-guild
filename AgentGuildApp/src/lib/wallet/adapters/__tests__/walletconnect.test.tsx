@@ -268,6 +268,66 @@ describe("useSignMessage", () => {
     });
   });
 
+  describe("embedded wallet on a network without smart accounts (Tempo)", () => {
+    const SMART = "0x5555555555555555555555555555555555555555";
+    const TEMPO = 42431;
+    const onTempo = (provider: object) => {
+      const accounts = [{ address: EVM, type: "eoa" }, { address: SMART, type: "smartAccount" }];
+      w.accounts.eip155 = { isConnected: true, address: EVM, status: "connected", embeddedWalletInfo: { user: { accounts } } };
+      w.caipNetwork = { id: TEMPO, chainNamespace: "eip155" };
+      w.wagmi = { address: EVM, chainId: TEMPO, status: "connected" };
+      w.providers.eip155 = provider;
+    };
+
+    it("asks to log in on Ethereum, where the smart account is verified", async () => {
+      onTempo(evmProvider());
+      const a = await loadAdapter();
+      const { result } = renderHook(() => a.useWallet());
+      expect(result.current).toEqual({ address: SMART, chainId: 1, status: "connected" });
+    });
+
+    it("switches to Ethereum before signing", async () => {
+      const p = { ...evmProvider(), user: { address: EVM }, connect: vi.fn() };
+      onTempo(p);
+      w.switchNetwork.mockImplementation(async () => {
+        expect(p.request).not.toHaveBeenCalled();
+        p.user.address = SMART;
+      });
+      const a = await loadAdapter();
+      const { result } = renderHook(() => a.useSignMessage());
+      await expect(result.current("hello")).resolves.toBe("0xsig");
+      expect(w.switchNetwork).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+      expect(p.connect).not.toHaveBeenCalled();
+      expect(p.request).toHaveBeenCalledWith({ method: "personal_sign", params: ["0x68656c6c6f", SMART] });
+    });
+
+    it("requests the smart account explicitly if the switch leaves the EOA active", async () => {
+      const p = { ...evmProvider(), user: { address: EVM }, connect: vi.fn(async () => ({ address: SMART })) };
+      onTempo(p);
+      const a = await loadAdapter();
+      const { result } = renderHook(() => a.useSignMessage());
+      await expect(result.current("hello")).resolves.toBe("0xsig");
+      expect(p.connect).toHaveBeenCalledWith({ chainId: 1, preferredAccountType: "smartAccount" });
+    });
+
+    it("doesn't sign with the wrong account if the smart account is unavailable", async () => {
+      const p = { ...evmProvider(), user: { address: EVM }, connect: vi.fn(async () => ({ address: EVM })) };
+      onTempo(p);
+      const a = await loadAdapter();
+      const { result } = renderHook(() => a.useSignMessage());
+      await expect(result.current("hello")).rejects.toThrow(/sign-in account/);
+      expect(p.request).not.toHaveBeenCalled();
+    });
+  });
+
+  it("doesn't switch networks for a wallet already on its login account", async () => {
+    embeddedBoth("eip155");
+    const a = await loadAdapter();
+    const { result } = renderHook(() => a.useSignMessage());
+    await result.current("hello");
+    expect(w.switchNetwork).not.toHaveBeenCalled();
+  });
+
   it("falls back to wagmi signing when AppKit has no EVM provider", async () => {
     w.caipNetwork = { id: 1, chainNamespace: "eip155" };
     w.accounts.eip155 = { isConnected: true, address: EVM, status: "connected" };

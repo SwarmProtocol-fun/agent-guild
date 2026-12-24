@@ -344,6 +344,17 @@ describe("useAutoSiwe", () => {
     expect(status.result.current.phase).toBe("idle");
   });
 
+  it("drops the warning if refreshing the session recovers the Firebase sign-in", async () => {
+    connect(EVM, 1);
+    s.signInWithCustomToken.mockRejectedValue(new Error("network"));
+    s.refresh.mockImplementation(async () => { s.auth.currentUser = { uid: EVM.toLowerCase() }; });
+    renderHook(() => useAutoSiwe());
+    const status = renderHook(() => useAutoLoginStatus());
+    await waitFor(() => expect(s.refresh).toHaveBeenCalled());
+    await waitFor(() => expect(status.result.current.phase).toBe("idle"));
+    expect(status.result.current.warning ?? null).toBeNull();
+  });
+
   it("has no warning after a clean login", async () => {
     connect(EVM, 1);
     renderHook(() => useAutoSiwe());
