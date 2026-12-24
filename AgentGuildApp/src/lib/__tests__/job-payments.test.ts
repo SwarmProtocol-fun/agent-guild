@@ -233,7 +233,7 @@ describe("USDC on Solana", () => {
 describe("POST /api/jobs/:jobId/payment", () => {
   const call = (wallet: string, body: unknown) =>
     payRoute(
-      new NextRequest("https://agent-guild.com/api/jobs/j1/payment", {
+      new NextRequest("https://swarmprotocol.fun/api/jobs/j1/payment", {
         method: "POST",
         headers: { "content-type": "application/json", "x-wallet-address": wallet },
         body: JSON.stringify(body),

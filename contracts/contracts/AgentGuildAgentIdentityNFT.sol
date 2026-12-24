@@ -207,7 +207,7 @@ contract AgentGuildAgentIdentityNFT is ERC721, Ownable {
         require(tokenIdToAgent[tokenId] != address(0), "Token does not exist");
 
         // Return API endpoint that generates dynamic metadata
-        // Format: https://agent-guild.com/api/nft/agent/{agentAddress}/metadata.json
+        // Format: https://swarmprotocol.fun/api/nft/agent/{agentAddress}/metadata.json
         address agent = tokenIdToAgent[tokenId];
         return string(abi.encodePacked(
             baseURI,

@@ -38,7 +38,7 @@ function forwardedHeaders(res: Response): Record<string, string | null> | null {
 
 async function run(path: string) {
   const { middleware } = await import("../middleware");
-  return middleware(new NextRequest(`https://agent-guild.com${path}`, { method: "GET", headers: FORGED }));
+  return middleware(new NextRequest(`https://swarmprotocol.fun${path}`, { method: "GET", headers: FORGED }));
 }
 
 describe("middleware session-header sanitizing", () => {
@@ -69,7 +69,7 @@ describe("middleware session revocation", () => {
       .sign(new TextEncoder().encode(process.env.SESSION_SECRET));
     const { middleware } = await import("../middleware");
     return middleware(
-      new NextRequest("https://agent-guild.com/api/v1/credit", { headers: { cookie: `agent_guild_session=${token}` } }),
+      new NextRequest("https://swarmprotocol.fun/api/v1/credit", { headers: { cookie: `agent_guild_session=${token}` } }),
     );
   }
 

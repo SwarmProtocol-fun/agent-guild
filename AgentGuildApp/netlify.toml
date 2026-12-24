@@ -39,7 +39,7 @@
 
 # ── Canonical domain: redirect www → apex ──
 [[redirects]]
-  from = "https://www.agent-guild.com/*"
-  to = "https://agent-guild.com/:splat"
+  from = "https://www.swarmprotocol.fun/*"
+  to = "https://swarmprotocol.fun/:splat"
   status = 301
   force = true

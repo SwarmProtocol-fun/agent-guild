@@ -1,6 +1,6 @@
 /**
  * POST /api/v1/shroud/openai/v1/chat/completions — OpenAI Chat Completions through Shroud.
- * SDK: new OpenAI({ baseURL: "https://agent-guild.com/api/v1/shroud/openai/v1", apiKey: "<agt_ token>" })
+ * SDK: new OpenAI({ baseURL: "https://swarmprotocol.fun/api/v1/shroud/openai/v1", apiKey: "<agt_ token>" })
  */
 import { handleShroud } from "@/lib/shroud/proxy";
 

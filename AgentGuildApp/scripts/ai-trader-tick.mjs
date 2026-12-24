@@ -3,7 +3,7 @@
  * Asks due Hyperliquid AI traders. The site tick never runs: local
  * INTERNAL_SERVICE_SECRET is empty, and no hub is calling /api/internal/tick.
  * This writes the same Firestore questions the tick would. The agent daemon
- * answers them through agent-guild.com.
+ * answers them through swarmprotocol.fun.
  *
  *   node --env-file=.env.local scripts/ai-trader-tick.mjs
  *   node --env-file=.env.local scripts/ai-trader-tick.mjs --loop

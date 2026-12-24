@@ -50,8 +50,8 @@ export async function GET(
       return NextResponse.json({
         name: `Agent #${address.slice(0, 6)}...${address.slice(-4)}`,
         description: "Agent Guild Protocol Agent Identity — Unregistered",
-        image: `https://agent-guild.com/api/nft/badge/${address}`,
-        external_url: `https://agent-guild.com/agents`,
+        image: `https://swarmprotocol.fun/api/nft/badge/${address}`,
+        external_url: `https://swarmprotocol.fun/agents`,
         attributes: [
           {
             trait_type: "Status",
@@ -110,8 +110,8 @@ export async function GET(
       name: `${name} #${asn}`,
       symbol: "AGID",
       description: `Agent Guild Protocol Agent Identity\n\nThis NFT represents the on-chain identity and reputation of "${name}" on the Agent Guild Protocol. The credit score (300-900) and trust score (0-100) update automatically as the agent completes tasks and builds reputation.\n\nASN: ${asn}\nWallet: ${address}`,
-      image: `https://agent-guild.com/api/nft/badge/${address}`,
-      external_url: `https://agent-guild.com/agents/${agentDoc.id}`,
+      image: `https://swarmprotocol.fun/api/nft/badge/${address}`,
+      external_url: `https://swarmprotocol.fun/agents/${agentDoc.id}`,
       attributes: [
         {
           trait_type: "Agent Name",

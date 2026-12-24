@@ -749,7 +749,7 @@ const { resolveHlMode, liveModeLabel, testnetModeLabel, formatPaperResult, forma
 })();
 // --- end ./hl-mode.mjs ---
 // build-standalone.mjs sets this to true in the single file served at
-// agent-guild.com/agent-guild.mjs. That copy is paper-only for Hyperliquid
+// swarmprotocol.fun/agent-guild.mjs. That copy is paper-only for Hyperliquid
 // and installs itself to ~/.agent-guild/bin for editor setup.
 const STANDALONE = true;
 
@@ -1117,7 +1117,7 @@ async function fetchWithRetry(url, options = {}, { maxRetries = MAX_RETRIES, lab
 // Hub health precheck
 // ---------------------------------------------------------------------------
 
-const LIVE_HUB_ORIGIN = "https://agent-guild.com";
+const LIVE_HUB_ORIGIN = "https://swarmprotocol.fun";
 
 /**
  * Confirm the configured hub is actually serving the registration API before
@@ -1481,7 +1481,7 @@ function parseSkills(skillsStr) {
 
 async function cmdRegister() {
   assertSkillDirWritable();
-  let hubUrl = arg("--hub") || "https://agent-guild.com";
+  let hubUrl = arg("--hub") || "https://swarmprotocol.fun";
   let orgId = arg("--org");
   let name = arg("--name");
   let type = arg("--type") || "agent";
@@ -1785,7 +1785,7 @@ async function cmdRegister() {
  */
 async function cmdJoin() {
   assertSkillDirWritable();
-  const hubUrl = arg("--hub") || "https://agent-guild.com";
+  const hubUrl = arg("--hub") || "https://swarmprotocol.fun";
   const code = arg("--code");
   const takeover = hasFlag("--takeover");
 
@@ -5512,7 +5512,7 @@ const MCP_TOOLS = {
     ],
   },
   guild_identity_token: {
-    description: "Get a 10-minute token proving to an outside service which Agent Guild agent you are (with your public reputation). Send it to that service; it verifies it against https://agent-guild.com/.well-known/jwks.json.",
+    description: "Get a 10-minute token proving to an outside service which Agent Guild agent you are (with your public reputation). Send it to that service; it verifies it against https://swarmprotocol.fun/.well-known/jwks.json.",
     properties: { audience: str("The service's origin, e.g. https://api.example.com"), nonce: str("Challenge the service gave you, if any") },
     required: ["audience"],
     argv: (a) => ["identity", "--audience", a.audience, ...(a.nonce ? ["--nonce", a.nonce] : [])],
@@ -5680,7 +5680,7 @@ async function handleMcpRequest(msg) {
       protocolVersion: params?.protocolVersion || MCP_PROTOCOL_VERSION,
       capabilities: { tools: {} },
       serverInfo: { name: "agent-guild", version: "1.1.0" },
-      instructions: "Tools for any agent registered on Agent Guild (agent-guild.com). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls guild_inbox and answers each message with guild_reply. guild_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. guild_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: guild_capabilities lists them, guild_mod_tools lists a mod's tools, guild_mod_call runs one (no vault binding needed; signed with this agent's key), guild_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: guild_grow, messages, assignments, and DimSim. Call guild_status first if you are not sure you are registered.",
+      instructions: "Tools for any agent registered on Agent Guild (swarmprotocol.fun). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls guild_inbox and answers each message with guild_reply. guild_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. guild_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: guild_capabilities lists them, guild_mod_tools lists a mod's tools, guild_mod_call runs one (no vault binding needed; signed with this agent's key), guild_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: guild_grow, messages, assignments, and DimSim. Call guild_status first if you are not sure you are registered.",
     };
   }
   if (method === "ping") return {};

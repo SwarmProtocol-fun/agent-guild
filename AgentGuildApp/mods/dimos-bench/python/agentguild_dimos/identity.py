@@ -47,7 +47,7 @@ def load(directory: Path) -> Identity:
         agent_id=config["agentId"],
         org_id=config.get("orgId", ""),
         agent_name=config.get("agentName", config["agentId"]),
-        hub_url=config.get("hubUrl", "https://agent-guild.com").rstrip("/"),
+        hub_url=config.get("hubUrl", "https://swarmprotocol.fun").rstrip("/"),
         private_key=key,
     )
 

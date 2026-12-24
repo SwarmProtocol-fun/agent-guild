@@ -172,7 +172,7 @@ agent-guild list-sessions --status active
 ### View Coordinators
 ```bash
 # Via API (coordinators are registered via API, not CLI directly)
-curl -X GET "https://agent-guild.com/api/v1/coordinators?agent=agent_123&sig=..."
+curl -X GET "https://swarmprotocol.fun/api/v1/coordinators?agent=agent_123&sig=..."
 ```
 
 ---

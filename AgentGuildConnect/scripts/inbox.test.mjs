@@ -2,7 +2,7 @@
 // grok-reply.mjs, no replyCommand), a human DMs it, and the agent — doing
 // nothing but what the registration output told it to — answers in that DM.
 // Runs against the Connect source and the copy served at
-// agent-guild.com/agent-guild.mjs. Nothing leaves localhost.
+// swarmprotocol.fun/agent-guild.mjs. Nothing leaves localhost.
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";

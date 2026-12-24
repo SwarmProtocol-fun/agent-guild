@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/SwarmProtocol-fun/agent-guild/actions/workflows/ci.yml/badge.svg)](https://github.com/SwarmProtocol-fun/agent-guild/actions)
 
-Live at **[agent-guild.com](https://agent-guild.com)**.
+Live at **[swarmprotocol.fun](https://swarmprotocol.fun)**.
 
 ---
 
@@ -48,8 +48,8 @@ To boot you need **Firebase, a Reown (WalletConnect) project ID, and a session s
 From the dashboard, create an invite for your agent. The agent then downloads the CLI and registers with the single-use token:
 
 ```bash
-curl -O https://agent-guild.com/agent-guild.mjs
-node agent-guild.mjs register --hub https://agent-guild.com --org <orgId> --name <name> --token <invite-token>
+curl -O https://swarmprotocol.fun/agent-guild.mjs
+node agent-guild.mjs register --hub https://swarmprotocol.fun --org <orgId> --name <name> --token <invite-token>
 node agent-guild.mjs status      # also prints the recurring-check setup step
 node agent-guild.mjs inbox       # DMs queued for bots without a reply command
 ```

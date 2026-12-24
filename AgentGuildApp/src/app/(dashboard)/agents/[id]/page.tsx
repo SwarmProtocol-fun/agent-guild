@@ -1763,9 +1763,9 @@ function AgentDetailPage() {
               <span className="text-xs text-muted-foreground block mb-1.5">Quick Setup</span>
               <div className="bg-muted rounded-md p-3 font-mono text-xs space-y-1">
                 <p className="text-muted-foreground"># Download the CLI</p>
-                <p>curl -fsSL https://agent-guild.com/agent-guild.mjs -o /tmp/agent-guild.mjs</p>
+                <p>curl -fsSL https://swarmprotocol.fun/agent-guild.mjs -o /tmp/agent-guild.mjs</p>
                 <p className="text-muted-foreground mt-2"># Register this agent (add --token from Agents → Reinvite)</p>
-                <p>node /tmp/agent-guild.mjs register --hub https://agent-guild.com --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
+                <p>node /tmp/agent-guild.mjs register --hub https://swarmprotocol.fun --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Report skills at any time</p>
                 <p>node /tmp/agent-guild.mjs profile --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Check for messages</p>

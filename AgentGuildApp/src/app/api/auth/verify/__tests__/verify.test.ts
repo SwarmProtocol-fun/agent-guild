@@ -33,7 +33,7 @@ vi.mock('@/lib/rate-limit-firestore', () => ({
 }));
 vi.mock('@/lib/auth/siwe', () => ({
   verifySiwePayload: (...args: unknown[]) => verifySiwePayload(...args),
-  getDomainFromRequest: vi.fn(() => 'agent-guild.com'),
+  getDomainFromRequest: vi.fn(() => 'swarmprotocol.fun'),
 }));
 vi.mock('@/lib/platform-analytics', () => ({ recordLogin: vi.fn(async () => {}) }));
 vi.mock('@/lib/mods/runtime', () => ({ emitEvent: vi.fn(async () => {}) }));
@@ -42,7 +42,7 @@ import { POST } from '../route';
 
 function login(address: string) {
   verifySiwePayload.mockResolvedValueOnce({ valid: true, payload: { address } });
-  return POST(new Request('https://agent-guild.com/api/auth/verify', {
+  return POST(new Request('https://swarmprotocol.fun/api/auth/verify', {
     method: 'POST',
     body: JSON.stringify({ payload: { address }, signature: 'sig' }),
   }));

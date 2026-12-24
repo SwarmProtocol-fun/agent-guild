@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   }
   try {
     const { token, expiresAt, claims } = await issueIdentityToken(auth.agent, audience, body.nonce ? String(body.nonce) : undefined);
-    return Response.json({ token, expiresAt, claims, jwks: "https://agent-guild.com/.well-known/jwks.json" });
+    return Response.json({ token, expiresAt, claims, jwks: "https://swarmprotocol.fun/.well-known/jwks.json" });
   } catch (err) {
     console.error("[identity] issue failed:", err);
     return Response.json({ error: "Failed to issue identity token" }, { status: 500 });

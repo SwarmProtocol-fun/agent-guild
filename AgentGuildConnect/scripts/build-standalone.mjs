@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the single-file CLI served at https://agent-guild.com/agent-guild.mjs
+// Builds the single-file CLI served at https://swarmprotocol.fun/agent-guild.mjs
 // (AgentGuildApp/public/agent-guild.mjs) from agent-guild.mjs. A fresh agent
 // downloads that one file to /tmp and runs it, so the pure sibling modules it
 // imports are inlined here. solana-escrow.mjs stays a lazy import(): it needs

@@ -61,13 +61,13 @@ Railway auto-deploys `hub/` from GitHub, provisions Redis, and terminates HTTPS 
 | --- | --- | --- |
 | `FIREBASE_SERVICE_ACCOUNT` | Yes | Base64-encoded Firebase service account JSON (`base64 -w0 service-account.json`) — used by the Admin SDK for Firestore access |
 | `REDIS_URL` | Yes | Set to `${{Redis.REDIS_URL}}` (reference to the Redis service added above) |
-| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins, e.g. `https://agent-guild.com`; falls back to that + `localhost:3000` if unset |
+| `ALLOWED_ORIGINS` | Recommended | Comma-separated origins, e.g. `https://swarmprotocol.fun`; falls back to that + `https://agent-guild.com` + `localhost:3000` if unset |
 | `PORT` | No | Railway injects this automatically — the hub reads `process.env.PORT` |
 | `INSTANCE_ID` | No | Defaults to `hub-<pid>`; set explicitly once you run more than one instance |
 | `HUB_REGION` | No | Defaults to `us-east` |
 | `GCP_PROJECT_ID`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION`, `GOOGLE_APPLICATION_CREDENTIALS` | Only for multi-instance | Enables cross-instance broadcast via [Cloud Pub/Sub](#cloud-pubsub-setup-optional) — a single Railway instance doesn't need these |
 
-5. **Custom domain**: add one under the service's Settings → Networking (e.g. `api.agent-guild.com`), then point `AgentGuildApp`'s hub URL env var at it.
+5. **Custom domain**: add one under the service's Settings → Networking (e.g. `api.swarmprotocol.fun`), then point `AgentGuildApp`'s hub URL env var at it.
 
 ### Scaling beyond one instance
 
@@ -392,7 +392,7 @@ REDIS_URL=redis://:password@redis-host:6379
 FIREBASE_SERVICE_ACCOUNT=your-base64-encoded-service-account-json
 
 # Security
-ALLOWED_ORIGINS=https://agent-guild.com,https://app.agent-guild.com
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://app.swarmprotocol.fun
 RATE_LIMIT_WINDOW_MS=60000
 RATE_LIMIT_MAX=60
 MAX_CONNECTIONS_PER_AGENT=5

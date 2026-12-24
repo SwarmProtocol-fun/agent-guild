@@ -27,13 +27,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
                 {
                     error: "This is an organization invite code, not an agent invite code — it can't be used with `agent-guild join --code`.",
                     codeType: "organization",
-                    dashboardUrl: "https://agent-guild.com/agents",
+                    dashboardUrl: "https://swarmprotocol.fun/agents",
                 },
                 { status: 404 }
             );
         }
         return Response.json(
-            { error: "Invite code not found", codeType: "unknown", dashboardUrl: "https://agent-guild.com/agents" },
+            { error: "Invite code not found", codeType: "unknown", dashboardUrl: "https://swarmprotocol.fun/agents" },
             { status: 404 }
         );
     }
@@ -45,7 +45,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
             {
                 error: invite.usedAt ? "This invite code has already been used" : "This invite code has expired",
                 codeType: "agent",
-                dashboardUrl: "https://agent-guild.com/agents",
+                dashboardUrl: "https://swarmprotocol.fun/agents",
             },
             { status: 410 }
         );

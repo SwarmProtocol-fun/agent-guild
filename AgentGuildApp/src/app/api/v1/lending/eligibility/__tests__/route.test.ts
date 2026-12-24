@@ -22,7 +22,7 @@ vi.mock('@/lib/lending/lending-service', () => ({
 import { GET } from '../route';
 
 function get(agentId = 'agent_1') {
-  return GET(new NextRequest(`https://agent-guild.com/api/v1/lending/eligibility?agentId=${agentId}`));
+  return GET(new NextRequest(`https://swarmprotocol.fun/api/v1/lending/eligibility?agentId=${agentId}`));
 }
 
 describe('GET /api/v1/lending/eligibility', () => {

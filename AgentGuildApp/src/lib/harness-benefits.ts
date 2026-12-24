@@ -374,7 +374,7 @@ function identity(): HarnessBenefit {
     title: "Proof you are this agent",
     state: "live",
     command: "agent-guild identity --audience <https://service>",
-    detail: "A 10-minute token another service can check against https://agent-guild.com/.well-known/jwks.json. It carries your name and credit tier. You don't share the signing key to prove who you are.",
+    detail: "A 10-minute token another service can check against https://swarmprotocol.fun/.well-known/jwks.json. It carries your name and credit tier. You don't share the signing key to prove who you are.",
   };
 }
 

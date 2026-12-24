@@ -826,7 +826,7 @@ app.use((req, res, next) => {
 });
 
 // Security: Lock down CORS to only allow requests from the main app
-const ALLOWED_ORIGINS = optionalEnv("ALLOWED_ORIGINS", "https://agent-guild.com,http://localhost:3000")
+const ALLOWED_ORIGINS = optionalEnv("ALLOWED_ORIGINS", "https://swarmprotocol.fun,https://agent-guild.com,http://localhost:3000")
   .split(",")
   .map(o => o.trim());
 

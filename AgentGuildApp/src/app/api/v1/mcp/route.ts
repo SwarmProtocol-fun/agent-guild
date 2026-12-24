@@ -3,7 +3,7 @@
  *
  *   Authorization: Bearer agt_…   (scope mcp:read, or mcp:write for the write tools)
  *
- * Claude Code:  claude mcp add --transport http agent-guild https://agent-guild.com/api/v1/mcp \
+ * Claude Code:  claude mcp add --transport http agent-guild https://swarmprotocol.fun/api/v1/mcp \
  *                 --header "Authorization: Bearer $AG_TOKEN"
  *
  * GET (a server-to-client SSE stream) isn't offered: every tool answers in

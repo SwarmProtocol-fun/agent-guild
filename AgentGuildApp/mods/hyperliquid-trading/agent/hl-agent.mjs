@@ -17,7 +17,7 @@
  *        node hl-agent.mjs daemon                # execute DCA/grid/sniper signals as they fire
  *
  * Environment:
- *   AGENT_GUILD_URL        hub origin, default https://agent-guild.com
+ *   AGENT_GUILD_URL        hub origin, default https://swarmprotocol.fun
  *   AGENT_GUILD_TOKEN      agt_… bearer token with the mods:call scope, or
  *   AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY
  *   HL_MASTER_SECRET       the passphrase that decrypts this agent's Hyperliquid
@@ -35,7 +35,7 @@ const BASE = "/api/mods/hyperliquid-trading";
 const NEEDS_SECRET = new Set(["hyperliquid_trade", "hyperliquid_close"]);
 
 function config(env = process.env) {
-  const url = (env.AGENT_GUILD_URL || "https://agent-guild.com").replace(/\/$/, "");
+  const url = (env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
   const token = env.AGENT_GUILD_TOKEN;
   const agentId = env.AGENT_GUILD_AGENT_ID;
   const apiKey = env.AGENT_GUILD_API_KEY;

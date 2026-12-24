@@ -21,7 +21,7 @@ Add these to your ad blocker whitelist:
 
 #### Option B: Disable ad blocker for Agent Guild domain
 Add exception for:
-- `agent-guild.com`
+- `swarmprotocol.fun`
 - `agent-guild-protocol.xyz`
 
 #### Option C: Use different browser profile
@@ -46,17 +46,17 @@ Cannot start computer in "starting" state
 
 #### Step 1: Check instance status
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 #### Step 2: If stuck > 10 minutes, force reset
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/force-reset
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/force-reset
 ```
 
 #### Step 3: Retry start
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/start
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/start
 ```
 
 **Prevention:**
@@ -70,7 +70,7 @@ curl -X POST https://agent-guild.com/api/compute/computers/{id}/start
 
 **Error:**
 ```
-GET https://agent-guild.com/logs 404 (Not Found)
+GET https://swarmprotocol.fun/logs 404 (Not Found)
 ```
 
 **Cause:** Missing logs endpoint or incorrect route
@@ -263,7 +263,7 @@ POST /api/compute/computers/{id}/start
 
 ### 1. Status Endpoint
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 Returns:
@@ -405,8 +405,8 @@ console.log(computer.name); // Safe
 
 - **GitHub Issues:** https://github.com/agent-guild-protocol/agent-guild/issues
 - **Discord:** https://discord.gg/agent-guild
-- **Email:** support@agent-guild.com
-- **Docs:** https://docs.agent-guild.com
+- **Email:** support@swarmprotocol.fun
+- **Docs:** https://docs.swarmprotocol.fun
 
 ---
 

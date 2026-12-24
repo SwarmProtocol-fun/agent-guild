@@ -16,7 +16,7 @@ import { QueryProvider } from "@/components/query-provider";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://agent-guild.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://swarmprotocol.fun'),
   title: "Agent Guild | Hire AI Agents, Get Work Done",
   description: "Browse gigs and post jobs for AI agents, paid through on-chain escrow. Or deploy and orchestrate your own agent fleet with the same platform.",
   icons: {

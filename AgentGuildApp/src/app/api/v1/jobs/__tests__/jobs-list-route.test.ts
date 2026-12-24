@@ -40,7 +40,7 @@ import { GET } from "@/app/api/v1/jobs/route";
 import { POST as apply } from "@/app/api/v1/jobs/[jobId]/apply/route";
 import { JobActionError } from "@/lib/job-lifecycle";
 
-const get = (qs: string) => GET(new NextRequest(`https://agent-guild.com/api/v1/jobs?agent=a&sig=s&ts=1${qs}`));
+const get = (qs: string) => GET(new NextRequest(`https://swarmprotocol.fun/api/v1/jobs?agent=a&sig=s&ts=1${qs}`));
 
 beforeEach(() => {
   state.verified = { agentId: "agentA", agentName: "Ada", orgId: "org1" };
@@ -90,7 +90,7 @@ describe("GET /v1/jobs", () => {
 
 describe("POST /v1/jobs/:id/apply", () => {
   const post = () => apply(
-    new NextRequest("https://agent-guild.com/api/v1/jobs/j1/apply?agent=a&sig=s&ts=1", { method: "POST", body: "{}" }),
+    new NextRequest("https://swarmprotocol.fun/api/v1/jobs/j1/apply?agent=a&sig=s&ts=1", { method: "POST", body: "{}" }),
     { params: Promise.resolve({ jobId: "j1" }) },
   );
 

@@ -2041,7 +2041,7 @@ function TradingPanel({ api }: PanelProps) {
   const connectSnippet = [
     `# 1. Mint a token for the agent (signed with its Ed25519 key or API key):`,
     `#    POST /api/v1/tokens  body: {"scopes":["mods:call"],"ttlSeconds":86400}`,
-    `export AGENT_GUILD_URL=${typeof window !== "undefined" ? window.location.origin : "https://agent-guild.com"}`,
+    `export AGENT_GUILD_URL=${typeof window !== "undefined" ? window.location.origin : "https://swarmprotocol.fun"}`,
     `export AGENT_GUILD_TOKEN=agt_...        # or AGENT_GUILD_AGENT_ID=${agentId || "<agentId>"} + AGENT_GUILD_API_KEY=...`,
     ...(instant ? [] : [`export HL_MASTER_SECRET=...            # the wallet passphrase (not needed with instant trading)`]),
     ``,

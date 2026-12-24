@@ -52,8 +52,8 @@ const ENV_REQUIREMENTS = [
       const origins = val.split(",");
       return origins.every((o) => o.trim().startsWith("http"));
     },
-    description: "Comma-separated allowed origins for CORS (default: agent-guild.com + localhost)",
-    example: "https://agent-guild.com,http://localhost:3000",
+    description: "Comma-separated allowed origins for CORS (default: swarmprotocol.fun + agent-guild.com + localhost)",
+    example: "https://swarmprotocol.fun,http://localhost:3000",
   },
 
   // Optional - Instance Identity

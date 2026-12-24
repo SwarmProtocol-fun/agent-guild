@@ -1,7 +1,7 @@
 /**
  * The harness tells agents to run `agent-guild <command>`. Every command it
  * names must exist in the CLI — both the Connect source and the copy served
- * at https://agent-guild.com/agent-guild.mjs, which is what a fresh agent
+ * at https://swarmprotocol.fun/agent-guild.mjs, which is what a fresh agent
  * downloads. Each CLI copy runs from a scratch directory with an empty HOME,
  * so no identity is found and nothing reaches a hub.
  */

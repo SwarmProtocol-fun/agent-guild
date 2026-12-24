@@ -9,7 +9,7 @@ import { NextRequest } from "next/server";
 import { buildAgentPassport } from "@/lib/agent-passport";
 import { getEndpoints } from "@/lib/agent-endpoints";
 
-const SITE = "https://agent-guild.com";
+const SITE = "https://swarmprotocol.fun";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

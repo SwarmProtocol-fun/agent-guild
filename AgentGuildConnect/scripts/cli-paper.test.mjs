@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { buildStandalone, OUT_PATH } from "./build-standalone.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-// The Connect source, and the single file a fresh agent downloads from agent-guild.com.
+// The Connect source, and the single file a fresh agent downloads from swarmprotocol.fun.
 const COPIES = {
   source: [here, ["agent-guild.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "agent-guild-idl.json"]],
   published: [join(here, "..", "..", "AgentGuildApp", "public"), ["agent-guild.mjs"]],

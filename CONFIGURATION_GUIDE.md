@@ -136,7 +136,7 @@ FIREBASE_MESSAGING_SENDER_ID=123456789
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # Comma-separated list of allowed origins (NO WILDCARDS)
-ALLOWED_ORIGINS=https://agent-guild.com,https://app.agent-guild.com,http://localhost:3000
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://app.swarmprotocol.fun,http://localhost:3000
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # OPTIONAL - Cloud Pub/Sub (Multi-Instance Only)
@@ -414,7 +414,7 @@ my-secret-key
 
 ✅ **Good** (specific domains):
 ```
-ALLOWED_ORIGINS=https://agent-guild.com,https://app.agent-guild.com
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://app.swarmprotocol.fun
 ```
 
 ❌ **Bad** (wildcard):
@@ -554,7 +554,7 @@ echo "SESSION_SECRET=$(openssl rand -hex 32)" >> .env.local
 **Solution**:
 ```bash
 # Add missing origin to hub .env
-ALLOWED_ORIGINS=https://agent-guild.com,https://your-new-domain.com
+ALLOWED_ORIGINS=https://swarmprotocol.fun,https://your-new-domain.com
 ```
 
 ### "Pub/Sub not initialized"

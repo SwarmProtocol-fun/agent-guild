@@ -1,6 +1,6 @@
 /**
  * POST /api/v1/shroud/anthropic/v1/messages — Anthropic Messages API through Shroud.
- * SDK: new Anthropic({ baseURL: "https://agent-guild.com/api/v1/shroud/anthropic", apiKey: "<agt_ token>" })
+ * SDK: new Anthropic({ baseURL: "https://swarmprotocol.fun/api/v1/shroud/anthropic", apiKey: "<agt_ token>" })
  */
 import { handleShroud } from "@/lib/shroud/proxy";
 

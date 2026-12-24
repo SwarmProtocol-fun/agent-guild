@@ -568,7 +568,7 @@ Set up alerts for:
 ### Getting Help
 - Azure Support: portal.azure.com
 - Agent Guild Discord: discord.gg/agent-guild
-- Documentation: docs.agent-guild.com
+- Documentation: docs.swarmprotocol.fun
 
 ---
 

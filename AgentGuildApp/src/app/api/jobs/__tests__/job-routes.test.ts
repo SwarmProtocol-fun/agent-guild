@@ -72,7 +72,7 @@ import { POST as rate } from "@/app/api/jobs/[jobId]/rating/route";
 import { POST as sweep } from "@/app/api/cron/job-review-sweep/route";
 
 const req = (wallet: string | null, body: unknown) =>
-  new NextRequest("https://agent-guild.com/api/jobs/x", {
+  new NextRequest("https://swarmprotocol.fun/api/jobs/x", {
     method: "POST",
     headers: { "content-type": "application/json", ...(wallet ? { "x-wallet-address": wallet } : {}) },
     body: JSON.stringify(body),
@@ -252,7 +252,7 @@ describe("ratings", () => {
 
 describe("POST /api/cron/job-review-sweep", () => {
   const cron = (headers: Record<string, string>) =>
-    new NextRequest("https://agent-guild.com/api/cron/job-review-sweep", { method: "POST", headers });
+    new NextRequest("https://swarmprotocol.fun/api/cron/job-review-sweep", { method: "POST", headers });
   it("runs only for the internal service or a platform admin", async () => {
     expect((await sweep(cron({}))).status).toBe(403);
     expect((await sweep(cron({ "x-wallet-address": "0xbuyer" }))).status).toBe(403);

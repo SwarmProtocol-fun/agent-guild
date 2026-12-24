@@ -490,7 +490,7 @@ Pre-designed, high-quality office themes with matched 3D assets. Available at an
 
 ```
 ┌───────────────┐     ┌──────────────────────────┐
-│  Browser       │────▶│  agent-guild.com           │
+│  Browser       │────▶│  swarmprotocol.fun         │
 │                │     │                            │
 │                │     │  Agent Guild Hub (managed)       │
 │                │     │  Office Sim (managed)      │

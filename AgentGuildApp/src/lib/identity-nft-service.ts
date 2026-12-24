@@ -53,7 +53,7 @@ export function isSolanaAddress(address: string): boolean {
 }
 
 function metadataUri(agentSolanaAddress: string): string {
-    const base = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://agent-guild.com";
+    const base = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://swarmprotocol.fun";
     return `${base.replace(/\/$/, "")}/api/nft/agent/${agentSolanaAddress}`;
 }
 

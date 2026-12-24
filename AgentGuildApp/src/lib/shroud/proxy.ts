@@ -1,7 +1,7 @@
 /**
  * Shroud — the LLM proxy. Agents point an Anthropic or OpenAI SDK at
- *   https://agent-guild.com/api/v1/shroud/anthropic      (Messages API)
- *   https://agent-guild.com/api/v1/shroud/openai/v1      (Chat Completions)
+ *   https://swarmprotocol.fun/api/v1/shroud/anthropic      (Messages API)
+ *   https://swarmprotocol.fun/api/v1/shroud/openai/v1      (Chat Completions)
  * with an agt_ token (llm:proxy scope) as the API key. Shroud enforces the
  * org's policy, inspects and redacts the request, swaps in the org's real
  * provider key from the vault, forwards to the fixed provider host, and

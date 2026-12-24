@@ -376,12 +376,12 @@ Cannot start computer in "starting" state
 
 #### Step 1: Check instance status
 ```bash
-curl https://agent-guild.com/api/compute/computers/{id}/status
+curl https://swarmprotocol.fun/api/compute/computers/{id}/status
 ```
 
 #### Step 2: If stuck > 10 minutes, force reset
 ```bash
-curl -X POST https://agent-guild.com/api/compute/computers/{id}/force-reset
+curl -X POST https://swarmprotocol.fun/api/compute/computers/{id}/force-reset
 ```
 ```
 

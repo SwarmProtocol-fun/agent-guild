@@ -21,7 +21,7 @@ import crypto from "crypto";
 import { SignJWT, jwtVerify, importPKCS8, importSPKI, exportJWK, createLocalJWKSet, type JWK } from "jose";
 import { buildAgentPassport } from "./agent-passport";
 
-export const IDENTITY_ISSUER = "https://agent-guild.com";
+export const IDENTITY_ISSUER = "https://swarmprotocol.fun";
 export const IDENTITY_TTL_SECONDS = 600;
 const ALG = "ES256";
 

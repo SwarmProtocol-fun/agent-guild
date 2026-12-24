@@ -215,7 +215,7 @@ export function getDomainFromRequest(req: Request): string {
     || req.headers.get("x-forwarded-host")
     || process.env.APP_DOMAIN
     || process.env.NEXT_PUBLIC_APP_DOMAIN
-    || "agent-guild.com";
+    || "swarmprotocol.fun";
   return host.replace(/:443$/, "").replace(/:80$/, "");
 }
 

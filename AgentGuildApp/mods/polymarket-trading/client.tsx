@@ -1256,7 +1256,7 @@ function AgentTab({ agent, account, caps, install, onPrompt }: {
   agent: MyAgent; account: AccountView | null; caps: Record<string, boolean> | null; install: InstallStatus | null; postJson: PostJson; onPrompt: () => void;
 }) {
   const mode = account?.account.mode ?? agent.mode;
-  const origin = typeof window === "undefined" ? "https://agent-guild.com" : window.location.origin;
+  const origin = typeof window === "undefined" ? "https://swarmprotocol.fun" : window.location.origin;
   const checks: [string, boolean | null][] = [
     ["Polymarket Trading installed", install ? install.installed && install.enabled : null],
     ["polymarket-trade (place orders)", caps ? !!caps["polymarket-trade"] : null],

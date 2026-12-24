@@ -146,7 +146,7 @@ let appKit: Pick<ReturnType<typeof createAppKit>, "isOpen" | "subscribeState"> |
 if (projectId) {
   const origin = typeof window !== "undefined"
     ? window.location.origin
-    : `https://${process.env.NEXT_PUBLIC_APP_DOMAIN || "agent-guild.com"}`;
+    : `https://${process.env.NEXT_PUBLIC_APP_DOMAIN || "swarmprotocol.fun"}`;
   appKit = createAppKit({
     adapters: [wagmiAdapter, solanaAdapter],
     projectId,

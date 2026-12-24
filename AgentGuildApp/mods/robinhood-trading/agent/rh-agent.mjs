@@ -27,7 +27,7 @@
  *        node rh-agent.mjs call rh_order '{"arguments":{"symbol":"SPY","side":"buy","type":"market","dollar_amount":"10"},"reason":"…","idempotencyKey":"…"}'
  *
  * Environment:
- *   AGENT_GUILD_URL        hub origin, default https://agent-guild.com
+ *   AGENT_GUILD_URL        hub origin, default https://swarmprotocol.fun
  *   AGENT_GUILD_TOKEN      agt_… bearer token with the mods:call scope, or
  *   AGENT_GUILD_AGENT_ID + AGENT_GUILD_API_KEY
  *   RH_CALLBACK_PORT       localhost port for the sign-in redirect, default 53682
@@ -41,7 +41,7 @@ const BASE = "/api/mods/robinhood-trading";
 const LOGIN_TIMEOUT_MS = 15 * 60_000;
 
 function config(env = process.env) {
-  const url = (env.AGENT_GUILD_URL || "https://agent-guild.com").replace(/\/$/, "");
+  const url = (env.AGENT_GUILD_URL || "https://swarmprotocol.fun").replace(/\/$/, "");
   const token = env.AGENT_GUILD_TOKEN;
   const agentId = env.AGENT_GUILD_AGENT_ID;
   const apiKey = env.AGENT_GUILD_API_KEY;

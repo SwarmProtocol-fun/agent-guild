@@ -47,7 +47,7 @@ import { NextRequest } from "next/server";
 
 let nextId = 1;
 function rpc(method: string, params?: Record<string, unknown>, token = "agt_write", headers: Record<string, string> = {}) {
-  return new NextRequest("https://agent-guild.com/api/v1/mcp", {
+  return new NextRequest("https://swarmprotocol.fun/api/v1/mcp", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}`, ...headers },
     body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, ...(params ? { params } : {}) }),
@@ -76,7 +76,7 @@ describe("MCP transport", () => {
   });
 
   it("acknowledges notifications with 202 and no body", async () => {
-    const req = new NextRequest("https://agent-guild.com/api/v1/mcp", {
+    const req = new NextRequest("https://swarmprotocol.fun/api/v1/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer agt_read" },
       body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
@@ -92,7 +92,7 @@ describe("MCP transport", () => {
     expect(noAuth.headers.get("www-authenticate")).toMatch(/Bearer/);
     expect((await POST(rpc("ping", undefined, "agt_other"))).status).toBe(403);
     expect((await POST(rpc("ping", undefined, "agt_read", { origin: "https://evil.example" }))).status).toBe(403);
-    expect((await POST(rpc("ping", undefined, "agt_read", { origin: "https://agent-guild.com" }))).status).toBe(200);
+    expect((await POST(rpc("ping", undefined, "agt_read", { origin: "https://swarmprotocol.fun" }))).status).toBe(200);
     expect((await POST(rpc("ping", undefined, "agt_read", { "mcp-protocol-version": "2020-01-01" }))).status).toBe(400);
   });
 

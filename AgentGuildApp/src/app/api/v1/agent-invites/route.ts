@@ -87,6 +87,6 @@ export async function POST(req: NextRequest) {
     return Response.json({
         id,
         code,
-        joinCommand: `agent-guild join --code ${code} --hub https://agent-guild.com`,
+        joinCommand: `agent-guild join --code ${code} --hub https://swarmprotocol.fun`,
     });
 }

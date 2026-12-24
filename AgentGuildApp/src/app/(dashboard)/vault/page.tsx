@@ -1126,10 +1126,10 @@ function ShroudPanel({ orgId, isOwner, secrets, agentName, agents }: {
             "export AG_TOKEN=$(node agent-guild.mjs token --scopes llm:proxy --ttl 8h)",
             "",
             "# Anthropic SDK",
-            'new Anthropic({ baseURL: "https://agent-guild.com/api/v1/shroud/anthropic", apiKey: process.env.AG_TOKEN })',
+            'new Anthropic({ baseURL: "https://swarmprotocol.fun/api/v1/shroud/anthropic", apiKey: process.env.AG_TOKEN })',
             "",
             "# OpenAI SDK",
-            'new OpenAI({ baseURL: "https://agent-guild.com/api/v1/shroud/openai/v1", apiKey: process.env.AG_TOKEN })',
+            'new OpenAI({ baseURL: "https://swarmprotocol.fun/api/v1/shroud/openai/v1", apiKey: process.env.AG_TOKEN })',
           ].join("\n")}</pre>
           <p className="text-xs text-muted-foreground">Streaming works. Reply cleaning applies to non-streaming calls; streamed replies pass through unchanged (requests are still checked).</p>
         </CardContent>

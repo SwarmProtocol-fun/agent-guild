@@ -346,7 +346,7 @@ async function fetchWithRetry(url, options = {}, { maxRetries = MAX_RETRIES, lab
 // Hub health precheck
 // ---------------------------------------------------------------------------
 
-const LIVE_HUB_ORIGIN = "https://agent-guild.com";
+const LIVE_HUB_ORIGIN = "https://swarmprotocol.fun";
 
 /**
  * Confirm the configured hub is actually serving the registration API before
@@ -646,7 +646,7 @@ function parseSkills(skillsStr) {
 // ---------------------------------------------------------------------------
 
 async function cmdRegister() {
-  let hubUrl = arg("--hub") || "https://agent-guild.com";
+  let hubUrl = arg("--hub") || "https://swarmprotocol.fun";
   let orgId = arg("--org");
   let name = arg("--name");
   let type = arg("--type") || "agent";
@@ -948,7 +948,7 @@ async function cmdRegister() {
  * --org/--name/--skills flags to copy out of a runbook by hand.
  */
 async function cmdJoin() {
-  const hubUrl = arg("--hub") || "https://agent-guild.com";
+  const hubUrl = arg("--hub") || "https://swarmprotocol.fun";
   const code = arg("--code");
   const takeover = hasFlag("--takeover");
 
