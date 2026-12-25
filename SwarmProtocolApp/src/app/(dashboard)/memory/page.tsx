@@ -23,6 +23,8 @@ import {
     searchMemory,
     fmtFileSize,
 } from "@/lib/memory";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 function timeAgo(d: Date | null): string {
     if (!d) return "\u2014";
@@ -199,22 +201,14 @@ export default function MemoryPage() {
     if (!authAddress) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
-                <Brain className="h-12 w-12 opacity-30" /><p>Connect your wallet to browse memory</p>
+                <Brain className="h-12 w-12 opacity-30" /><p>Sign in to browse memory</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-[1000px] mx-auto px-4 py-8">
-            <div className="mb-6">
-                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                        <Brain className="h-6 w-6 text-purple-500" />
-                    </div>
-                    Memory
-                </h1>
-                <p className="text-sm text-muted-foreground mt-2">Browse agent memory files, artifacts, and run semantic search</p>
-            </div>
+        <div>
+            <PageHeader title="Memory" description="Search agent memory, workspace files and artifacts." />
 
             <div className="flex gap-2 mb-6 border-b border-border pb-2">
                 <button
@@ -267,7 +261,7 @@ export default function MemoryPage() {
                                         {agents.map(a => (
                                             <SelectItem key={a.id} value={a.id}>
                                                 <span className="flex items-center gap-2">
-                                                    <span className={`h-1.5 w-1.5 rounded-full ${a.status === "online" ? "bg-green-500" : "bg-gray-500"}`} />
+                                                    <span className={`h-1.5 w-1.5 rounded-full ${a.status === "online" ? "bg-green-500" : "bg-muted-foreground/50"}`} />
                                                     {a.name}
                                                     {a.asn && <span className="text-muted-foreground text-[10px] ml-1">{a.asn.slice(-9)}</span>}
                                                 </span>
@@ -373,7 +367,7 @@ export default function MemoryPage() {
                         <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <Input
-                                placeholder="Search memory... (\u2318K)"
+                                placeholder="Search memory…"
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
                                 className="pl-9 h-9 text-sm"
@@ -391,7 +385,7 @@ export default function MemoryPage() {
                                     onClick={() => setTypeFilter(t)}
                                     className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${typeFilter === t ? "bg-purple-500/20 text-purple-400" : "text-muted-foreground hover:text-foreground"
                                         }`}
-                                >{MEMORY_TYPE_CONFIG[t].icon} {MEMORY_TYPE_CONFIG[t].label}</button>
+                                ><Glyph icon={MEMORY_TYPE_CONFIG[t].icon} /> {MEMORY_TYPE_CONFIG[t].label}</button>
                             ))}
                         </div>
                     </div>
@@ -421,7 +415,7 @@ export default function MemoryPage() {
                                     >
                                         <div className="p-3">
                                             <div className="flex items-center gap-2.5">
-                                                <span className="text-sm">{cfg.icon}</span>
+                                                <span className="text-sm"><Glyph icon={cfg.icon} /></span>
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center gap-2">
                                                         <p className="text-sm font-medium truncate">{entry.title}</p>

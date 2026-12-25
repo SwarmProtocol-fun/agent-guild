@@ -126,7 +126,7 @@ function MarketPageInner() {
     const categoryLabel = m.filters.category ? CATEGORY_LABELS[m.filters.category] || m.filters.category : "";
 
     return (
-        <div className="w-full px-4 sm:px-6 py-6">
+        <div className="w-full">
             {/* ─── Discovery Home ─── */}
             {m.isDiscoveryHome && !m.isGlobalSearch && (
                 <>
@@ -465,7 +465,7 @@ function MarketPageInner() {
 
 function MarketSkeleton() {
     return (
-        <div className="w-full px-4 sm:px-6 py-6">
+        <div className="w-full">
             <div className="h-48 rounded-2xl bg-muted/20 animate-pulse mb-8" />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {Array.from({ length: 8 }, (_, i) => (

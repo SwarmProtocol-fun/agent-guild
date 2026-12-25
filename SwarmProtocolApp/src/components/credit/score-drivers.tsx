@@ -27,8 +27,8 @@ export function ScoreDrivers({ positiveFactors, negativeFactors }: ScoreDriversP
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Positive factors */}
             <div>
-                <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
-                    Positive Factors
+                <h4 className="text-xs font-medium text-muted-foreground mb-2">
+                    Positive factors
                 </h4>
                 {hasPositive ? (
                     <div className="space-y-2">
@@ -54,8 +54,8 @@ export function ScoreDrivers({ positiveFactors, negativeFactors }: ScoreDriversP
 
             {/* Negative factors */}
             <div>
-                <h4 className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
-                    Negative Factors
+                <h4 className="text-xs font-medium text-muted-foreground mb-2">
+                    Negative factors
                 </h4>
                 {hasNegative ? (
                     <div className="space-y-2">

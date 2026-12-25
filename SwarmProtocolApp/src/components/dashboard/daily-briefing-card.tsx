@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Pencil } from "lucide-react";
 import { DashboardCard } from "@/components/dashboard/dashboard-cards";
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
 import { ensureAgentGroupChat, sendMessage, type Agent } from "@/lib/firestore";
 import { createCronJob, updateCronJob, SCHEDULE_PRESETS, parseCronToHuman, type CronJob } from "@/lib/cron";
 import type { DailySummary } from "@/lib/daily-summary";
+import { Glyph } from "@/components/glyph";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 const DEFAULT_PROMPT =
   "Generate a daily activity summary for the organization. Include task completion stats, agent activity highlights, any errors or failures, and key metrics like token usage and cost.";
@@ -156,7 +157,7 @@ export function DailyBriefingCard({
                       : "border-border hover:border-amber-500/30 text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <span aria-hidden="true">{preset.icon}</span>
+                  <span aria-hidden="true"><Glyph icon={preset.icon} /></span>
                   <span className="truncate">{preset.label}</span>
                 </button>
               ))}
@@ -216,7 +217,7 @@ export function DailyBriefingCard({
               size="sm"
               onClick={save}
               disabled={saving || !canEdit || !prompt.trim()}
-              className="bg-amber-500 hover:bg-amber-600 text-white"
+              className="bg-primary hover:bg-primary/85 text-primary-foreground"
             >
               {saving ? (
                 <><Loader2 className="h-3 w-3 animate-spin mr-1" aria-hidden="true" /> Saving...</>
@@ -245,10 +246,10 @@ export function DailyBriefingCard({
           <div className="flex gap-2 shrink-0">
             {!briefingAgent && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/agent-guild">Go to Swarm Protocol</Link>
+                <Link href="/swarmprotocol">Go to Swarm Protocol</Link>
               </Button>
             )}
-            <Button size="sm" onClick={openEditor} disabled={!canEdit} className="bg-amber-500 hover:bg-amber-600 text-white">
+            <Button size="sm" onClick={openEditor} disabled={!canEdit} className="bg-primary hover:bg-primary/85 text-primary-foreground">
               Set Up
             </Button>
           </div>
@@ -268,11 +269,7 @@ export function DailyBriefingCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {briefingAgent ? (
             <div className="flex items-center gap-2 min-w-0">
-              <img
-                src={briefingAgent.avatarUrl || getAgentAvatarUrl(briefingAgent.name, briefingAgent.type)}
-                alt=""
-                className="w-6 h-6 rounded-full border border-amber-500/30"
-              />
+              <AgentAvatar agent={briefingAgent} className="w-6 h-6 rounded-full border border-amber-500/30" />
               <span className="text-sm font-medium truncate">{briefingAgent.name}</span>
               <span className={`w-2 h-2 rounded-full shrink-0 ${briefingAgent.status === "online" ? "bg-emerald-500" : briefingAgent.status === "busy" ? "bg-amber-500" : "bg-muted-foreground/40"}`} />
             </div>

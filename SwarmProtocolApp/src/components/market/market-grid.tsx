@@ -87,7 +87,7 @@ export function MarketGrid({
                     {emptyDescription || (searchQuery ? `No items match "${searchQuery}"` : "Nothing here yet.")}
                 </p>
                 {emptyAction && (
-                    <Button onClick={emptyAction.onClick} className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                    <Button onClick={emptyAction.onClick} className="bg-primary hover:bg-primary/85 text-primary-foreground gap-2">
                         {emptyAction.label}
                     </Button>
                 )}

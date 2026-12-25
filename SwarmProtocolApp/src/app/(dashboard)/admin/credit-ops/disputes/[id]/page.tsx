@@ -1,5 +1,6 @@
 "use client";
 
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,6 @@ import { isPlatformAdmin } from "@/lib/platform-admins";
 import { getJob, type Job } from "@/lib/firestore";
 import { AdminResolveEscrowDispute } from "@/components/jobs/admin-resolve-escrow-dispute";
 
-const SOLANA_ESCROW_AVAILABLE = process.env.NEXT_PUBLIC_WALLET_PROVIDER === "solana";
 
 interface DisputeDetail {
   id: string;
@@ -26,6 +26,7 @@ interface DisputeDetail {
 }
 
 export default function DisputeDetailPage() {
+  const { available: escrowAvailable } = useSolanaProgramWallet();
   const { id } = useParams<{ id: string }>();
   const { address: sessionAddress, authenticated } = useSession();
   const isAdmin = isPlatformAdmin(sessionAddress);
@@ -118,14 +119,14 @@ export default function DisputeDetailPage() {
                 <p className="text-xs text-muted-foreground whitespace-pre-wrap">{relatedJob.deliveryNotes}</p>
               )}
               {relatedJob.escrow && (
-                SOLANA_ESCROW_AVAILABLE ? (
+                escrowAvailable ? (
                   <AdminResolveEscrowDispute
                     jobId={relatedJob.id}
                     escrow={relatedJob.escrow}
                     onResolved={() => fetchDetail()}
                   />
                 ) : (
-                  <p className="text-xs text-muted-foreground">This deployment isn't configured for Solana wallets — can't execute the on-chain split here.</p>
+                  <p className="text-xs text-muted-foreground">To execute the on-chain split, install the <Link href="/market/crypto-wallet" className="underline">Crypto Wallet mod</Link>.</p>
                 )
               )}
             </div>

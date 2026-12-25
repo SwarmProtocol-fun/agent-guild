@@ -16,7 +16,7 @@ Complete guide to configuring environment variables for production deployment.
 
 ### `.env.local` File
 
-Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/AgentGuildApp/.env.local`:
+Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/SwarmProtocolApp/.env.local`:
 
 ```bash
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -41,10 +41,11 @@ FIREBASE_STORAGE_BUCKET=your-project.appspot.com
 FIREBASE_MESSAGING_SENDER_ID=123456789
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# CRITICAL - WalletConnect / Reown (Wallet Connection)
+# OPTIONAL - Crypto Wallet mod (only for the walletconnect adapter)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-NEXT_PUBLIC_REOWN_PROJECT_ID=your-reown-project-id  # https://cloud.reown.com
+# NEXT_PUBLIC_WALLET_PROVIDER=walletconnect  # default: solana (Phantom/Solflare, no keys)
+# NEXT_PUBLIC_REOWN_PROJECT_ID=your-reown-project-id  # https://cloud.reown.com
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # OPTIONAL - Platform Administration
@@ -499,7 +500,7 @@ Before deploying to production:
 ### Next.js App
 - [ ] `SESSION_SECRET` is 64 hex characters
 - [ ] All Firebase env vars set (6 total)
-- [ ] `NEXT_PUBLIC_REOWN_PROJECT_ID` configured
+- [ ] Firebase sign-in methods enabled: Email link and Phone (see `docs/login.md`)
 - [ ] `PLATFORM_ADMIN_WALLETS` set (if using admin features)
 - [ ] `.env.local` file in `.gitignore`
 - [ ] Run `requireValidEnv()` passes

@@ -14,7 +14,7 @@ import {
   formatFileSize,
 } from "@/lib/storage";
 import type { Attachment } from "@/lib/firestore";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useAuthAddress } from "@/hooks/useAuthAddress";
 import { useOrg } from "@/contexts/OrgContext";
 import {
@@ -33,6 +33,7 @@ import {
   type Message,
   type Agent,
 } from "@/lib/firestore";
+import { Glyph } from "@/components/glyph";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                           */
@@ -138,7 +139,7 @@ function applyOrder(channels: Channel[], savedIds: string[] | undefined): Channe
 /* ------------------------------------------------------------------ */
 
 export default function ChatPage() {
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const authAddress = useAuthAddress();
   const address = account?.address || authAddress;
   const { currentOrg } = useOrg();
@@ -653,7 +654,7 @@ export default function ChatPage() {
   if (!address && !authAddress) {
     return (
       <div className="space-y-6">
-        <p className="text-muted-foreground mt-1">Connect your wallet to start chatting</p>
+        <p className="text-muted-foreground mt-1">Sign in to start chatting</p>
       </div>
     );
   }
@@ -688,7 +689,7 @@ export default function ChatPage() {
             <Button
               onClick={handleNewConversation}
               size="sm"
-              className="h-7 px-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium"
+              className="h-7 px-2.5 bg-primary hover:bg-primary/85 text-primary-foreground text-xs font-medium"
             >
               + New
             </Button>
@@ -702,7 +703,7 @@ export default function ChatPage() {
               <>
                 {sortedChannels.length === 0 && sortedDmChannels.length === 0 && sortedProjectChannels.length === 0 ? (
                   <div className="p-4 text-center text-sm text-muted-foreground">
-                    <div className="text-3xl mb-2">💬</div>
+                    <div className="text-3xl mb-2"><Glyph icon="💬" /></div>
                     <p>No conversations yet</p>
                     <Button onClick={handleNewConversation} size="sm" className="mt-2 text-xs">
                       Start your first chat
@@ -713,7 +714,7 @@ export default function ChatPage() {
                     {/* ── Chat Channels ── */}
                     {sortedChannels.length > 0 && (
                       <div className="py-1">
-                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-2 pb-1">
+                        <p className="text-[11px] font-semibold text-muted-foreground px-3 pt-2 pb-1">
                           Chats
                         </p>
                         {sortedChannels.map((ch) => (
@@ -737,7 +738,7 @@ export default function ChatPage() {
                             }}
                           >
                             <GripVertical className="h-3 w-3 text-muted-foreground/0 group-hover:text-muted-foreground/40 transition-colors shrink-0 cursor-grab active:cursor-grabbing" />
-                            <span className="text-base shrink-0">{ch.name === "Agent Hub" ? "🤖" : "💬"}</span>
+                            <span className="text-base shrink-0"><Glyph icon={ch.name === "Agent Hub" ? "🤖" : "💬"} /></span>
 
                             {renamingId === ch.id ? (
                               <input
@@ -775,7 +776,7 @@ export default function ChatPage() {
                                 }}
                                 title="Delete conversation"
                               >
-                                🗑️
+                                <Glyph icon="🗑️" />
                               </button>
                             )}
                           </div>
@@ -786,8 +787,8 @@ export default function ChatPage() {
                     {/* ── Direct Messages ── */}
                     {sortedDmChannels.length > 0 && (
                       <div className="py-1">
-                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-2 pb-1">
-                          Direct Messages
+                        <p className="text-[11px] font-semibold text-muted-foreground px-3 pt-2 pb-1">
+                          Direct messages
                         </p>
                         {sortedDmChannels.map((ch) => {
                           const agent = agents.find(a => a.id === ch.agentId);
@@ -811,10 +812,10 @@ export default function ChatPage() {
                             >
                               <GripVertical className="h-3 w-3 text-muted-foreground/0 group-hover:text-muted-foreground/40 transition-colors shrink-0 cursor-grab active:cursor-grabbing" />
                               <div className="relative shrink-0">
-                                <span className="text-base">🤖</span>
+                                <span className="text-base"><Glyph icon="🤖" /></span>
                                 {agent && (
                                   <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-card ${
-                                    agent.status === "online" ? "bg-emerald-400" : agent.status === "busy" ? "bg-amber-400" : "bg-gray-500"
+                                    agent.status === "online" ? "bg-emerald-400" : agent.status === "busy" ? "bg-amber-400" : "bg-muted-foreground/50"
                                   }`} />
                                 )}
                               </div>
@@ -839,8 +840,8 @@ export default function ChatPage() {
                     {/* ── Project Channels ── */}
                     {sortedProjectChannels.length > 0 && (
                       <div className="py-1">
-                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-2 pb-1">
-                          Project Channels
+                        <p className="text-[11px] font-semibold text-muted-foreground px-3 pt-2 pb-1">
+                          Project channels
                         </p>
                         {sortedProjectChannels.map((ch) => (
                           <div
@@ -949,10 +950,10 @@ export default function ChatPage() {
                                 <div
                                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isAgent
                                     ? "bg-primary text-primary-foreground"
-                                    : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
+                                    : "bg-muted text-foreground"
                                     }`}
                                 >
-                                  {isAgent ? "🤖" : msg.senderName.charAt(0).toUpperCase()}
+                                  {isAgent ? <Glyph icon="🤖" /> : msg.senderName.charAt(0).toUpperCase()}
                                 </div>
                               )}
                             </div>
@@ -1062,13 +1063,13 @@ export default function ChatPage() {
                           <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
                             agent.status === "online" ? "bg-emerald-500/20 text-emerald-400" : "bg-muted text-muted-foreground"
                           }`}>
-                            🤖
+                            <Glyph icon="🤖" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <span className="font-medium text-foreground truncate block">@{agent.name}</span>
                           </div>
                           <span className={`w-2 h-2 rounded-full shrink-0 ${
-                            agent.status === "online" ? "bg-emerald-400" : agent.status === "busy" ? "bg-amber-400" : "bg-gray-400"
+                            agent.status === "online" ? "bg-emerald-400" : agent.status === "busy" ? "bg-amber-400" : "bg-muted-foreground/50"
                           }`} />
                           <Badge variant="outline" className="text-[9px] shrink-0">{agent.type}</Badge>
                         </button>
@@ -1175,7 +1176,7 @@ export default function ChatPage() {
                     <Button
                       onClick={handleSend}
                       disabled={sending || uploading || isRecording || (!messageInput.trim() && pendingFiles.length === 0)}
-                      className="bg-amber-600 hover:bg-amber-700 text-white px-6"
+                      className="bg-primary hover:bg-primary/85 text-primary-foreground px-6"
                     >
                       {uploading ? "Uploading..." : sending ? "…" : "Send"}
                     </Button>
@@ -1191,7 +1192,7 @@ export default function ChatPage() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Create a new conversation to get started
                 </p>
-                <Button onClick={handleNewConversation} className="bg-amber-600 hover:bg-amber-700 text-white">
+                <Button onClick={handleNewConversation} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                   + New Conversation
                 </Button>
               </div>
@@ -1218,7 +1219,7 @@ export default function ChatPage() {
                 className="bg-red-600 hover:bg-red-700 text-white"
                 onClick={() => handleDelete(deleteTarget)}
               >
-                🗑️ Delete
+                <Glyph icon="🗑️" /> Delete
               </Button>
             </div>
           </div>

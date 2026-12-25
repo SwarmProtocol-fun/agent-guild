@@ -12,6 +12,8 @@ import {
     EVENT_TYPE_CONFIG, ACTOR_ICONS,
     getActivityFeed,
 } from "@/lib/activity";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 function formatTimeAgo(date: Date | null): string {
     if (!date) return "";
@@ -50,7 +52,7 @@ export default function ActivityPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <Activity className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to view activity</p>
+                <p>Sign in to view activity</p>
             </div>
         );
     }
@@ -64,24 +66,13 @@ export default function ActivityPage() {
     ];
 
     return (
-        <div className="max-w-5xl mx-auto px-6 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                            <Activity className="h-6 w-6 text-amber-500" />
-                        </div>
-                        Activity Timeline
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Everything that happened — who did what, when
-                    </p>
-                </div>
+            <PageHeader title="Activity" description="Everything that happened: who did what, and when.">
                 <Badge variant="outline" className="text-xs">
                     {events.length} events
                 </Badge>
-            </div>
+            </PageHeader>
 
             {/* Actor Filter */}
             <div className="flex items-center gap-1.5 mb-6">
@@ -94,7 +85,7 @@ export default function ActivityPage() {
                                 : "bg-muted/50 text-muted-foreground hover:bg-muted border border-transparent"
                             }`}
                     >
-                        <span>{icon}</span>
+                        <Glyph icon={icon} />
                         {label}
                     </button>
                 ))}
@@ -127,7 +118,7 @@ export default function ActivityPage() {
                                 <div key={event.id} className="relative flex items-start gap-3 pl-2 py-2 group">
                                     {/* Timeline dot */}
                                     <div className="relative z-10 w-7 h-7 flex items-center justify-center rounded-full bg-card border border-border text-sm shrink-0 group-hover:border-amber-500/30 transition-colors">
-                                        {config.icon}
+                                        <Glyph icon={config.icon} />
                                     </div>
 
                                     {/* Content */}
@@ -135,7 +126,7 @@ export default function ActivityPage() {
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <span className={`text-sm font-medium ${config.color}`}>{config.label}</span>
                                             <span className="text-[10px] text-muted-foreground">
-                                                {ACTOR_ICONS[event.actorType]} {event.actorName || event.actorId?.slice(0, 8) || event.actorType}
+                                                <Glyph icon={ACTOR_ICONS[event.actorType] ?? ""} /> {event.actorName || event.actorId?.slice(0, 8) || event.actorType}
                                             </span>
                                             {event.targetName && (
                                                 <span className="text-[10px] text-muted-foreground">

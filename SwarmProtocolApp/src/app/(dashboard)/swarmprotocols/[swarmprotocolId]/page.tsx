@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useChainCurrency } from "@/hooks/useChainCurrency";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -57,11 +57,12 @@ import type { DispatchPayload } from "@/components/agent-map/agent-map";
 import { Paperclip, Mic, Square, X, Download, Bot, Link2 as Link2Icon, MessageSquare, RadioTower, SearchX, Target } from "lucide-react";
 import { uploadFiles, uploadVoiceRecording, validateFiles, getFileCategory, formatFileSize } from "@/lib/storage";
 import type { Attachment } from "@/lib/firestore";
+import { Glyph } from "@/components/glyph";
 
 const TASK_STATUS_COLORS: Record<string, string> = {
   todo: "bg-muted text-muted-foreground",
-  in_progress: "bg-amber-100 text-amber-700",
-  done: "bg-emerald-100 text-emerald-700",
+  in_progress: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+  done: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
 };
 
 const PRIORITY_LABELS: Record<string, { label: string; color: string }> = {
@@ -72,9 +73,9 @@ const PRIORITY_LABELS: Record<string, { label: string; color: string }> = {
 
 export default function ProjectDetailPage() {
   const params = useParams();
-  const projectId = params.agentGuildId as string;
+  const projectId = params.swarmprotocolId as string;
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const { symbol: currencySymbol, fmt: fmtCurrency } = useChainCurrency();
 
   const [project, setProject] = useState<Project | null>(null);
@@ -598,7 +599,7 @@ export default function ProjectDetailPage() {
           <h2 className="text-xl font-bold mb-2">Project Not Found</h2>
           <p className="text-muted-foreground mb-4">{error}</p>
           <Button asChild variant="outline">
-            <Link href="/agent-guilds">← Back to Projects</Link>
+            <Link href="/swarmprotocols">← Back to Projects</Link>
           </Button>
         </div>
       </div>
@@ -610,7 +611,7 @@ export default function ProjectDetailPage() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/agent-guilds" className="text-muted-foreground hover:text-amber-600 transition-colors text-lg">
+          <Link href="/swarmprotocols" className="text-muted-foreground hover:text-amber-600 transition-colors text-lg">
             ←
           </Link>
           <div>
@@ -619,22 +620,22 @@ export default function ProjectDetailPage() {
               <Badge
                 className={
                   project.status === "active"
-                    ? "bg-amber-100 text-amber-700 border-amber-200"
+                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/40"
                     : project.status === "paused"
-                      ? "bg-yellow-100 text-yellow-700 border-yellow-200"
+                      ? "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/40"
                       : "bg-muted text-muted-foreground border-border"
                 }
               >
                 {project.status === "active" ? "● Active" :
-                  project.status === "paused" ? "⏸ Paused" : "✓ Done"}
+                  project.status === "paused" ? "Paused" : "Done"}
               </Badge>
             </div>
             <p className="text-muted-foreground mt-1">{project.description || 'No description'}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => { setEditName(project.name); setEditDescription(project.description || ''); setShowEditProject(true); }}>✏️ Edit</Button>
-          <Button variant="outline" size="sm" className="text-red-400 border-red-400 hover:bg-red-500/10" onClick={() => setShowDeleteProject(true)}>🗑️ Delete</Button>
+          <Button variant="outline" size="sm" onClick={() => { setEditName(project.name); setEditDescription(project.description || ''); setShowEditProject(true); }}><Glyph icon="✏️" /> Edit</Button>
+          <Button variant="outline" size="sm" className="text-red-400 border-red-400 hover:bg-red-500/10" onClick={() => setShowDeleteProject(true)}><Glyph icon="🗑️" /> Delete</Button>
         </div>
       </div>
 
@@ -676,7 +677,7 @@ export default function ProjectDetailPage() {
                 <Card key={s.label} className="border-border">
                   <CardContent className="p-2.5">
                     <div className="flex items-center gap-1 mb-0.5">
-                      <span className="text-[10px]">{s.icon}</span>
+                      <span className="text-[10px]"><Glyph icon={s.icon} /></span>
                       <p className="text-[10px] text-muted-foreground truncate">{s.label}</p>
                     </div>
                     <p className={`text-lg font-bold ${s.color || ''}`}>{s.value}</p>
@@ -746,7 +747,7 @@ export default function ProjectDetailPage() {
                   <Card key={stat.label} className="border-border">
                     <CardContent className="p-3">
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="text-xs">{stat.icon}</span>
+                        <span className="text-xs"><Glyph icon={stat.icon} /></span>
                         <p className="text-[11px] text-muted-foreground">{stat.label}</p>
                       </div>
                       <p className={`text-lg font-bold ${stat.color}`}>
@@ -763,19 +764,19 @@ export default function ProjectDetailPage() {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
-          <TabsTrigger value="agents">🤖 Agents ({assignedAgents.length})</TabsTrigger>
-          <TabsTrigger value="tasks">📋 Tasks ({tasks.length})</TabsTrigger>
+          <TabsTrigger value="agents"><Glyph icon="🤖" /> Agents ({assignedAgents.length})</TabsTrigger>
+          <TabsTrigger value="tasks"><Glyph icon="📋" /> Tasks ({tasks.length})</TabsTrigger>
           <TabsTrigger value="jobs" className="relative">
-            💼 Jobs ({jobs.length})
+            <Glyph icon="💼" /> Jobs ({jobs.length})
             {jobs.filter(j => j.status === 'in_progress').length > 0 && (
               <span className="ml-1.5 inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold rounded-full bg-amber-500 text-white animate-pulse">
                 {jobs.filter(j => j.status === 'in_progress').length}
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="map">🗺️ Agent Map</TabsTrigger>
-          <TabsTrigger value="comms">📡 Agent Comms</TabsTrigger>
-          <TabsTrigger value="channel">💬 Project Channel</TabsTrigger>
+          <TabsTrigger value="map"><Glyph icon="🗺️" /> Agent Map</TabsTrigger>
+          <TabsTrigger value="comms"><Glyph icon="📡" /> Agent Comms</TabsTrigger>
+          <TabsTrigger value="channel"><Glyph icon="💬" /> Project Channel</TabsTrigger>
           <TabsTrigger value="github" className="flex items-center gap-1">
             <GitHubIcon className="w-3.5 h-3.5" />
             GitHub
@@ -793,7 +794,7 @@ export default function ProjectDetailPage() {
             <Button
               onClick={() => setShowAssignAgent(true)}
               disabled={unassignedAgents.length === 0}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-primary hover:bg-primary/85 text-primary-foreground"
             >
               + Assign Agent
             </Button>
@@ -804,7 +805,7 @@ export default function ProjectDetailPage() {
               <Card key={agent.id} className="relative">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg font-bold text-amber-700">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/15 flex items-center justify-center text-lg font-bold text-amber-700 dark:text-amber-400">
                       {agent.name.charAt(0)}
                     </div>
                     <div>
@@ -829,7 +830,7 @@ export default function ProjectDetailPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleUnassignAgent(agent.id)}
-                      className="text-red-600 hover:bg-red-50"
+                      className="text-red-600 dark:text-red-400 hover:bg-red-500/10"
                     >
                       Remove
                     </Button>
@@ -852,7 +853,7 @@ export default function ProjectDetailPage() {
                   <div className="mt-2 space-y-2">
                     <p className="text-sm">No agents in your organization yet</p>
                     <Link href="/agents">
-                      <Button className="bg-amber-500 hover:bg-amber-600 text-white">
+                      <Button className="bg-primary hover:bg-primary/85 text-primary-foreground">
                         + Register Your First Agent
                       </Button>
                     </Link>
@@ -868,7 +869,7 @@ export default function ProjectDetailPage() {
           <div className="flex justify-end">
             <Button
               onClick={() => setShowCreateTask(true)}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-primary hover:bg-primary/85 text-primary-foreground"
             >
               + Create Task
             </Button>
@@ -894,7 +895,7 @@ export default function ProjectDetailPage() {
                         <CardDescription>{task.description}</CardDescription>
                         <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                           <span className={priority.color}>● {priority.label}</span>
-                          {assignee && <span>🤖 {assignee.name}</span>}
+                          {assignee && <span><Glyph icon="🤖" /> {assignee.name}</span>}
                           <span>Created {formatTime(task.createdAt)}</span>
                         </div>
                       </div>
@@ -921,7 +922,7 @@ export default function ProjectDetailPage() {
         {/* Jobs Tab */}
         <TabsContent value="jobs" className="space-y-4">
           <div className="flex justify-end">
-            <Button onClick={() => setShowCreateJob(true)} className="bg-amber-500 hover:bg-amber-600 text-white font-semibold">
+            <Button onClick={() => setShowCreateJob(true)} className="bg-primary hover:bg-primary/85 text-primary-foreground font-semibold">
               + Post Job
             </Button>
           </div>
@@ -954,7 +955,7 @@ export default function ProjectDetailPage() {
                     </div>
                     {job.status === 'in_progress' && (
                       <div className="text-xs text-amber-500 animate-processing font-medium">
-                        🔄 Agent working...
+                        <Glyph icon="🔄" /> Agent working...
                       </div>
                     )}
                     {job.description && <p className="text-xs text-muted-foreground line-clamp-2">{job.description}</p>}
@@ -977,15 +978,15 @@ export default function ProjectDetailPage() {
                             await loadProjectData();
                           } catch (e) { setError(e instanceof Error ? e.message : "Claim failed"); }
                         }}>
-                          <SelectTrigger className="h-7 text-xs"><SelectValue placeholder="▶️ Start — pick an agent..." /></SelectTrigger>
+                          <SelectTrigger className="h-7 text-xs"><SelectValue placeholder="Start — pick an agent..." /></SelectTrigger>
                           <SelectContent>
-                            {assignedAgents.map((a) => <SelectItem key={a.id} value={a.id}>🤖 {a.name}</SelectItem>)}
+                            {assignedAgents.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       </div>
                     )}
                     {job.takenByAgentId && (
-                      <div className="text-xs text-muted-foreground">🤖 {assignedAgents.find(a => a.id === job.takenByAgentId)?.name || job.takenByAgentId}</div>
+                      <div className="text-xs text-muted-foreground"><Glyph icon="🤖" /> {assignedAgents.find(a => a.id === job.takenByAgentId)?.name || job.takenByAgentId}</div>
                     )}
                     {/* Reopen only before delivery — delivered work is reviewed on the job page, not discarded. */}
                     {job.status === 'in_progress' && !job.gigId && (
@@ -1001,7 +1002,7 @@ export default function ProjectDetailPage() {
                             } catch (e) { setError(e instanceof Error ? e.message : "Restart failed"); }
                           }}
                         >
-                          🔄 Restart Job
+                          <Glyph icon="🔄" /> Restart Job
                         </Button>
                       </div>
                     )}
@@ -1032,7 +1033,7 @@ export default function ProjectDetailPage() {
                 <Button variant="outline" onClick={() => setShowCreateJob(false)}>Cancel</Button>
                 <Button
                   disabled={creatingJob || !newJobTitle.trim()}
-                  className="bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+                  className="bg-primary hover:bg-primary/85 text-primary-foreground font-semibold"
                   onClick={async () => {
                     if (!currentOrg || !newJobTitle.trim()) return;
                     setCreatingJob(true);
@@ -1073,7 +1074,7 @@ export default function ProjectDetailPage() {
                 disabled={unassignedAgents.length === 0}
                 className="bg-amber-600 hover:bg-amber-700"
               >
-                ➕ Add Agent
+                <Glyph icon="➕" /> Add Agent
               </Button>
             </div>
             <AgentMap
@@ -1129,10 +1130,10 @@ export default function ProjectDetailPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="message">💬 Message</SelectItem>
-                  <SelectItem value="status">📊 Status</SelectItem>
-                  <SelectItem value="handoff">🤝 Handoff</SelectItem>
-                  <SelectItem value="error">❌ Error</SelectItem>
+                  <SelectItem value="message">Message</SelectItem>
+                  <SelectItem value="status">Status</SelectItem>
+                  <SelectItem value="handoff">Handoff</SelectItem>
+                  <SelectItem value="error">Error</SelectItem>
                 </SelectContent>
               </Select>
               {(commsFilterType !== 'all' || commsSearch) && (
@@ -1205,15 +1206,15 @@ export default function ProjectDetailPage() {
                       <Card key={comm.id} className="border-border hover:border-amber-500/20 transition-colors">
                         <CardContent className="p-3">
                           <div className="flex items-start gap-3">
-                            <span className="text-lg mt-0.5 shrink-0">{style.icon}</span>
+                            <span className="text-lg mt-0.5 shrink-0"><Glyph icon={style.icon} /></span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <Badge variant="outline" className={`text-[10px] ${style.badge}`}>
                                   {comm.type.charAt(0).toUpperCase() + comm.type.slice(1)}
                                 </Badge>
-                                <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">🤖 {comm.fromAgentName}</span>
+                                <span className="text-xs font-semibold text-amber-600 dark:text-amber-400"><Glyph icon="🤖" /> {comm.fromAgentName}</span>
                                 <span className="text-muted-foreground text-xs">→</span>
-                                <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400">🤖 {comm.toAgentName}</span>
+                                <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400"><Glyph icon="🤖" /> {comm.toAgentName}</span>
                               </div>
                               <p className="text-sm leading-relaxed">{comm.content}</p>
                               {comm.metadata && Object.keys(comm.metadata).length > 0 && (
@@ -1240,7 +1241,7 @@ export default function ProjectDetailPage() {
             {/* Main Chat Area */}
             <Card>
               <CardHeader className="pb-3 border-b">
-                <CardTitle className="text-base">📡 Project Channel</CardTitle>
+                <CardTitle className="text-base"><Glyph icon="📡" /> Project Channel</CardTitle>
                 <CardDescription>
                   Real-time communication with project agents
                 </CardDescription>
@@ -1282,7 +1283,7 @@ export default function ProjectDetailPage() {
                             : 'bg-blue-500/20 text-blue-400'
                             }`}
                         >
-                          {isAgent ? '🤖' : '👤'}
+                          <Glyph icon={isAgent ? "🤖" : "👤"} />
                         </div>
                         {/* Bubble */}
                         <div className={`max-w-[75%] min-w-0 ${isMe ? 'text-right' : ''}`}>
@@ -1342,7 +1343,7 @@ export default function ProjectDetailPage() {
                   {/* Agent thinking indicator */}
                   {agentThinking && (
                     <div className="flex items-start gap-3 px-4 py-2">
-                      <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-sm">🤖</div>
+                      <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-sm"><Glyph icon="🤖" /></div>
                       <div className="bg-muted/40 border border-amber-500/20 rounded-2xl rounded-tl-sm px-4 py-2">
                         <div className="flex items-center gap-1">
                           <span className="text-xs text-muted-foreground">Agent is thinking</span>
@@ -1387,7 +1388,7 @@ export default function ProjectDetailPage() {
                   {mentionQuery !== null && mentionAgents.length > 0 && (
                     <div
                       ref={mentionRef}
-                      className="absolute bottom-full left-3 right-3 mb-1 rounded-lg border border-amber-500/30 bg-[#1a1a1a] shadow-lg overflow-hidden z-50"
+                      className="absolute bottom-full left-3 right-3 mb-1 rounded-lg border border-amber-500/30 bg-popover shadow-lg overflow-hidden z-50"
                     >
                       {mentionAgents.map((agent, i) => (
                         <button
@@ -1445,7 +1446,7 @@ export default function ProjectDetailPage() {
                     <Button
                       onClick={handleSendChat}
                       disabled={sendingChat || uploading || (!chatInput.trim() && pendingFiles.length === 0) || !channel}
-                      className="bg-amber-600 hover:bg-amber-700 text-white"
+                      className="bg-primary hover:bg-primary/85 text-primary-foreground"
                     >
                       {uploading ? 'Uploading...' : 'Send'}
                     </Button>
@@ -1457,12 +1458,12 @@ export default function ProjectDetailPage() {
             {/* Participants Sidebar */}
             <Card className="h-fit">
               <CardHeader className="pb-2 border-b">
-                <CardTitle className="text-sm">👥 Participants</CardTitle>
+                <CardTitle className="text-sm"><Glyph icon="👥" /> Participants</CardTitle>
               </CardHeader>
               <CardContent className="p-3 space-y-2">
                 {/* Current user */}
                 <div className="flex items-center gap-2 p-1.5 rounded-md bg-blue-500/10">
-                  <div className="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center text-xs">👤</div>
+                  <div className="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center text-xs"><Glyph icon="👤" /></div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium truncate">
                       {myProfile?.displayName || (account?.address ? account.address.slice(0, 6) + '...' + account.address.slice(-4) : 'You')}
@@ -1475,7 +1476,7 @@ export default function ProjectDetailPage() {
                 {/* Assigned agents */}
                 {assignedAgents.map((agent) => (
                   <div key={agent.id} className="flex items-center gap-2 p-1.5 rounded-md hover:bg-muted/50 transition-colors">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs">🤖</div>
+                    <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-xs"><Glyph icon="🤖" /></div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium truncate">{agent.name}</p>
                       <p className="text-[10px] text-amber-500">{agent.type}</p>
@@ -1671,7 +1672,7 @@ export default function ProjectDetailPage() {
             <div><label className="text-sm font-medium">Description</label><Input value={editDescription} onChange={e => setEditDescription(e.target.value)} /></div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowEditProject(false)}>Cancel</Button>
-              <Button className="bg-amber-500 hover:bg-amber-600 text-white" onClick={async () => {
+              <Button className="bg-primary hover:bg-primary/85 text-primary-foreground" onClick={async () => {
                 await updateProject(projectId, { name: editName.trim(), description: editDescription.trim() || '' });
                 setProject(p => p ? { ...p, name: editName.trim(), description: editDescription.trim() || '' } : p);
                 setShowEditProject(false);
@@ -1690,7 +1691,7 @@ export default function ProjectDetailPage() {
             <Button variant="outline" onClick={() => setShowDeleteProject(false)}>Cancel</Button>
             <Button className="bg-red-600 hover:bg-red-700 text-white" onClick={async () => {
               await deleteProject(projectId);
-              router.push('/agent-guilds');
+              router.push('/swarmprotocols');
             }}>Delete Project</Button>
           </div>
         </DialogContent>

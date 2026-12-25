@@ -80,7 +80,7 @@ function AgentGuildBot({ index, total }: { index: number; total: number }) {
   );
 }
 
-// Glow ring around the agent-guild
+// Glow ring around the Swarm Protocol
 function GlowRing() {
   const ringRef = useRef<THREE.Mesh>(null);
 
@@ -128,7 +128,7 @@ export default function FoidMommy() {
       {/* Center: FoidMommy */}
       <FoidModel />
 
-      {/* Orbiting agent-guild bots */}
+      {/* Orbiting Swarm Protocol bots */}
       {Array.from({ length: 10 }, (_, i) => (
         <AgentGuildBot key={i} index={i} total={10} />
       ))}

@@ -36,7 +36,7 @@ beforeAll(async () => {
   server = http.createServer(async (req, res) => {
     let body = "";
     for await (const c of req) body += c;
-    if (req.url === "/agent-guild.mjs") {
+    if (req.url === "/swarmprotocol.mjs") {
       res.end('console.log("CLI token=" + process.env.AGENT_GUILD_TOKEN + " hub=" + process.env.AGENT_GUILD_HUB + " args=" + process.argv.slice(2).join(","));');
       return;
     }

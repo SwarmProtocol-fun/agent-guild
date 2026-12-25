@@ -43,9 +43,9 @@ export function MarketInventory({
                 <Store className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
                 <h3 className="text-lg font-semibold mb-2">Your inventory is empty</h3>
                 <p className="text-sm text-muted-foreground mb-6">
-                    Browse the market to get mods, plugins, and skills for your agent-guild.
+                    Browse the market to get mods, plugins, and skills for Swarm Protocol.
                 </p>
-                <Button onClick={onBrowse} className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                <Button onClick={onBrowse} className="bg-primary hover:bg-primary/85 text-primary-foreground gap-2">
                     <Puzzle className="h-4 w-4" /> Browse Market
                 </Button>
             </Card>

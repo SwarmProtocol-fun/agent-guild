@@ -24,6 +24,8 @@ import {
 } from "@/lib/firestore";
 import { useChainCurrency } from "@/hooks/useChainCurrency";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 interface ProjectWithStats extends Project {
   agentCount: number;
@@ -183,14 +185,14 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end">
+      <PageHeader title="Projects" description="Group agents, tasks and jobs around one goal.">
         <Button
           onClick={() => setShowCreate(true)}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground"
         >
           + Create Project
         </Button>
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="p-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-600 dark:bg-red-950/20 dark:border-red-800 dark:text-red-400">
@@ -220,7 +222,7 @@ export default function ProjectsPage() {
               <Card key={s.label} className="border-border">
                 <CardContent className="p-3">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-xs">{s.icon}</span>
+                    <span className="text-xs"><Glyph icon={s.icon} /></span>
                     <p className="text-[11px] text-muted-foreground">{s.label}</p>
                   </div>
                   <p className="text-lg font-bold">{s.value}</p>
@@ -232,8 +234,8 @@ export default function ProjectsPage() {
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <Link key={project.id} href={`/agent-guilds/${project.id}`}>
-                <SpotlightCard className="p-0 hover:border-amber-300 transition-colors cursor-pointer h-full" spotlightColor="rgba(255, 191, 0, 0.08)">
+              <Link key={project.id} href={`/swarmprotocols/${project.id}`}>
+                <SpotlightCard className="p-0 hover:border-primary/50 transition-colors cursor-pointer h-full" spotlightColor="rgba(255, 191, 0, 0.08)">
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="space-y-1 min-w-0 flex-1">
@@ -249,8 +251,8 @@ export default function ProjectsPage() {
                             : "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
                         }
                       >
-                        {project.status === "active" ? "● Active" :
-                         project.status === "paused" ? "⏸ Paused" : "✓ Done"}
+                        {project.status === "active" ? "Active" :
+                         project.status === "paused" ? "Paused" : "Done"}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -370,7 +372,7 @@ export default function ProjectsPage() {
               <Button
                 onClick={handleCreateProject}
                 disabled={creating || !name.trim()}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {creating ? 'Creating...' : 'Create Project'}
               </Button>

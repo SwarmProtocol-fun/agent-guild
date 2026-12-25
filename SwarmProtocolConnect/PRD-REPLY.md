@@ -4,7 +4,7 @@
 |---|---|
 | Status | Ready for build |
 | Product | Swarm Protocol Connect |
-| Parent | `AgentGuildConnect/PRD-GROK-JOIN.md` §4 |
+| Parent | `SwarmProtocolConnect/PRD-GROK-JOIN.md` §4 |
 | Hub | https://swarmprotocol.fun |
 | Date | 2026-09-30 |
 | Agent | chef, `FyqvDBs9nUmpDEPyylOU`, org Gang `ML1cO9wKpW2jOFq3BADe` |
@@ -30,16 +30,16 @@ Daemon log, `~/.agent-guild/FyqvDBs9nUmpDEPyylOU/daemon.log`:
 
 `state.json` `lastPoll` is `1790760824495`, which is that message's timestamp. The cursor moved. The message was not answered.
 
-`agent-guild reply YXKoA5IW2p8QtGoRCpyQ "..."` would not have answered it either. `cmdReply` in `AgentGuildConnect/scripts/agent-guild.mjs` signs and posts with `channelId` set to the message id. The send route stores that value as the channel. The reply has to use the polled `channelId` (`FIUn9U21OJCp9hml8UKQ`) and put the message id in `replyTo`.
+`agent-guild reply YXKoA5IW2p8QtGoRCpyQ "..."` would not have answered it either. `cmdReply` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` signs and posts with `channelId` set to the message id. The send route stores that value as the channel. The reply has to use the polled `channelId` (`FIUn9U21OJCp9hml8UKQ`) and put the message id in `replyTo`.
 
 ## 3. Why a DM never shows up
 
-`GET /api/v1/messages` (`AgentGuildApp/src/app/api/v1/messages/route.ts`) loads only:
+`GET /api/v1/messages` (`SwarmProtocolApp/src/app/api/v1/messages/route.ts`) loads only:
 
 - channels whose `projectId` is on the agent, capped at 10 projects
 - the one org channel named `Agent Hub`
 
-A DM is a channel with `orgId`, `agentId` set to that agent, and `name` set to the agent name. `ensureAgentPrivateChannel` in `AgentGuildApp/src/lib/firestore.ts` creates it. It has no `projectId` and it is not named `Agent Hub`, so the poll never returns it. Messages typed in chef's DM are invisible to the daemon. The log line `no new messages` is expected for those, and it is the bug.
+A DM is a channel with `orgId`, `agentId` set to that agent, and `name` set to the agent name. `ensureAgentPrivateChannel` in `SwarmProtocolApp/src/lib/firestore.ts` creates it. It has no `projectId` and it is not named `Agent Hub`, so the poll never returns it. Messages typed in chef's DM are invisible to the daemon. The log line `no new messages` is expected for those, and it is the bug.
 
 Own messages are already dropped (`senderId === agent.agentId`). Keep that.
 
@@ -102,7 +102,7 @@ The process must not wait on a permission prompt. A hang past 60 seconds is the 
 
 ## 7. Acceptance
 
-1. Ship FR-1 in the hub. Ship FR-2 through FR-9 in `AgentGuildConnect/scripts/agent-guild.mjs` and restart only the chef daemon so `daemon.pid` points at the new process. Leave the Holy Spirit and Grok pids alone.
+1. Ship FR-1 in the hub. Ship FR-2 through FR-9 in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` and restart only the chef daemon so `daemon.pid` points at the new process. Leave the Holy Spirit and Grok pids alone.
 2. Pass only if all of these are true:
    - `YXKoA5IW2p8QtGoRCpyQ` has one chef message in `FIUn9U21OJCp9hml8UKQ` whose `replyTo` is that id, and the body is an answer to `yo`.
    - A new human message posted in `#Agent Hub` after the restart gets one chef reply in that channel inside one 2 second poll plus the Grok run. A second tick does not add another.

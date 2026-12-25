@@ -22,6 +22,7 @@ import {
   addGateway,
   deleteGateway,
 } from "@/lib/gateways";
+import { PageHeader } from "@/components/page-header";
 
 interface Worker {
   id: string;
@@ -139,59 +140,48 @@ export default function GatewaysPage() {
   if (!authAddress) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
-        <Network className="h-12 w-12 opacity-30" /><p>Connect your wallet to manage gateways</p>
+        <Network className="h-12 w-12 opacity-30" /><p>Sign in to manage gateways</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1100px] mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-teal-500/10 border border-teal-500/20">
-              <Network className="h-6 w-6 text-teal-500" />
-            </div>
-            Gateways
-          </h1>
-          <p className="text-sm text-muted-foreground mt-2">Manage runtime workers and remote execution gateways</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={load}>
-            <RefreshCw className="h-3 w-3 mr-1.5" /> Refresh
+    <div>
+      <PageHeader title="Gateways" description="Runtime workers and remote execution gateways.">
+        <Button size="sm" variant="outline" onClick={load}>
+          <RefreshCw className="h-3 w-3 mr-1.5" /> Refresh
+        </Button>
+        {currentOrg && (
+          <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary/85 text-primary-foreground" onClick={() => setShowDispatch(true)}>
+            <Play className="h-3 w-3" /> Dispatch Job
           </Button>
-          {currentOrg && (
-            <Button size="sm" className="gap-1.5 bg-teal-500 hover:bg-teal-600 text-white" onClick={() => setShowDispatch(true)}>
-              <Play className="h-3 w-3" /> Dispatch Job
-            </Button>
-          )}
-          <Button size="sm" variant="outline" onClick={() => setShowAdd(true)} className="gap-1.5">
-            <Plus className="h-3.5 w-3.5" /> Add Gateway
-          </Button>
-        </div>
-      </div>
+        )}
+        <Button size="sm" variant="outline" onClick={() => setShowAdd(true)} className="gap-1.5">
+          <Plus className="h-3.5 w-3.5" /> Add Gateway
+        </Button>
+      </PageHeader>
 
       {/* Queue Stats Banner */}
       {stats && (
-        <div className="grid grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-3 lg:grid-cols-5">
           <Card className="p-3 bg-card/80 border-border">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <BarChart3 className="h-3.5 w-3.5" />
-              <span className="text-[10px] uppercase tracking-wider">Queued</span>
+              <span className="text-[11px]">Queued</span>
             </div>
             <p className="text-lg font-semibold">{stats.queue.queued}</p>
           </Card>
           <Card className="p-3 bg-card/80 border-border">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Activity className="h-3.5 w-3.5" />
-              <span className="text-[10px] uppercase tracking-wider">Running</span>
+              <span className="text-[11px]">Running</span>
             </div>
-            <p className="text-lg font-semibold">{stats.queue.running + stats.queue.claimed}</p>
+            <p className="text-lg font-semibold">{(stats.queue.running ?? 0) + (stats.queue.claimed ?? 0)}</p>
           </Card>
           <Card className="p-3 bg-card/80 border-border">
             <div className="flex items-center gap-2 text-emerald-400/70 mb-1">
               <Cpu className="h-3.5 w-3.5" />
-              <span className="text-[10px] uppercase tracking-wider">Workers</span>
+              <span className="text-[11px]">Workers</span>
             </div>
             <p className="text-lg font-semibold">{stats.workers.total}</p>
             <p className="text-[10px] text-muted-foreground">{stats.workers.idle} idle / {stats.workers.busy} busy</p>
@@ -199,14 +189,14 @@ export default function GatewaysPage() {
           <Card className="p-3 bg-card/80 border-border">
             <div className="flex items-center gap-2 text-emerald-400/70 mb-1">
               <HardDrive className="h-3.5 w-3.5" />
-              <span className="text-[10px] uppercase tracking-wider">Completed</span>
+              <span className="text-[11px]">Completed</span>
             </div>
             <p className="text-lg font-semibold">{stats.queue.completed}</p>
           </Card>
           <Card className="p-3 bg-card/80 border-border">
             <div className="flex items-center gap-2 text-red-400/70 mb-1">
               <Activity className="h-3.5 w-3.5" />
-              <span className="text-[10px] uppercase tracking-wider">Failed</span>
+              <span className="text-[11px]">Failed</span>
             </div>
             <p className="text-lg font-semibold">{stats.queue.failed}</p>
           </Card>
@@ -220,8 +210,8 @@ export default function GatewaysPage() {
           {/* Runtime Workers */}
           {workers.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
-                <Cpu className="h-3.5 w-3.5" /> Runtime Workers ({workers.length})
+              <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-2">
+                <Cpu className="h-3.5 w-3.5" /> Runtime workers ({workers.length})
               </h2>
               <div className="space-y-2">
                 {workers.map((w) => {
@@ -277,8 +267,8 @@ export default function GatewaysPage() {
           {/* Legacy Gateways */}
           {gateways.length > 0 && (
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
-                <Network className="h-3.5 w-3.5" /> URL Gateways ({gateways.length})
+              <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-2">
+                <Network className="h-3.5 w-3.5" /> URL gateways ({gateways.length})
               </h2>
               <div className="space-y-2">
                 {gateways.map(gw => {

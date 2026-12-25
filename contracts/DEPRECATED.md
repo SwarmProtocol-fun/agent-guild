@@ -1,7 +1,7 @@
 # Deprecated — EVM/Solidity contracts
 
-This directory (Hardhat, `AgentGuildAgentIdentityNFT.sol`, `AgentGuildAgentRegistryLink.sol`,
-`AgentGuildASNRegistry.sol`, `AgentGuildTaskBoardLink.sol`, `AgentGuildTreasuryLink.sol`) is being
+This directory (Hardhat, `SwarmProtocolAgentIdentityNFT.sol`, `SwarmProtocolAgentRegistryLink.sol`,
+`SwarmProtocolASNRegistry.sol`, `SwarmProtocolTaskBoardLink.sol`, `SwarmProtocolTreasuryLink.sol`) is being
 retired in favor of the Solana program at `../solana-program/`. Deployed
 addresses in `deployed-addresses.json` are Sepolia **testnet** only — nothing
 here custodies real funds.

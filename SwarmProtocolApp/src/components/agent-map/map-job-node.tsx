@@ -4,6 +4,7 @@
 import { memo, useState } from "react";
 import { Handle, Position } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
+import { Glyph } from "@/components/glyph";
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: "bg-muted text-muted-foreground",
@@ -46,7 +47,7 @@ export const MapJobNode = memo(function MapJobNode({ data }: { data: MapJobNodeD
       {/* Header — always visible */}
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs font-semibold text-foreground truncate flex-1">
-          💼 {data.jobTitle}
+          <Glyph icon="💼" /> {data.jobTitle}
         </span>
         <Badge variant="outline" className={`text-[10px] ml-2 shrink-0 ${PRIORITY_COLORS[data.priority] || ""}`}>
           {data.priority}
@@ -60,7 +61,7 @@ export const MapJobNode = memo(function MapJobNode({ data }: { data: MapJobNodeD
             <p className="text-[11px] text-amber-500 font-medium">{data.reward} {data.currencySymbol || "$"}</p>
           )}
           {isAssigned && (
-            <p className="text-[10px] text-amber-500 font-medium mt-1">🤖 → {data.assignedAgent}</p>
+            <p className="text-[10px] text-amber-500 font-medium mt-1"><Glyph icon="🤖" /> → {data.assignedAgent}</p>
           )}
           {isOpen && !isAssigned && (
             <p className="text-[10px] text-emerald-500 mt-1">⬅ Connect to assign</p>

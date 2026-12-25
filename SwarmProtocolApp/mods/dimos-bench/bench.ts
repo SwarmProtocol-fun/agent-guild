@@ -572,7 +572,7 @@ export const HARNESSES = {
   pi: "dimos.evals.agents.pi",
   dimcode: "dimos.evals.agents.dimcode",
   question_answer: "dimos.evals.agents.question_answer",
-  remote: "agentguild_dimos.remote_agent",
+  remote: "swarmprotocol_dimos.remote_agent",
 } as const;
 export type HarnessKey = keyof typeof HARNESSES;
 

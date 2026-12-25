@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import {
     type Skill, type OwnedItem,
     SKILL_REGISTRY, MOD_REGISTRY, getModCapabilities,
@@ -18,6 +18,7 @@ import { useSkin, SKINS } from "@/contexts/SkinContext";
 import { RemoteModDetail } from "@/components/mods/remote-mod-detail";
 import { isRemoteModId } from "@/lib/mods/remote/manifest";
 import { ArrowLeft, Download, Trash2, Check, Loader2, ShieldCheck, Users, Shield, CreditCard, Wrench, Zap, BookOpen, Code2, Bot, ChevronDown, ChevronRight, Copy, CheckCircle2, SearchX } from "lucide-react";
+import { Glyph } from "@/components/glyph";
 
 export default function MarketItemPage() {
     const itemId = useParams().id as string;
@@ -28,7 +29,7 @@ function RegistryItemPage() {
     const params = useParams();
     const router = useRouter();
     const { currentOrg } = useOrg();
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const itemId = params.id as string;
 
     const [inventory, setInventory] = useState<OwnedItem[]>([]);
@@ -407,7 +408,7 @@ function RegistryItemPage() {
                                             {tool.usageExample && (
                                                 <div>
                                                     <div className="flex items-center justify-between mb-1.5">
-                                                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Usage Example</span>
+                                                        <span className="text-xs font-semibold text-muted-foreground">Usage example</span>
                                                         <button
                                                             onClick={() => copyToClipboard(tool.usageExample!, tool.id)}
                                                             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
@@ -448,7 +449,7 @@ function RegistryItemPage() {
                                         onClick={() => setExpandedWorkflow(isExpanded ? null : wf.id)}
                                     >
                                         <div className="shrink-0 w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center text-sm">
-                                            ⚡
+                                            <Glyph icon="⚡" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
@@ -469,7 +470,7 @@ function RegistryItemPage() {
                                         <div className="px-4 pb-4 border-t border-border pt-3 space-y-3">
                                             <p className="text-sm text-muted-foreground">{wf.description}</p>
                                             <div>
-                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Steps</span>
+                                                <span className="text-xs font-semibold text-muted-foreground mb-2 block">Steps</span>
                                                 <ol className="space-y-2">
                                                     {wf.steps.map((step, i) => (
                                                         <li key={i} className="flex items-start gap-3 text-sm">
@@ -511,7 +512,7 @@ function RegistryItemPage() {
                                         onClick={() => setExpandedSkill(isExpanded ? null : skill.id)}
                                     >
                                         <div className="shrink-0 w-8 h-8 rounded-lg bg-cyan-500/10 flex items-center justify-center text-sm">
-                                            🤖
+                                            <Glyph icon="🤖" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
@@ -527,7 +528,7 @@ function RegistryItemPage() {
                                             {skill.exampleInput && (
                                                 <div>
                                                     <div className="flex items-center justify-between mb-1.5">
-                                                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Example Input</span>
+                                                        <span className="text-xs font-semibold text-muted-foreground">Example input</span>
                                                         <button
                                                             onClick={() => copyToClipboard(skill.exampleInput!, `${skill.id}-input`)}
                                                             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
@@ -543,7 +544,7 @@ function RegistryItemPage() {
                                             )}
                                             {skill.exampleOutput && (
                                                 <div>
-                                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">Example Output</span>
+                                                    <span className="text-xs font-semibold text-muted-foreground mb-1.5 block">Example output</span>
                                                     <pre className="text-xs bg-emerald-500/5 border border-emerald-500/10 rounded-lg p-3 overflow-x-auto">
                                                         <code className="text-emerald-400">{skill.exampleOutput}</code>
                                                     </pre>
@@ -576,7 +577,7 @@ function RegistryItemPage() {
                                         onClick={() => setExpandedExample(isExpanded ? null : ex.id)}
                                     >
                                         <div className="shrink-0 w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-sm">
-                                            📝
+                                            <Glyph icon="📝" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
@@ -595,7 +596,7 @@ function RegistryItemPage() {
                                     {isExpanded && ex.codeSnippet && (
                                         <div className="px-4 pb-4 border-t border-border pt-3">
                                             <div className="flex items-center justify-between mb-1.5">
-                                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                                <span className="text-xs font-semibold text-muted-foreground">
                                                     {ex.language || "Code"}
                                                 </span>
                                                 <button

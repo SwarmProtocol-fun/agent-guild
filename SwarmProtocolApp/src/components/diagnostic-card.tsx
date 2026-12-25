@@ -81,7 +81,7 @@ export function DiagnosticCard({ issue, onFix }: DiagnosticCardProps) {
           <button
             onClick={handleFix}
             disabled={fixing}
-            className="flex items-center space-x-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white text-sm rounded transition ml-4"
+            className="flex items-center space-x-2 px-3 py-1.5 bg-primary hover:bg-primary/85 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground text-sm rounded transition ml-4"
           >
             {fixing ? (
               <>

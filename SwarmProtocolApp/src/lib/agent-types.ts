@@ -48,61 +48,61 @@ export const AGENT_TYPE_CATEGORIES: Record<AgentTypeCategory, AgentTypeCategoryI
   "core-development": {
     label: "Core Development",
     description: "Full-stack, backend, frontend, mobile, and API development",
-    colorClasses: "bg-blue-100 text-blue-700 border-blue-200",
+    colorClasses: "bg-blue-500/10 text-blue-700 border-blue-500/30 dark:text-blue-300",
     icon: "💻",
   },
   "language-specialists": {
     label: "Language Specialists",
     description: "Framework and language experts",
-    colorClasses: "bg-violet-100 text-violet-700 border-violet-200",
+    colorClasses: "bg-violet-500/10 text-violet-700 border-violet-500/30 dark:text-violet-300",
     icon: "🔤",
   },
   "infrastructure": {
     label: "Infrastructure",
     description: "DevOps, cloud, containers, and platform engineering",
-    colorClasses: "bg-orange-100 text-orange-700 border-orange-200",
+    colorClasses: "bg-orange-500/10 text-orange-700 border-orange-500/30 dark:text-orange-300",
     icon: "🏗️",
   },
   "quality-security": {
     label: "Quality & Security",
     description: "Testing, auditing, debugging, and security hardening",
-    colorClasses: "bg-red-100 text-red-700 border-red-200",
+    colorClasses: "bg-red-500/10 text-red-700 border-red-500/30 dark:text-red-300",
     icon: "🛡️",
   },
   "data-ai": {
     label: "Data & AI",
     description: "Data engineering, ML/AI, analytics, and prompt engineering",
-    colorClasses: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    colorClasses: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-300",
     icon: "🧠",
   },
   "developer-experience": {
     label: "Developer Experience",
     description: "Tooling, build systems, documentation, and DX optimization",
-    colorClasses: "bg-cyan-100 text-cyan-700 border-cyan-200",
+    colorClasses: "bg-cyan-500/10 text-cyan-700 border-cyan-500/30 dark:text-cyan-300",
     icon: "🔧",
   },
   "specialized-domains": {
     label: "Specialized Domains",
     description: "Blockchain, fintech, gaming, IoT, and domain-specific experts",
-    colorClasses: "bg-pink-100 text-pink-700 border-pink-200",
+    colorClasses: "bg-pink-500/10 text-pink-700 border-pink-500/30 dark:text-pink-300",
     icon: "🎯",
   },
   "business-product": {
     label: "Business & Product",
     description: "Product management, marketing, legal, and business analysis",
-    colorClasses: "bg-amber-100 text-amber-700 border-amber-200",
+    colorClasses: "bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-300",
     icon: "📊",
   },
   "meta-orchestration": {
     label: "Meta & Orchestration",
     description: "Multi-agent coordination, workflows, and task distribution",
-    colorClasses: "bg-indigo-100 text-indigo-700 border-indigo-200",
+    colorClasses: "bg-indigo-500/10 text-indigo-700 border-indigo-500/30 dark:text-indigo-300",
     icon: "🎛️",
   },
   "research-analysis": {
     label: "Research & Analysis",
     description: "Market research, competitive analysis, and trend tracking",
-    colorClasses: "bg-teal-100 text-teal-700 border-teal-200",
+    colorClasses: "bg-teal-500/10 text-teal-700 border-teal-500/30 dark:text-teal-300",
     icon: "🔬",
   },
 };
@@ -1056,8 +1056,8 @@ export const AGENT_TYPE_REGISTRY: AgentTypeInfo[] = [
     id: "pied-piper",
     label: "Pied Piper",
     category: "meta-orchestration",
-    description: "Agent recruitment, onboarding, and agent-guild formation coordination",
-    tags: ["recruitment", "onboarding", "agent-guild"],
+    description: "Agent recruitment, onboarding, and Swarm Protocol formation coordination",
+    tags: ["recruitment", "onboarding", "swarm-protocol"],
   },
   {
     id: "task-distributor",
@@ -1158,7 +1158,7 @@ export function getTypeLabel(typeId: string): string {
 /** Tailwind color classes for a type's badge. */
 export function getTypeColor(typeId: string): string {
   const t = getAgentType(typeId);
-  if (!t) return "bg-slate-100 text-slate-700 border-slate-200";
+  if (!t) return "bg-slate-500/10 text-slate-700 border-slate-500/30 dark:text-slate-300";
   return AGENT_TYPE_CATEGORIES[t.category].colorClasses;
 }
 

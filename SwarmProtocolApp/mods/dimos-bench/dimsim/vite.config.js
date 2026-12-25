@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-// Swarm Protocol: built into AgentGuildApp/public/dimsim/ (served at /dimsim/), next to
+// Swarm Protocol: built into SwarmProtocolApp/public/dimsim/ (served at /dimsim/), next to
 // the scene and embodiment models that live there. `npm run build` here rebuilds it.
 export default defineConfig({
   base: "/dimsim/",

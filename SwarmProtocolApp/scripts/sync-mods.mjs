@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * sync-mods — scans mods/<id>/agent-guild.mod.json, validates each manifest, and
+ * sync-mods — scans mods/<id>/swarmprotocol.mod.json, validates each manifest, and
  * generates the static registries core imports (src/lib/mods/generated/*).
  *
  * Next.js bundles code at build time, so "installing" a mod = drop a folder
@@ -77,16 +77,16 @@ function scan() {
   for (const dirent of fs.readdirSync(MODS_DIR, { withFileTypes: true })) {
     if (!dirent.isDirectory() || dirent.name.startsWith(".") || dirent.name.startsWith("_")) continue;
     const modDir = path.join(MODS_DIR, dirent.name);
-    const manifestPath = path.join(modDir, "agent-guild.mod.json");
+    const manifestPath = path.join(modDir, "swarmprotocol.mod.json");
     if (!fs.existsSync(manifestPath)) {
-      problems.push(`${dirent.name}: no agent-guild.mod.json`);
+      problems.push(`${dirent.name}: no swarmprotocol.mod.json`);
       continue;
     }
     let manifest;
     try {
       manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
     } catch (e) {
-      problems.push(`${dirent.name}: agent-guild.mod.json is not valid JSON (${e.message})`);
+      problems.push(`${dirent.name}: swarmprotocol.mod.json is not valid JSON (${e.message})`);
       continue;
     }
     const errors = validateManifest(manifest, dirent.name, modDir);

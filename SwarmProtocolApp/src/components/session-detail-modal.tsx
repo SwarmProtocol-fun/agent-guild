@@ -89,7 +89,7 @@ export function SessionDetailModal({
                 {/* Summary */}
                 {session.summary && (
                     <div className="p-4 border-b border-border">
-                        <h3 className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Summary</h3>
+                        <h3 className="text-[11px] text-muted-foreground mb-1">Summary</h3>
                         <p className="text-xs text-foreground">{session.summary}</p>
                     </div>
                 )}
@@ -101,8 +101,8 @@ export function SessionDetailModal({
                     </div>
                     {session.toolsUsed.length > 0 && (
                         <div>
-                            <h3 className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                                <Wrench className="h-2.5 w-2.5" /> Tools Used
+                            <h3 className="text-[11px] text-muted-foreground mb-1.5 flex items-center gap-1">
+                                <Wrench className="h-2.5 w-2.5" /> Tools used
                             </h3>
                             <div className="flex flex-wrap gap-1">
                                 {session.toolsUsed.map(tool => (
@@ -118,15 +118,15 @@ export function SessionDetailModal({
                 {/* Recent Messages */}
                 {session.messages.length > 0 && (
                     <div className="p-4">
-                        <h3 className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
-                            <MessageSquare className="h-2.5 w-2.5" /> Recent Messages
+                        <h3 className="text-[11px] text-muted-foreground mb-2 flex items-center gap-1">
+                            <MessageSquare className="h-2.5 w-2.5" /> Recent messages
                         </h3>
                         <div className="space-y-2 max-h-40 overflow-y-auto">
                             {session.messages.slice(-5).map((msg, i) => (
                                 <div key={i} className={`text-xs p-2 rounded-lg ${msg.role === "user" ? "bg-blue-500/5 border border-blue-500/10" : "bg-muted/30 border border-border"
                                     }`}>
                                     <div className="flex items-center gap-2 mb-0.5">
-                                        <span className="text-[9px] font-medium text-muted-foreground uppercase">
+                                        <span className="text-[11px] font-medium text-muted-foreground capitalize">
                                             {msg.role}
                                         </span>
                                         <span className="text-[8px] text-muted-foreground/60">

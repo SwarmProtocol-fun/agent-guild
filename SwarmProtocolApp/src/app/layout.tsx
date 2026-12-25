@@ -1,16 +1,15 @@
-/** Root Layout — App-level providers (ThirdwebProvider, ThemeProvider, OrgProvider, SessionProvider), global fonts, and metadata. */
+/** Root Layout — App-level providers (ThemeProvider, OrgProvider, SessionProvider), global fonts, and metadata. */
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { Web3Provider } from "@/lib/dynamic";
+import { ClientOnly } from "@/lib/dynamic";
 import { OrgProvider } from "@/contexts/OrgContext";
 import { SessionProvider } from "@/contexts/SessionContext";
 import SparkleTrail from "@/components/SparkleTrail";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SkinProvider } from "@/contexts/SkinContext";
 import { CommandBar } from "@/components/command-bar";
-import AutoSiwe from "@/components/AutoSiwe";
 import { QueryProvider } from "@/components/query-provider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -50,9 +49,8 @@ export default function RootLayout({
         <QueryProvider>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <SkinProvider>
-          <Web3Provider>
+          <ClientOnly>
             <SessionProvider>
-            <AutoSiwe />
             <OrgProvider>
               <SparkleTrail>
                 <CommandBar />
@@ -60,7 +58,7 @@ export default function RootLayout({
               </SparkleTrail>
             </OrgProvider>
             </SessionProvider>
-          </Web3Provider>
+          </ClientOnly>
           </SkinProvider>
         </ThemeProvider>
         </QueryProvider>

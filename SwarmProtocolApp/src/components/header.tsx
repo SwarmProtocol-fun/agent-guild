@@ -1,4 +1,4 @@
-/** Header — Top navigation bar with org/project selectors, theme toggle, notifications, and wallet connect. */
+/** Header — Top navigation bar with org/project selectors, theme toggle, notifications, and account menu. */
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -7,7 +7,6 @@ import { Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ConnectWalletButton, useWalletAccount } from "@/lib/wallet";
 import { useOrg } from '@/contexts/OrgContext';
 import { getProjectsByOrg, createProject, createOrganization, type Project } from '@/lib/firestore';
 import GradientText from '@/components/reactbits/GradientText';
@@ -19,60 +18,51 @@ import { useSkin, SKINS } from '@/contexts/SkinContext';
 import { useSession } from '@/contexts/SessionContext';
 
 
-/** Shows wallet address (truncated) when session is valid but wallet isn't connected.
- *  Falls through to full ConnectButton when wallet IS connected. */
-function WalletDisplay() {
-  const account = useWalletAccount();
-  const { address: sessionAddress, authenticated, logout } = useSession();
+/** Who is signed in, with a menu to sign out. */
+function AccountMenu() {
+  const { label, authenticated, logout } = useSession();
   const [showMenu, setShowMenu] = useState(false);
 
-  // Wallet connected → use the wallet button (shows address, opens account modal)
-  if (account) {
-    return <ConnectWalletButton />;
-  }
+  if (!authenticated) return <Button asChild><Link href="/login">Sign in</Link></Button>;
 
-  // Session valid but wallet not connected → show truncated address badge
-  if (authenticated && sessionAddress) {
-    const truncated = `${sessionAddress.slice(0, 6)}...${sessionAddress.slice(-4)}`;
-    return (
-      <div className="relative">
-        <button
-          onClick={() => setShowMenu(prev => !prev)}
-          className="flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card hover:bg-accent transition-colors text-[13px] font-mono text-foreground"
-          title={sessionAddress}
-        >
-          <span className="w-2 h-2 rounded-full bg-green-500" />
-          {truncated}
-        </button>
-        {showMenu && (
-          <div className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg py-1 z-50 min-w-[160px]">
-            <div
-              onClick={() => { setShowMenu(false); }}
-              className="w-full text-left px-3 py-2 text-xs text-muted-foreground hover:bg-muted/50"
-            >
-              <ConnectWalletButton label="Connect Wallet" />
-            </div>
-            <button
-              onClick={async () => { setShowMenu(false); await logout(); }}
-              className="w-full text-left px-3 py-2 text-xs text-red-400 hover:bg-muted/50"
-            >
-              Sign Out
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Not authenticated → show Connect button
-  return <ConnectWalletButton label="Connect" />;
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setShowMenu(prev => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={showMenu}
+        className="flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card hover:bg-accent transition-colors text-[13px] text-foreground"
+      >
+        <span className="w-2 h-2 shrink-0 rounded-full bg-green-500" />
+        <span className="max-w-[160px] truncate">{label}</span>
+      </button>
+      {showMenu && (
+        <div role="menu" className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg py-1 z-50 min-w-[160px]">
+          <Link
+            role="menuitem"
+            href="/profile"
+            onClick={() => setShowMenu(false)}
+            className="block px-3 py-2 text-xs hover:bg-muted/50"
+          >
+            Profile
+          </Link>
+          <button
+            role="menuitem"
+            onClick={async () => { setShowMenu(false); await logout(); }}
+            className="w-full text-left px-3 py-2 text-xs text-red-400 hover:bg-muted/50"
+          >
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const account = useWalletAccount();
-  const isConnected = !!account;
+  const { address } = useSession();
   const { theme, setTheme } = useTheme();
   const { skin } = useSkin();
   const [mounted, setMounted] = useState(false);
@@ -101,14 +91,14 @@ export function Header() {
   useEffect(() => { fetchProjects(); }, [fetchProjects]);
 
   const handleCreateOrg = async () => {
-    if (!newOrgName.trim() || !account?.address) return;
+    if (!newOrgName.trim() || !address) return;
     setCreatingOrg(true);
     try {
       const id = await createOrganization({
         name: newOrgName.trim(),
         description: newOrgDescription.trim() || '',
-        ownerAddress: account.address,
-        members: [account.address],
+        ownerAddress: address,
+        members: [address],
         createdAt: null,
       });
       setNewOrgName('');
@@ -138,7 +128,7 @@ export function Header() {
       setNewProjectName('');
       setShowCreateProject(false);
       await fetchProjects();
-      router.push(`/agent-guilds/${id}`);
+      router.push(`/swarmprotocols/${id}`);
     } catch (err) {
       console.error('Failed to create project:', err);
     } finally {
@@ -161,8 +151,8 @@ export function Header() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            {isConnected && <NotificationCenter />}
-            {isConnected && currentOrg && organizations.length > 0 && (
+            {address && <NotificationCenter />}
+            {address && currentOrg && organizations.length > 0 && (
               <>
                 {currentOrg.logoUrl && (
                   <img src={currentOrg.logoUrl} alt="" className="w-6 h-6 rounded object-cover" />
@@ -194,7 +184,7 @@ export function Header() {
                       setShowCreateProject(true);
                       e.target.value = currentProjectId;
                     } else if (e.target.value) {
-                      router.push(`/agent-guilds/${e.target.value}`);
+                      router.push(`/swarmprotocols/${e.target.value}`);
                     }
                   }}
                   title="Switch Project"
@@ -217,7 +207,7 @@ export function Header() {
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             )}
-            <WalletDisplay />
+            <AccountMenu />
           </div>
         </div>
       </header>
@@ -239,7 +229,7 @@ export function Header() {
               <Button
                 onClick={handleCreateProject}
                 disabled={!newProjectName.trim() || creatingProject}
-                className="bg-amber-500 hover:bg-amber-600 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {creatingProject ? 'Creating...' : 'Create Project'}
               </Button>
@@ -271,7 +261,7 @@ export function Header() {
               <Button
                 onClick={handleCreateOrg}
                 disabled={!newOrgName.trim() || creatingOrg}
-                className="bg-amber-500 hover:bg-amber-600 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {creatingOrg ? 'Creating...' : 'Create Organization'}
               </Button>

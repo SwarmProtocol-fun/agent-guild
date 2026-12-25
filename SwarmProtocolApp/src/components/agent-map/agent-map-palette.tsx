@@ -4,6 +4,7 @@
 import { useState, useRef, useCallback } from "react";
 import { NODE_CATALOG, type CatalogNodeItem } from "./agent-map-node-catalog";
 import { ChevronDown, Search, GripVertical, PanelLeft, PanelRight, PanelTop, PanelBottom } from "lucide-react";
+import { Glyph } from "@/components/glyph";
 
 export type DockPosition = "left" | "right" | "top" | "bottom";
 
@@ -118,7 +119,7 @@ export function AgentMapPalette({ agents, dockPosition, onDockChange }: AgentMap
         >
           <GripVertical className="w-3 h-3 text-muted-foreground" />
         </div>
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex-1">
+        <span className="text-[11px] font-semibold text-muted-foreground flex-1">
           Nodes
         </span>
         {/* Dock position buttons */}
@@ -171,7 +172,7 @@ export function AgentMapPalette({ agents, dockPosition, onDockChange }: AgentMap
                   onClick={() => toggleCategory("agents")}
                   className="w-full flex items-center gap-1 text-[10px] font-medium text-muted-foreground mb-1 hover:text-foreground transition-colors"
                 >
-                  <span>🤖</span>
+                  <span><Glyph icon="🤖" /></span>
                   <span>Agents</span>
                   <span className="text-[9px] text-muted-foreground/60">({filteredAgents.length})</span>
                   <ChevronDown className={`w-3 h-3 ml-auto transition-transform ${collapsed.has("agents") ? "-rotate-90" : ""}`} />
@@ -196,7 +197,7 @@ export function AgentMapPalette({ agents, dockPosition, onDockChange }: AgentMap
                     onClick={() => toggleCategory(category.id)}
                     className="w-full flex items-center gap-1 text-[10px] font-medium text-muted-foreground mb-1 hover:text-foreground transition-colors"
                   >
-                    <span>{category.icon}</span>
+                    <span><Glyph icon={category.icon} /></span>
                     <span className="truncate">{category.label}</span>
                     <span className="text-[9px] text-muted-foreground/60">({items.length})</span>
                     <ChevronDown className={`w-3 h-3 ml-auto transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
@@ -223,7 +224,7 @@ export function AgentMapPalette({ agents, dockPosition, onDockChange }: AgentMap
                   className="w-full flex items-center justify-between text-[10px] font-medium text-muted-foreground mb-1 px-0.5 hover:text-foreground transition-colors"
                 >
                   <span className="flex items-center gap-1">
-                    <span className="text-xs">🤖</span>
+                    <span className="text-xs"><Glyph icon="🤖" /></span>
                     <span>Agents</span>
                     <span className="text-[9px] text-muted-foreground/60">({filteredAgents.length})</span>
                   </span>
@@ -252,7 +253,7 @@ export function AgentMapPalette({ agents, dockPosition, onDockChange }: AgentMap
                     className="w-full flex items-center justify-between text-[10px] font-medium text-muted-foreground mb-1 px-0.5 hover:text-foreground transition-colors"
                   >
                     <span className="flex items-center gap-1">
-                      <span className="text-xs">{category.icon}</span>
+                      <span className="text-xs"><Glyph icon={category.icon} /></span>
                       <span>{category.label}</span>
                       <span className="text-[9px] text-muted-foreground/60">({items.length})</span>
                     </span>
@@ -300,7 +301,7 @@ function CompactNodeItem({
       } ${CATEGORY_BG_COLORS[item.color] || "bg-muted/30"}`}
     >
       <div className="flex items-center gap-1.5">
-        <span className="text-xs leading-none">{item.icon}</span>
+        <span className="text-xs leading-none"><Glyph icon={item.icon} /></span>
         <span className="text-[10px] font-medium truncate">{item.label}</span>
       </div>
     </div>

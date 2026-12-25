@@ -117,7 +117,7 @@ export function SOULEditor({
           <button
             onClick={handleValidate}
             disabled={validating || !content}
-            className="px-3 py-1.5 bg-muted/80 hover:bg-muted disabled:bg-gray-800 disabled:cursor-not-allowed text-foreground rounded text-sm transition flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-muted/80 hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed text-foreground rounded text-sm transition flex items-center gap-1.5"
           >
             {validating ? (
               <>Validating...</>
@@ -131,7 +131,7 @@ export function SOULEditor({
           <button
             onClick={handleReset}
             disabled={!hasChanges || saving}
-            className="px-3 py-1.5 bg-muted/80 hover:bg-muted disabled:bg-gray-800 disabled:cursor-not-allowed text-foreground rounded text-sm transition flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-muted/80 hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed text-foreground rounded text-sm transition flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -139,7 +139,7 @@ export function SOULEditor({
           <button
             onClick={handleSave}
             disabled={saving || !hasChanges || !content}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded text-sm transition flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-primary hover:bg-primary/85 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground rounded text-sm transition flex items-center gap-1.5"
           >
             {saving ? (
               <>Saving...</>

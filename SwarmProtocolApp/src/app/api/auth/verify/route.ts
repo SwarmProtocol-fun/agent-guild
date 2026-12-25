@@ -1,9 +1,13 @@
 /**
  * POST /api/auth/verify
- * Verifies a signed SIWE payload and creates an authenticated session.
- * Body: { payload: LoginPayload, signature: string }
- * Returns: { success: true, session: { address, role } }
+ * Trades a Firebase ID token from an email-link or phone sign-in for our session.
+ * Body: { idToken: string }
+ * Returns: { success: true, session: { address, role }, firebaseToken }
  * Sets: httpOnly cookie `agent_guild_session`
+ *
+ * `address` is the account id: the Firebase uid. New accounts get a random
+ * uid. Accounts from the wallet-login era have the wallet address as their
+ * uid, and keep it once scripts/link-login.mjs attaches an email or phone.
  */
 import {
   resolveRole,
@@ -15,10 +19,12 @@ import { getOrganizationsByWalletAdmin } from "@/lib/firestore-admin";
 import { adminAuth } from "@/lib/firebase-admin";
 import { getCachedOrgs, cacheOrgs } from "@/lib/org-cache";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit-firestore";
-import { verifySiwePayload, getDomainFromRequest } from "@/lib/auth/siwe";
 import { recordLogin } from "@/lib/platform-analytics";
 import { emitEvent } from "@/lib/mods/runtime";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
+
+/** The sign-in itself must be fresh; ID tokens refresh for as long as Firebase stays signed in. */
+const MAX_SIGN_IN_AGE_SECONDS = 10 * 60;
 
 export async function POST(req: Request) {
   try {
@@ -48,59 +54,34 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { payload, signature } = body;
-
-    if (!payload) {
-      return Response.json(
-        { error: "payload is required" },
-        { status: 400 }
-      );
+    const { idToken } = body;
+    if (!idToken || typeof idToken !== "string") {
+      return Response.json({ error: "idToken is required" }, { status: 400 });
     }
 
-    if (!signature || typeof signature !== "string") {
-      return Response.json(
-        { error: "signature is required" },
-        { status: 400 }
-      );
-    }
-
-    // Verify the SIWE signature
-    if (process.env.NODE_ENV === "development") {
-      console.log("[auth/verify] Payload:", JSON.stringify(payload, null, 2));
-      console.log("[auth/verify] Signature:", signature);
-    }
-    const domain = getDomainFromRequest(req);
-
-    let verifiedPayload;
+    let decoded;
     try {
-      verifiedPayload = await verifySiwePayload({ payload, signature, domain });
+      decoded = await adminAuth().verifyIdToken(idToken, true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error("[auth/verify] Signature verification failed:", msg);
-      return Response.json(
-        { error: "Invalid signature. Please try again." },
-        { status: 401 }
-      );
+      console.error("[auth/verify] ID token rejected:", err instanceof Error ? err.message : err);
+      return Response.json({ error: "Sign-in expired. Please try again." }, { status: 401 });
     }
 
-    if (!verifiedPayload.valid) {
-      console.error("[auth/verify] Payload validation failed:", verifiedPayload.valid ? "" : verifiedPayload.error);
-      return Response.json(
-        { error: "Invalid signature" },
-        { status: 401 }
-      );
+    // Only a proven email or phone counts. In particular "custom" is refused:
+    // those tokens are minted from our own sessions, so accepting them would
+    // let a session renew itself forever.
+    const provider = decoded.firebase?.sign_in_provider;
+    const proven =
+      (provider === "password" && decoded.email_verified === true) ||
+      (provider === "phone" && !!decoded.phone_number);
+    if (!proven) {
+      return Response.json({ error: "Sign in with your email or phone number." }, { status: 401 });
+    }
+    if (Date.now() / 1000 - decoded.auth_time > MAX_SIGN_IN_AGE_SECONDS) {
+      return Response.json({ error: "Sign-in expired. Please try again." }, { status: 401 });
     }
 
-    // Extract address from verified payload
-    const address = verifiedPayload.payload.address;
-
-    if (!address) {
-      console.error("[auth/verify] No address found in verified payload");
-      return Response.json(
-        { error: "Invalid payload: no address found" },
-        { status: 400 }
-      );
-    }
+    const address = decoded.uid;
 
     // 1. Determine role based on org ownership
     let orgs;
@@ -161,10 +142,10 @@ export async function POST(req: Request) {
     }
 
     // 4. Mint a Firebase custom token so the client SDK can establish a real
-    // Firebase Auth session (uid = wallet address). Firestore rules key off
+    // Firebase Auth session (uid = account id). Firestore rules key off
     // request.auth for anything the client reads/writes directly — without
     // this, request.auth is always null and rules can't distinguish a
-    // verified wallet from an anonymous visitor.
+    // verified user from an anonymous visitor.
     // The uid must be canonicalized the same way org ownerAddress/members are
     // stored (createOrganization): lowercased for EVM, but exact for Solana —
     // base58 is case-sensitive, and a lowercased Solana uid never matches the

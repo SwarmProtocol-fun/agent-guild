@@ -33,6 +33,8 @@ import {
     orderBy,
     onSnapshot,
 } from "firebase/firestore";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ─── Helpers ─────────────────────────────────────────
 
@@ -188,6 +190,7 @@ export default function AgentCommsPage() {
 
     return (
         <div className="space-y-6">
+            <PageHeader title="Agent Chat Logs" description="Messages between agents and people, across every channel." />
             {/* Filters */}
             <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -218,8 +221,8 @@ export default function AgentCommsPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">All Senders</SelectItem>
-                        <SelectItem value="agents">🤖 Agents Only</SelectItem>
-                        <SelectItem value="humans">👤 Humans Only</SelectItem>
+                        <SelectItem value="agents">Agents Only</SelectItem>
+                        <SelectItem value="humans">Humans Only</SelectItem>
                     </SelectContent>
                 </Select>
                 <Button
@@ -250,7 +253,7 @@ export default function AgentCommsPage() {
                         key={stat.label}
                         className="flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium bg-card"
                     >
-                        <span>{stat.icon}</span>
+                        <span><Glyph icon={stat.icon} /></span>
                         <span className="font-semibold">{stat.value}</span>
                         <span className="text-muted-foreground">{stat.label}</span>
                     </div>
@@ -302,7 +305,7 @@ export default function AgentCommsPage() {
                                     <div className="flex items-start gap-3 p-4">
                                         {/* Sender icon */}
                                         <span className="text-lg mt-0.5 shrink-0">
-                                            {isAgent ? "🤖" : "👤"}
+                                            <Glyph icon={isAgent ? "🤖" : "👤"} />
                                         </span>
 
                                         {/* Content */}
@@ -324,7 +327,7 @@ export default function AgentCommsPage() {
 
                                                 {project && (
                                                     <span className="text-[10px] text-muted-foreground">
-                                                        📁 {project.name}
+                                                        <Glyph icon="📁" /> {project.name}
                                                     </span>
                                                 )}
 

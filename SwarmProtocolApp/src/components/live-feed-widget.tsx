@@ -131,7 +131,7 @@ export function LiveFeedWidget() {
                             return (
                                 <div key={i} className="flex gap-3 leading-relaxed hover:bg-foreground/[0.03] p-1 rounded transition-colors group">
                                     <span className="text-muted-foreground/60 shrink-0">[{time}]</span>
-                                    <span className={`shrink-0 w-16 uppercase ${color}`}>{roleStr}</span>
+                                    <span className={`shrink-0 w-16 capitalize ${color}`}>{roleStr}</span>
                                     <span className="text-muted-foreground truncate flex-1 opacity-80 group-hover:opacity-100 transition-opacity">
                                         {content}
                                     </span>

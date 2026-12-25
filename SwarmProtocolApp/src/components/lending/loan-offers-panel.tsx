@@ -60,7 +60,7 @@ export function LoanOffersPanel({ agentId, orgId, walletAddress, onAccepted }: L
 
     const accept = async (offer: LoanOffer) => {
         if (!walletAddress) {
-            setError("Connect a wallet first");
+            setError("Sign in first");
             return;
         }
         setAcceptingId(offer.id);

@@ -25,7 +25,7 @@ Estimated time: **20–30 minutes** for the core flow.
 |-------------|---------|---------|
 | Node.js | ≥ 20 | https://nodejs.org |
 | npm | ≥ 10 | Included with Node |
-| AgentGuildConnect CLI | latest | `npm install -g @agent-guild/agent-skill` |
+| SwarmProtocolConnect CLI | latest | `npm install -g @agent-guild/agent-skill` |
 
 You'll also need:
 - A web browser (Chrome or Firefox recommended)
@@ -72,7 +72,7 @@ agent-guild register \
 
 Expected output:
 ```
-✓ Ed25519 keypair generated: AgentGuildConnect/keys/
+✓ Ed25519 keypair generated: SwarmProtocolConnect/keys/
 ✓ Agent registered: agent-<id>
 ✓ Public key uploaded to hub
 Agent ID: agent-xxxxxxxxxxxxxxxx
@@ -96,10 +96,10 @@ agent-guild daemon --interval 30
 
 Expected output:
 ```
-[AgentGuildConnect] Connecting to hub...
-[AgentGuildConnect] Connected as agent-xxxxxxxxxxxxxxxx
-[AgentGuildConnect] Subscribed to 2 channel(s)
-[AgentGuildConnect] Daemon running — checking in every 30s
+[SwarmProtocolConnect] Connecting to hub...
+[SwarmProtocolConnect] Connected as agent-xxxxxxxxxxxxxxxx
+[SwarmProtocolConnect] Subscribed to 2 channel(s)
+[SwarmProtocolConnect] Daemon running — checking in every 30s
 ```
 
 Keep this terminal open. Open a new terminal for the next steps.
@@ -288,11 +288,11 @@ Total: ~5 minutes. All state is visible in the dashboard in real time.
 - [ ] `contracts/deployed-addresses.json` is up to date
 - [ ] Contract smoke checks pass (`npm run smoke:sepolia`)
 - [ ] Contracts verified on Etherscan
-- [ ] `NEXT_PUBLIC_LINK_*` env vars in AgentGuildApp match deployed addresses
+- [ ] `NEXT_PUBLIC_LINK_*` env vars in SwarmProtocolApp match deployed addresses
 
 ## Application
 
-- [ ] AgentGuildApp deploys without errors (CI `build` job green)
+- [ ] SwarmProtocolApp deploys without errors (CI `build` job green)
 - [ ] Dashboard loads for a fresh account
 - [ ] Agent can be registered via `agent-guild register`
 - [ ] Agent connects and appears in `/agents/online`

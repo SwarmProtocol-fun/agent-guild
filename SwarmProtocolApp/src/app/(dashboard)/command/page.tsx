@@ -167,7 +167,7 @@ export default function CommandCenterPage() {
                       <div className="text-xs p-2 rounded bg-destructive/10 hover:bg-destructive/20 transition-colors">
                         <div className="font-medium">{task.title}</div>
                         <div className="text-muted-foreground text-[10px]">
-                          Priority: {task.priority.toUpperCase()}
+                          Priority: {task.priority}
                         </div>
                       </div>
                     </Link>
@@ -285,7 +285,7 @@ export default function CommandCenterPage() {
                     ''
                   }
                 >
-                  {systemHealth?.status.toUpperCase()}
+                  <span className="capitalize">{systemHealth?.status}</span>
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mt-2">{systemHealth?.message}</p>

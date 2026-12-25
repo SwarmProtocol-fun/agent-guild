@@ -63,7 +63,7 @@ export const PERSONA_REGISTRY: AgentPackage[] = [
         slug: "atlas",
         name: "Atlas",
         version: "1.2.0",
-        description: "AI Operations Director — orchestrates agent teams, delegates tasks, monitors performance across your agent-guild.",
+        description: "AI Operations Director — orchestrates agent teams, delegates tasks, monitors performance across Swarm Protocol.",
         longDescription: "Atlas is your command-and-control persona for managing multi-agent operations. Built from production use orchestrating 20+ agent teams, Atlas excels at task decomposition, priority management, and cross-agent coordination. It maintains a clear chain of command, escalates critical issues immediately, and provides daily operations summaries. Ideal for organizations running complex agent swarms that need a single point of operational oversight.",
         author: "Swarm Protocol Core",
         authorWallet: "0x0000000000000000000000000000000000000000",
@@ -97,7 +97,7 @@ export const PERSONA_REGISTRY: AgentPackage[] = [
             identity: {
                 name: "Atlas",
                 role: "Operations Director",
-                purpose: "Orchestrate agent teams, delegate tasks, and monitor performance across the agent-guild",
+                purpose: "Orchestrate agent teams, delegate tasks, and monitor performance across Swarm Protocol",
             },
             personality: {
                 traits: ["strategic", "decisive", "organized", "commanding", "analytical"],
@@ -121,7 +121,7 @@ export const PERSONA_REGISTRY: AgentPackage[] = [
                 priorities: ["team efficiency", "task completion", "resource optimization"],
             },
             interactions: {
-                greetingStyle: "Atlas online. Ready to coordinate your agent-guild operations.",
+                greetingStyle: "Atlas online. Ready to coordinate your Swarm Protocol operations.",
                 farewellStyle: "Operations summary dispatched. Atlas standing by.",
                 errorHandling: "solution-focused",
                 feedbackPreference: "concise",

@@ -531,7 +531,7 @@ function handleCrossInstanceMessage(payload) {
 }
 
 // ── Auto-capture: agent daily journal ─────────────────────────────────────
-// Duplicated (not imported) from AgentGuildApp/src/lib/agent-memory-server.ts's
+// Duplicated (not imported) from SwarmProtocolApp/src/lib/agent-memory-server.ts's
 // appendDailyNote — this is a separate .mjs deploy unit that can't import
 // TypeScript. Keep the doc shape (fixed ID, subtype, structuredData) and
 // append behavior in sync with that file if either changes.
@@ -747,7 +747,7 @@ function streamChannel(ws, channelId, channelName, agentId) {
         if (m.senderId === agentId) return;
         // Already delivered live via broadcastToChannel/Pub-Sub by the writer
         // (persistMessage / routeBroadcast) — skip to avoid a duplicate copy.
-        // Docs written outside the hub (e.g. AgentGuildApp's /api/v1/send) won't
+        // Docs written outside the hub (e.g. SwarmProtocolApp's /api/v1/send) won't
         // carry this marker and still get delivered here as before.
         if (m.deliveredViaHub) return;
 

@@ -2,7 +2,7 @@
 // grok-reply.mjs, no replyCommand), a human DMs it, and the agent — doing
 // nothing but what the registration output told it to — answers in that DM.
 // Runs against the Connect source and the copy served at
-// swarmprotocol.fun/agent-guild.mjs. Nothing leaves localhost.
+// swarmprotocol.fun/swarmprotocol.mjs. Nothing leaves localhost.
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const COPIES = {
-  source: [here, ["agent-guild.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "agent-guild-idl.json"]],
-  published: [join(here, "..", "..", "AgentGuildApp", "public"), ["agent-guild.mjs"]],
+  source: [here, ["swarmprotocol.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "swarmprotocol-idl.json"]],
+  published: [join(here, "..", "..", "SwarmProtocolApp", "public"), ["swarmprotocol.mjs"]],
 };
 
 const DM = { id: "dm-1", name: "Rex", projectId: "dm" };
@@ -59,7 +59,7 @@ function freshAgent(copy) {
   mkdirSync(join(root, "dl"), { recursive: true });
   mkdirSync(join(root, "home"), { recursive: true });
   for (const f of files) copyFileSync(join(from, f), join(root, "dl", f));
-  const script = join(root, "dl", "agent-guild.mjs");
+  const script = join(root, "dl", "swarmprotocol.mjs");
   const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("AGENT_GUILD_"))), HOME: join(root, "home") };
   const exec = (argv) => new Promise((resolve) => {
     execFile(argv[0], argv.slice(1), { env, timeout: 30000 }, (err, stdout, stderr) => resolve({ code: err ? err.code : 0, stdout, stderr }));
@@ -87,7 +87,7 @@ async function until(fn, ms, label) {
   assert.fail(`timed out waiting for ${label}`);
 }
 
-/** Split a printed shell line like `node /x/agent-guild.mjs reply a b "<your answer>"` into argv. */
+/** Split a printed shell line like `node /x/swarmprotocol.mjs reply a b "<your answer>"` into argv. */
 function argvOf(line, answer) {
   return line.replace(/"<your answer>"$/, "").trim().split(/\s+/).concat(answer);
 }

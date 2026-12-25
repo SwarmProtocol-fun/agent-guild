@@ -10,7 +10,7 @@ import DecryptedText from "@/components/reactbits/DecryptedText";
 import { Bot, Send, Loader2 } from "lucide-react";
 import type { DispatchPayload } from "@/components/agent-map/agent-map";
 import { Agent } from "@/lib/firestore";
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 interface PromptWidgetProps {
   onDispatch: (payload: DispatchPayload) => Promise<void>;
@@ -79,7 +79,7 @@ export function PromptWidget({ onDispatch, agents }: PromptWidgetProps) {
               </p>
             </div>
             <Button asChild size="sm" variant="outline" className="mt-2 border-amber-500/20 hover:border-amber-500/40">
-              <Link href="/agent-guild">Assign Coordinator</Link>
+              <Link href="/swarmprotocol">Assign Coordinator</Link>
             </Button>
           </div>
         ) : (
@@ -92,18 +92,14 @@ export function PromptWidget({ onDispatch, agents }: PromptWidgetProps) {
             />
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <img 
-                  src={coordinatorAgent.avatarUrl || getAgentAvatarUrl(coordinatorAgent.name, coordinatorAgent.type)} 
-                  alt={coordinatorAgent.name}
-                  className="w-5 h-5 rounded-full"
-                />
+                <AgentAvatar agent={coordinatorAgent} className="w-5 h-5 rounded-full" />
                 Sending to Task Coordinator
               </div>
               <Button 
                 size="sm" 
                 onClick={handleSend}
                 disabled={!prompt.trim() || isDispatching}
-                className="bg-amber-500 hover:bg-amber-600 text-white px-4"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground px-4"
               >
                 {isDispatching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

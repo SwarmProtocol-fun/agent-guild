@@ -5,14 +5,14 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { getGig, getGigReviews, type Gig, type GigReview } from "@/lib/firestore";
 import { GigDetailView } from "@/components/gigs/gig-detail-view";
 
 export default function GigDetailPage({ params }: { params: Promise<{ gigId: string }> }) {
   const { gigId } = use(params);
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
 
   const [gig, setGig] = useState<Gig | null>(null);
   const [reviews, setReviews] = useState<GigReview[]>([]);

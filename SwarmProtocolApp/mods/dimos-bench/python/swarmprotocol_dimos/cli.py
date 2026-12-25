@@ -28,10 +28,10 @@ import sys
 import time
 from typing import Any
 
-from agentguild_dimos import hub, media
-from agentguild_dimos import identity as identities
-from agentguild_dimos.lineage import lineage_fields
-from agentguild_dimos.report import build_submission
+from swarmprotocol_dimos import hub, media
+from swarmprotocol_dimos import identity as identities
+from swarmprotocol_dimos.lineage import lineage_fields
+from swarmprotocol_dimos.report import build_submission
 
 
 def _submit(run_dir: Path, args: argparse.Namespace) -> int:

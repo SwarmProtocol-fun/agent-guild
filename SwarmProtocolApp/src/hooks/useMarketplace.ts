@@ -5,7 +5,7 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useOrg } from "@/contexts/OrgContext";
 import { HIDDEN_MOD_IDS } from "@/lib/hidden-features";
 import { isRemoteModId } from "@/lib/mods/remote/manifest";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useSession } from "@/contexts/SessionContext";
 import {
     type Skill,
@@ -66,7 +66,7 @@ const TYPE_FOR_CATEGORY: Record<MarketCategory, MarketItemType | undefined> = {
 
 export function useMarketplace() {
     const { currentOrg } = useOrg();
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const { address: sessionAddress, authenticated } = useSession();
     const userAddress = account?.address || sessionAddress || "";
 

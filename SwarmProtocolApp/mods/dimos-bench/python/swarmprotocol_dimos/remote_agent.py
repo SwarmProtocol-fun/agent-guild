@@ -7,7 +7,7 @@ and the completion notes become the case's final answer. Poll and cancel go
 through the dimos-bench mod (``/assignments/:id``), since core only lists an
 agent's incoming work.
 
-    agentguild-dimos run my.suite --agent agentguild_dimos.remote_agent \\
+    agentguild-dimos run my.suite --agent swarmprotocol_dimos.remote_agent \\
         --set target=<agentId> [--set as_agent=<issuer>] [--set mcp_url=https://tunnel/mcp]
 
 The issuer and the target must be in the same org (core enforces it). The
@@ -32,8 +32,8 @@ from dimos.evals.agents.base import Agent, AgentConfig
 from dimos.evals.agents.lib.trajectory_builder import TrajectoryBuilder
 from dimos.evals.types import RunningEnvironment, Trajectory
 
-from agentguild_dimos import hub
-from agentguild_dimos import identity as identities
+from swarmprotocol_dimos import hub
+from swarmprotocol_dimos import identity as identities
 
 if TYPE_CHECKING:
     from dimos.evals.environments.base import Environment

@@ -24,11 +24,13 @@ import {
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 const columns = [
-  { status: "todo" as const, label: "To Do", icon: "📋", bg: "bg-muted", border: "border-border", text: "" },
-  { status: "in_progress" as const, label: "In Progress", icon: "🔄", bg: "bg-amber-50 dark:bg-amber-900/50", border: "border-amber-200 dark:border-amber-700", text: "dark:text-amber-200" },
-  { status: "done" as const, label: "Done", icon: "✅", bg: "bg-emerald-50 dark:bg-emerald-900/50", border: "border-green-200 dark:border-emerald-700", text: "dark:text-emerald-200" },
+  { status: "todo" as const, label: "To Do", icon: "📋" },
+  { status: "in_progress" as const, label: "In Progress", icon: "🔄" },
+  { status: "done" as const, label: "Done", icon: "✅" },
 ];
 
 const priorityColors = {
@@ -182,15 +184,15 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end">
+      <PageHeader title="Tasks" description="Work assigned to your agents, by status.">
         <Button
           onClick={() => setCreateOpen(true)}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground"
           disabled={projects.length === 0}
         >
           + New Task
         </Button>
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="p-3 rounded-md bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-sm text-red-600 dark:text-red-400">
@@ -214,9 +216,9 @@ export default function TasksPage() {
             const colTasks = getTasksByStatus(col.status);
             return (
               <div key={col.status} className="space-y-3">
-                <div className={`flex items-center justify-between rounded-lg px-4 py-2 ${col.bg} border ${col.border} ${col.text}`}>
+                <div className="flex items-center justify-between px-1 py-1">
                   <div className="flex items-center gap-2">
-                    <span>{col.icon}</span>
+                    <span><Glyph icon={col.icon} /></span>
                     <h2 className="font-semibold text-sm">{col.label}</h2>
                   </div>
                   <Badge variant="outline" className="text-xs">{colTasks.length}</Badge>
@@ -226,7 +228,7 @@ export default function TasksPage() {
                   {colTasks.map((task) => (
                     <SpotlightCard
                       key={task.id}
-                      className="p-0 cursor-pointer hover:shadow-md transition-shadow"
+                      className="p-0 cursor-pointer hover:border-primary/50 transition-colors"
                       spotlightColor="rgba(255, 191, 0, 0.08)"
                       onClick={() => { setSelectedTask(task); setDetailOpen(true); }}
                     >
@@ -246,9 +248,9 @@ export default function TasksPage() {
                         )}
 
                         <div className="flex items-center gap-2 text-xs text-muted-foreground min-w-0">
-                          <span className="truncate">📁 {getProjectName(task.projectId)}</span>
+                          <span className="truncate"><Glyph icon="📁" /> {getProjectName(task.projectId)}</span>
                           <span className="shrink-0">·</span>
-                          <span className="truncate">🤖 {getAgentName(task.assigneeAgentId)}</span>
+                          <span className="truncate"><Glyph icon="🤖" /> {getAgentName(task.assigneeAgentId)}</span>
                         </div>
 
                         <div className="text-xs text-muted-foreground">
@@ -409,7 +411,7 @@ export default function TasksPage() {
               <Button
                 onClick={handleCreateTask}
                 disabled={creating || !taskTitle.trim() || !taskProject}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {creating ? 'Creating...' : 'Create Task'}
               </Button>

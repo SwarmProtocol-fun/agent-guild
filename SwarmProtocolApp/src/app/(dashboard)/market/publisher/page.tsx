@@ -22,7 +22,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { useSession } from "@/contexts/SessionContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 const trackMarketplaceEvent = (..._args: unknown[]) => {}; // posthog removed
 
 const TIER_STYLES: Record<number, { label: string; color: string; icon: typeof Shield }> = {
@@ -79,7 +79,7 @@ interface PublisherItem {
 const STATUS_TABS = ["all", "pending", "approved", "rejected", "suspended"] as const;
 
 export default function PublisherPage() {
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const { address: sessionAddress, authenticated } = useSession();
     const address = account?.address?.toLowerCase() || sessionAddress?.toLowerCase() || "";
 
@@ -230,7 +230,7 @@ export default function PublisherPage() {
     if (!authenticated) {
         return (
             <div className="flex items-center justify-center h-[60vh]">
-                <p className="text-muted-foreground">Connect your wallet to view your publisher dashboard.</p>
+                <p className="text-muted-foreground">Sign in to view your publisher dashboard.</p>
             </div>
         );
     }
@@ -248,7 +248,7 @@ export default function PublisherPage() {
                         variant="default"
                         size="sm"
                         onClick={() => setShowSubmitDialog(true)}
-                        className="bg-amber-600 hover:bg-amber-700 text-white"
+                        className="bg-primary hover:bg-primary/85 text-primary-foreground"
                     >
                         <Upload className="h-4 w-4 mr-2" />
                         Submit to Marketplace
@@ -457,7 +457,7 @@ export default function PublisherPage() {
                                 size="sm"
                                 onClick={submitAppeal}
                                 disabled={!appealComment.trim() || appealLoading}
-                                className="bg-amber-600 hover:bg-amber-700 text-white gap-1"
+                                className="bg-primary hover:bg-primary/85 text-primary-foreground gap-1"
                             >
                                 {appealLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <MessageSquare className="h-3 w-3" />}
                                 Submit Appeal
@@ -608,7 +608,7 @@ export default function PublisherPage() {
                             <Button
                                 onClick={handleSubmitToMarketplace}
                                 disabled={!submitForm.name.trim() || !submitForm.description.trim() || !submitForm.category.trim() || submitting}
-                                className="bg-amber-600 hover:bg-amber-700 text-white"
+                                className="bg-primary hover:bg-primary/85 text-primary-foreground"
                             >
                                 {submitting ? (
                                     <>

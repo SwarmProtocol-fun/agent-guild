@@ -5,6 +5,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import DecryptedText from "@/components/reactbits/DecryptedText";
+import { Glyph } from "@/components/glyph";
 
 interface StatCardProps {
   title: string;
@@ -20,26 +21,25 @@ export function StatCard({ title, value, icon: IconOrEmoji, change, changeLabel,
   const hasChange = change !== undefined && change !== 0;
 
   return (
-    <div className="gradient-border-spin overflow-hidden rounded-xl h-full">
-      <SpotlightCard className="p-3 h-full">
+    <SpotlightCard className="p-4 h-full">
         <div className="flex items-center justify-between mb-0.5">
           <DecryptedText
             text={title}
             speed={40}
             maxIterations={8}
-            className="text-[10px] font-medium text-muted-foreground"
-            encryptedClassName="text-[10px] font-medium text-amber-500/50"
+            className="text-xs font-medium text-muted-foreground"
+            encryptedClassName="text-xs font-medium text-muted-foreground"
             animateOn="view"
             sequential
             revealDirection="start"
           />
           {typeof IconOrEmoji === "string" ? (
-            <span className="text-base">{IconOrEmoji}</span>
+            <Glyph icon={IconOrEmoji} className="h-4 w-4 text-muted-foreground" />
           ) : (
-            <IconOrEmoji className="h-4 w-4 text-amber-400" />
+            <IconOrEmoji className="h-4 w-4 text-muted-foreground" />
           )}
         </div>
-        <div className="text-lg font-bold tracking-tight text-glow-gold leading-tight">
+        <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
           {prefix}
           {value}
         </div>
@@ -60,7 +60,6 @@ export function StatCard({ title, value, icon: IconOrEmoji, change, changeLabel,
             )}
           </div>
         )}
-      </SpotlightCard>
-    </div>
+    </SpotlightCard>
   );
 }

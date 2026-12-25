@@ -39,7 +39,7 @@ export function GatewayMap({ gateways, selectedGatewayId, onSelect }: GatewayMap
       case "degraded":
         return "bg-yellow-500";
       case "down":
-        return "bg-gray-500";
+        return "bg-muted-foreground/50";
     }
   };
 
@@ -67,7 +67,7 @@ export function GatewayMap({ gateways, selectedGatewayId, onSelect }: GatewayMap
                 className={`p-4 rounded-lg border transition cursor-pointer ${
                   hoveredRegion === region
                     ? "bg-muted/80 border-blue-500"
-                    : "bg-muted border-border hover:bg-gray-750"
+                    : "bg-muted border-border hover:bg-muted/70"
                 }`}
                 onMouseEnter={() => setHoveredRegion(region as GatewayRegion)}
                 onMouseLeave={() => setHoveredRegion(null)}
@@ -118,7 +118,7 @@ export function GatewayMap({ gateways, selectedGatewayId, onSelect }: GatewayMap
 
         {gateways.length === 0 && (
           <div className="text-center p-8 bg-muted rounded-lg border border-border">
-            <Globe className="w-12 h-12 mx-auto text-gray-600 mb-3" />
+            <Globe className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
             <p className="text-muted-foreground">No gateways configured</p>
           </div>
         )}
@@ -139,7 +139,7 @@ function GatewayCard({ gateway, isSelected, onSelect }: GatewayCardProps) {
       ? "bg-green-500"
       : gateway.status === "error"
       ? "bg-red-500"
-      : "bg-gray-500";
+      : "bg-muted-foreground/50";
 
   const uptimePercent = gateway.metrics?.uptime || 0;
   const loadPercent = gateway.capacity
@@ -152,7 +152,7 @@ function GatewayCard({ gateway, isSelected, onSelect }: GatewayCardProps) {
       className={`p-4 rounded-lg border transition cursor-pointer ${
         isSelected
           ? "bg-blue-500/10 border-blue-500"
-          : "bg-muted border-border hover:bg-gray-750"
+          : "bg-muted border-border hover:bg-muted/70"
       }`}
     >
       <div className="flex items-start justify-between mb-3">

@@ -43,7 +43,7 @@ import { withNodeWrapper } from "./map-node-wrapper";
 import { AgentMapPalette, type DockPosition } from "./agent-map-palette";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { PanelLeftClose, PanelLeftOpen, Maximize, Trash2, Play, Plus, Minus, LocateFixed, MapPinned, Undo2, Redo2, Save, FolderOpen, AlertCircle } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Maximize, Trash2, Play, Plus, Minus, LocateFixed, MapPinned, Undo2, Redo2, Save, FolderOpen, AlertCircle, ChevronDown, Loader2, Rocket } from "lucide-react";
 
 interface Agent {
   id: string;
@@ -228,7 +228,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
   const [assignmentEdges, setAssignmentEdges] = useState<Edge[]>([]);
    
   const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
-  const [showPalette, setShowPalette] = useState(true);
+  const [showPalette, setShowPalette] = useState(() => typeof window === "undefined" || window.innerWidth >= 768);
   const [dockPosition, setDockPosition] = useState<DockPosition>("left");
   const [userWorkflowNodes, setUserWorkflowNodes] = useState<Node[]>([]);
   const [showMiniMap, setShowMiniMap] = useState(true);
@@ -270,7 +270,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
     // Agent nodes — left side, stacked vertically
     const agentStartX = 80;
     const agentStartY = 80;
-    const agentSpacing = 100;
+    const agentSpacing = 150;
 
     const agentNodes: Node[] = agents.map((agent, i) => {
       const agentTasks = tasks.filter((t) => t.assigneeAgentId === agent.id);
@@ -348,7 +348,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
       target: "prompt-start",
       animated: false,
       style: {
-        stroke: "#d97706",
+        stroke: "#7c5cff",
         strokeWidth: 2,
         strokeDasharray: "5 5",
       },
@@ -406,7 +406,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
       setEdges((eds) => addEdge({
         ...connection,
         animated: true,
-        style: { stroke: "#d97706", strokeWidth: 2 },
+        style: { stroke: "#7c5cff", strokeWidth: 2 },
       }, eds));
     },
     [edges, setEdges, nodes, showError, pushHistory]
@@ -808,7 +808,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
         defaultEdgeOptions={{
           type: "mapCustomEdge",
           animated: true,
-          style: { stroke: "#d97706", strokeWidth: 2 },
+          style: { stroke: "#7c5cff", strokeWidth: 2 },
         }}
         edgesFocusable
         edgesReconnectable
@@ -858,17 +858,17 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
             nodeColor={(node) => {
               if (miniMapColor === "mono") return "#a0a0a0";
               if (miniMapColor === "warm") {
-                if (node.type === "agentNode") return "#f59e0b";
+                if (node.type === "agentNode") return "#7c5cff";
                 if (node.type === "mapSticky") return "#eab308";
                 return "#fb923c";
               }
-              if (node.type === "agentNode") return "#fbbf24";
+              if (node.type === "agentNode") return "#7c5cff";
               if (node.type === "mapSticky") return "#eab308";
-              if (node.type === "mapPrompt" || node.type === "mapTriggerManual") return "#f59e0b";
+              if (node.type === "mapPrompt" || node.type === "mapTriggerManual") return "#27a0fd";
               return "#60a5fa";
             }}
             style={{
-              background: miniMapColor === "default" ? "#1e293b" : miniMapColor === "mono" ? "#18181b" : "#1c1917",
+              background: miniMapColor === "default" ? "hsl(var(--muted))" : miniMapColor === "mono" ? "#18181b" : "#1c1917",
             }}
             maskColor={
               miniMapColor === "default" ? "rgba(30, 41, 59, 0.7)"
@@ -1005,7 +1005,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
                   miniMapColor === c ? "scale-110 border-amber-500" : "border-border hover:border-muted-foreground"
                 }`}
                 style={{
-                  background: c === "default" ? "#60a5fa" : c === "mono" ? "#888" : "#f59e0b",
+                  background: c === "default" ? "#60a5fa" : c === "mono" ? "#888" : "#7c5cff",
                 }}
                 title={`${c.charAt(0).toUpperCase() + c.slice(1)} colors`}
                 aria-label={`Minimap ${c} color theme`}
@@ -1091,7 +1091,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
           <Button
             onClick={handleExecute}
             disabled={assignments.length === 0 || executing || !onAssign}
-            className="bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50"
+            className="bg-primary hover:bg-primary/85 text-primary-foreground disabled:opacity-50"
           >
             {executing
               ? "Executing..."
@@ -1119,10 +1119,10 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
           aria-controls="dispatch-panel"
         >
           <span className="flex items-center gap-2">
-            <span className="text-base">🚀</span>
-            Quick Dispatch — Create Job & Assign Agents
+            <Rocket className="h-4 w-4 text-muted-foreground" />
+            Quick dispatch: create a job and assign agents
           </span>
-          <span className={`transition-transform ${dispatchOpen ? "rotate-180" : ""}`}>▼</span>
+          <span className={`transition-transform ${dispatchOpen ? "rotate-180" : ""}`}><ChevronDown className="h-4 w-4 text-muted-foreground" /></span>
         </button>
 
         {dispatchOpen && (
@@ -1251,10 +1251,10 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
                 >
                   {dispatching ? (
                     <span className="flex items-center gap-2">
-                      <span className="animate-spin">⚙️</span> Dispatching...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Dispatching…
                     </span>
                   ) : (
-                    <span>🚀 Dispatch</span>
+                    <span>Dispatch</span>
                   )}
                 </Button>
               </div>

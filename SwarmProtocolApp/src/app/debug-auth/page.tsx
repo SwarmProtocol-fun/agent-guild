@@ -1,12 +1,10 @@
 "use client";
 
 import { useSession } from "@/contexts/SessionContext";
-import { useWalletAccount } from "@/lib/wallet";
 import { useEffect, useState } from "react";
 
 export default function DebugAuthPage() {
   const session = useSession();
-  const account = useWalletAccount();
   const [sessionCheck, setSessionCheck] = useState<any>(null);
   const [cookieCheck, setCookieCheck] = useState<string>("checking...");
 
@@ -47,23 +45,6 @@ export default function DebugAuthPage() {
                 address: session.address,
                 role: session.role,
                 sessionId: session.sessionId,
-              },
-              null,
-              2
-            )}
-          </pre>
-        </div>
-
-        {/* Active Wallet */}
-        <div className="border border-border rounded-lg p-6 bg-card">
-          <h2 className="text-xl font-semibold mb-4 text-amber-500">
-            Active Wallet (Thirdweb)
-          </h2>
-          <pre className="bg-black p-4 rounded text-sm overflow-auto">
-            {JSON.stringify(
-              {
-                connected: !!account,
-                address: account?.address || null,
               },
               null,
               2
@@ -136,9 +117,6 @@ export default function DebugAuthPage() {
             <li className={session.authenticated ? "text-green-400" : "text-red-400"}>
               {session.authenticated ? "✅" : "❌"} SessionContext.authenticated
             </li>
-            <li className={account ? "text-green-400" : "text-red-400"}>
-              {account ? "✅" : "❌"} Wallet connected
-            </li>
             <li className={sessionCheck?.authenticated ? "text-green-400" : "text-red-400"}>
               {sessionCheck?.authenticated ? "✅" : "❌"} /api/auth/session returns authenticated
             </li>
@@ -146,23 +124,6 @@ export default function DebugAuthPage() {
               {!session.loading ? "✅" : "⏳"} Session loading complete
             </li>
           </ul>
-
-          {!session.authenticated && !!account && !session.loading && (
-            <div className="mt-4 p-4 bg-red-900/30 border border-red-500 rounded">
-              <p className="text-red-400 font-semibold">
-                ⚠️ Problem Detected: Wallet is connected but session not authenticated
-              </p>
-              <p className="text-sm text-foreground/85 mt-2">
-                This means either:
-              </p>
-              <ul className="list-disc list-inside text-sm text-foreground/85 mt-1">
-                <li>ConnectButton auth flow didn't complete SIWE</li>
-                <li>/api/auth/verify failed</li>
-                <li>Cookie wasn't set</li>
-                <li>SessionContext didn't update</li>
-              </ul>
-            </div>
-          )}
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ dependencies = ["cryptography>=41"]
 dimos = ["dimos"]
 
 [project.scripts]
-agentguild-dimos = "agentguild_dimos.cli:main"
+agentguild-dimos = "swarmprotocol_dimos.cli:main"
 
 [tool.setuptools]
-packages = ["agentguild_dimos"]
+packages = ["swarmprotocol_dimos"]

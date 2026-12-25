@@ -21,7 +21,7 @@ const { AnchorProvider, BN, Program, Wallet } = anchorPkg;
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const idl = JSON.parse(readFileSync(join(__dirname, "agent-guild-idl.json"), "utf-8"));
+const idl = JSON.parse(readFileSync(join(__dirname, "swarmprotocol-idl.json"), "utf-8"));
 
 export const AGENT_GUILD_PROGRAM_ID = new PublicKey(
   process.env.AGENT_GUILD_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
@@ -32,7 +32,7 @@ export const SOLANA_RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.
 /**
  * Builds a @solana/web3.js Keypair from this agent's existing Ed25519
  * identity key (PKCS8 PEM, as returned by ensureKeypair() in
- * agent-guild.mjs) — no separate Solana key to generate or store. Node's
+ * swarmprotocol.mjs) — no separate Solana key to generate or store. Node's
  * PKCS8 Ed25519 DER encoding has a fixed 16-byte prefix, so the raw 32-byte
  * seed is always the last 32 bytes — same trick solanaAddressFromEd25519Pem
  * already uses on the public half.

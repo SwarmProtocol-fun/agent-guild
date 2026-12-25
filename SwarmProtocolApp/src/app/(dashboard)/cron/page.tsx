@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import {
-    Plus, Clock, Play, Pause, Trash2, Edit, X, Calendar,
+    Plus, Clock, Play, Pause, Trash2, Edit, X, 
     CheckCircle2, XCircle, Loader2, Timer, AlertCircle, Zap,
     Bot, CheckSquare, Users,
 } from "lucide-react";
@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useAuthAddress } from "@/hooks/useAuthAddress";
 import { getAgentsByOrg, type Agent } from "@/lib/firestore";
 import {
@@ -21,6 +21,8 @@ import {
     SCHEDULE_PRESETS, parseCronToHuman, browserTimeZone,
     createCronJob, updateCronJob, deleteCronJob, toggleCronJob, getCronJobs,
 } from "@/lib/cron";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ═══════════════════════════════════════════════════════════════
 // Task Dialog
@@ -44,7 +46,7 @@ function TaskDialog({
     const [enabled, setEnabled] = useState(job?.enabled ?? true);
     const [selectedAgents, setSelectedAgents] = useState<string[]>(job?.agentIds || []);
     const [showAgentPicker, setShowAgentPicker] = useState(false);
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const { currentOrg } = useOrg();
 
     const toggleAgent = (agentId: string) => {
@@ -236,7 +238,7 @@ function TaskDialog({
                                                 : "border-border hover:border-amber-500/30 text-muted-foreground hover:text-foreground"
                                             }`}
                                     >
-                                        <span className="text-base">{preset.icon}</span>
+                                        <span className="text-base"><Glyph icon={preset.icon} /></span>
                                         <span className="truncate">{preset.label}</span>
                                     </button>
                                 ))}
@@ -283,7 +285,7 @@ function TaskDialog({
                         <Button
                             onClick={handleSubmit}
                             disabled={!name.trim() || !message.trim() || saving}
-                            className="bg-amber-500 hover:bg-amber-600 text-white"
+                            className="bg-primary hover:bg-primary/85 text-primary-foreground"
                         >
                             {saving ? <><Loader2 className="h-4 w-4 animate-spin mr-1" /> Saving...</> : job ? "Update Task" : "Create Task"}
                         </Button>
@@ -300,7 +302,7 @@ function TaskDialog({
 
 export default function CronPage() {
     const { currentOrg } = useOrg();
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const authAddress = useAuthAddress();
     const [jobs, setJobs] = useState<CronJob[]>([]);
     const [agents, setAgents] = useState<Agent[]>([]);
@@ -387,7 +389,7 @@ export default function CronPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <Clock className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to manage scheduled tasks</p>
+                <p>Sign in to manage scheduled tasks</p>
             </div>
         );
     }
@@ -396,27 +398,16 @@ export default function CronPage() {
     const pausedJobs = jobs.filter((j) => !j.enabled);
 
     return (
-        <div className="max-w-6xl mx-auto px-6 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                            <Calendar className="h-6 w-6 text-amber-500" />
-                        </div>
-                        Cron Scheduler
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Schedule agent tasks to run automatically — daily reports, monitoring, recurring workflows
-                    </p>
-                </div>
+            <PageHeader title="Scheduler" description="Run agent tasks automatically: reports, monitoring and recurring work.">
                 <Button
                     onClick={() => { setEditingJob(undefined); setShowDialog(true); }}
-                    className="bg-amber-500 hover:bg-amber-600 text-white gap-2"
+                    className="bg-primary hover:bg-primary/85 text-primary-foreground gap-2"
                 >
                     <Plus className="h-4 w-4" /> New Task
                 </Button>
-            </div>
+            </PageHeader>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 mb-8">
@@ -431,7 +422,7 @@ export default function CronPage() {
                 </Card>
                 <Card className="p-4 bg-card border-border">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-amber-500/10"><Pause className="h-4 w-4 text-amber-400" /></div>
+                        <div className="p-2 rounded-lg bg-muted"><Pause className="h-4 w-4 text-muted-foreground" /></div>
                         <div>
                             <p className="text-2xl font-bold">{pausedJobs.length}</p>
                             <p className="text-xs text-muted-foreground">Paused</p>
@@ -463,7 +454,7 @@ export default function CronPage() {
                     </p>
                     <Button
                         onClick={() => { setEditingJob(undefined); setShowDialog(true); }}
-                        className="bg-amber-500 hover:bg-amber-600 text-white gap-2"
+                        className="bg-primary hover:bg-primary/85 text-primary-foreground gap-2"
                     >
                         <Plus className="h-4 w-4" /> Create First Task
                     </Button>

@@ -9,11 +9,11 @@ import pytest
 
 pytest.importorskip("dimos.evals.agents.base")
 
-from agentguild_dimos import hub, identity  # noqa: E402
-from agentguild_dimos.remote_agent import AgentGuildRemote  # noqa: E402
+from swarmprotocol_dimos import hub, identity  # noqa: E402
+from swarmprotocol_dimos.remote_agent import AgentGuildRemote  # noqa: E402
 from dimos.evals.types import RunningEnvironment  # noqa: E402
 
-from test_agentguild_dimos import make_identity  # noqa: E402
+from test_swarmprotocol_dimos import make_identity  # noqa: E402
 
 NO_ROBOT = RunningEnvironment(mcp_url="", streams=(), artifacts={})
 

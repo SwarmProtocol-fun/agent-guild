@@ -1,30 +1,20 @@
 /**
- * Wallet adapter contract — the extension point for wallet/auth providers.
+ * Wallet contract between core and the crypto-wallet mod.
  *
- * Core only talks to this interface. WalletConnect (Reown AppKit) is the
- * first-party adapter; a third-party mod can ship its own (Privy, Dynamic,
- * Solana wallet-adapter, a mock wallet for tests…) by implementing it and
- * registering in `adapters/index.ts`.
- *
- * The active adapter is fixed at module load (NEXT_PUBLIC_WALLET_PROVIDER),
- * so the hooks below are safe to call unconditionally in components.
+ * Wallets are optional and have nothing to do with login. The mod
+ * (mods/crypto-wallet) runs a wallet adapter and publishes a WalletSnapshot;
+ * core reads it through the hooks in ./index.tsx and never imports a wallet SDK.
  */
-import type { ComponentType, ReactNode } from "react";
-import type { Connection, Transaction } from "@solana/web3.js";
+import type { Connection, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 
 export type WalletStatus = "connected" | "connecting" | "disconnected";
 
 export interface WalletState {
   /** Connected account address, or null. */
   address: string | null;
-  /** EVM chain id of the connected wallet, or null. */
+  /** EVM chain id of the connected wallet (0 for Solana), or null. */
   chainId: number | null;
   status: WalletStatus;
-}
-
-export interface ConnectButtonProps {
-  label?: string;
-  className?: string;
 }
 
 /** A connected Solana wallet that can sign and broadcast a transaction. */
@@ -57,7 +47,7 @@ export interface EvmChainParams {
   explorerUrl?: string;
 }
 
-/** The user's Solana account, able to sign arbitrary messages (e.g. wallet-link proofs). */
+/** The connected Solana account, able to sign arbitrary messages (e.g. wallet-link proofs). */
 export interface SolanaMessageSigner {
   /** Base58 address of the Solana account. */
   address: string;
@@ -65,23 +55,26 @@ export interface SolanaMessageSigner {
   signMessage(message: string): Promise<string>;
 }
 
-export interface WalletAdapter {
-  /** Unique id, matched against NEXT_PUBLIC_WALLET_PROVIDER. */
-  id: string;
-  name: string;
-  /** Mounts provider context (wagmi, query client, modal…). */
-  Provider: ComponentType<{ children: ReactNode }>;
-  useWallet(): WalletState;
-  /** Returns a personal_sign function for SIWE login messages. */
-  useSignMessage(): (message: string) => Promise<string>;
-  useDisconnect(): () => Promise<void> | void;
-  ConnectButton: ComponentType<ConnectButtonProps>;
-  /** The connected Solana wallet's sender, or null when none is connected. Omit if the adapter has no Solana support. */
-  useSolanaSender?(): SolanaSender | null;
-  /** The user's Solana account as a message signer — even when they signed in with EVM — or null. Omit if the adapter has no Solana support. */
-  useSolanaMessageSigner?(): SolanaMessageSigner | null;
-  /** The connected EVM wallet's sender, or null when none is connected. Omit if the adapter has no EVM support. */
-  useEvmSender?(): EvmSender | null;
-  /** localStorage key prefixes to purge on logout so the wallet doesn't auto-reconnect. */
-  storagePrefixes: string[];
+/** Signs transactions for our Solana program (gig escrow, agent registration). */
+export interface SolanaSigner {
+  publicKey: PublicKey;
+  signTransaction<T extends Transaction | VersionedTransaction>(tx: T): Promise<T>;
+  signAllTransactions?<T extends Transaction | VersionedTransaction>(txs: T[]): Promise<T[]>;
+}
+
+/** Everything a running wallet adapter exposes to the app. */
+export interface WalletSnapshot extends WalletState {
+  /** Opens the wallet picker. */
+  connect(): void;
+  disconnect(): Promise<void> | void;
+  /** Whether this adapter can sign for our Solana program at all, connected or not. */
+  supportsSolanaPrograms: boolean;
+  solanaSigner: SolanaSigner | null;
+  solanaSender: SolanaSender | null;
+  solanaMessageSigner: SolanaMessageSigner | null;
+  evmSender: EvmSender | null;
+}
+
+export interface WalletRuntimeProps {
+  onChange(snapshot: WalletSnapshot): void;
 }

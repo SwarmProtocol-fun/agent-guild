@@ -19,7 +19,7 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import type { Agent } from '@/lib/firestore';
-import { validateWorkflow } from '@/lib/agent-guild-workflow';
+import { validateWorkflow } from '@/lib/swarmprotocol-workflow';
 import { canvasToWorkflow, workflowToCanvas } from '@/lib/workflow/canvas-transform';
 import type { WorkflowNode, WorkflowEdge } from '@/lib/workflow/types';
 import { useWorkflowRun } from '@/hooks/useWorkflowRun';
@@ -221,7 +221,7 @@ function AgentGuildCanvasInner({
               <Panel position="top-center">
                 <div className="bg-card/90 border border-border rounded-lg px-6 py-4 text-center shadow-sm mt-20">
                   <p className="text-muted-foreground font-medium">
-                    Drag nodes from the palette to build your agent-guild workflow
+                    Drag nodes from the palette to build your Swarm Protocol workflow
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Start with a Trigger, add Agents, and end with an Output
@@ -246,7 +246,7 @@ function AgentGuildCanvasInner({
       </div>
 
       {execError && (
-        <div className="bg-red-50 border-t border-red-200 px-4 py-2 text-sm text-red-800 text-center">
+        <div className="bg-red-500/10 border-t border-red-500/40 px-4 py-2 text-sm text-red-800 dark:text-red-400 text-center">
           {execError}
         </div>
       )}

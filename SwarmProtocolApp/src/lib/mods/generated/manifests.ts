@@ -3,6 +3,25 @@ import type { ModManifest } from "@agent-guild/sdk";
 
 export const MOD_MANIFESTS: ModManifest[] = [
   {
+    "id": "crypto-wallet",
+    "name": "Crypto Wallet",
+    "version": "1.0.0",
+    "description": "Connect a crypto wallet to pay for gigs through on-chain escrow, fund lending pools and receive identity NFTs. Works with Phantom and Solflare. You don't need a wallet to sign in.",
+    "author": "Swarm Protocol",
+    "agentGuildApi": 1,
+    "permissions": [],
+    "entry": {
+      "client": "./client"
+    },
+    "panels": [
+      {
+        "id": "wallet",
+        "title": "Crypto Wallet",
+        "icon": "DollarSign"
+      }
+    ]
+  },
+  {
     "id": "dimos-bench",
     "name": "dimOS Benchmarks",
     "version": "0.4.0",

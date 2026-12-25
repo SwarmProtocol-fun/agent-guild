@@ -124,7 +124,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
         <Network className="h-12 w-12 opacity-30" />
-        <p>Connect your wallet to view gateway details</p>
+        <p>Sign in to view gateway details</p>
       </div>
     );
   }
@@ -191,7 +191,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
           <Button size="sm" variant="outline" onClick={() => load()}>
             <RefreshCw className="h-3 w-3 mr-1.5" /> Refresh
           </Button>
-          <Button size="sm" className="bg-teal-500 hover:bg-teal-600 text-white" onClick={() => setShowDispatch(true)}>
+          <Button size="sm" className="bg-primary hover:bg-primary/85 text-primary-foreground" onClick={() => setShowDispatch(true)}>
             <Play className="h-3 w-3 mr-1.5" /> Dispatch Job
           </Button>
         </div>
@@ -202,7 +202,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
         <Card className="p-3 bg-card/80 border-border">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <Cpu className="h-3.5 w-3.5" />
-            <span className="text-[10px] uppercase tracking-wider">CPU</span>
+            <span className="text-[11px]">CPU</span>
           </div>
           <p className="text-lg font-semibold">{worker.resources.cpuUsagePercent ?? 0}%</p>
           <p className="text-[10px] text-muted-foreground">{worker.resources.maxCpuCores} cores</p>
@@ -210,7 +210,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
         <Card className="p-3 bg-card/80 border-border">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <HardDrive className="h-3.5 w-3.5" />
-            <span className="text-[10px] uppercase tracking-wider">Memory</span>
+            <span className="text-[11px]">Memory</span>
           </div>
           <p className="text-lg font-semibold">{worker.resources.memoryUsageMb ?? 0} MB</p>
           <p className="text-[10px] text-muted-foreground">of {worker.resources.maxMemoryMb} MB</p>
@@ -218,7 +218,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
         <Card className="p-3 bg-card/80 border-border">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <Activity className="h-3.5 w-3.5" />
-            <span className="text-[10px] uppercase tracking-wider">Tasks</span>
+            <span className="text-[11px]">Tasks</span>
           </div>
           <p className="text-lg font-semibold">{worker.resources.activeTasks}/{worker.resources.maxConcurrent}</p>
           <p className="text-[10px] text-muted-foreground">active / max</p>
@@ -226,7 +226,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
         <Card className="p-3 bg-card/80 border-border">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <Clock className="h-3.5 w-3.5" />
-            <span className="text-[10px] uppercase tracking-wider">Heartbeat</span>
+            <span className="text-[11px]">Heartbeat</span>
           </div>
           <p className="text-lg font-semibold">{timeAgo(worker.lastHeartbeat)}</p>
           <p className="text-[10px] text-muted-foreground">registered {timeAgo(worker.registeredAt)}</p>
@@ -235,7 +235,7 @@ export default function GatewayDetailPage({ params }: { params: Promise<{ id: st
 
       {/* Capabilities */}
       <Card className="p-4 bg-card/80 border-border mb-6">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Capabilities</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-2">Capabilities</h3>
         <div className="flex flex-wrap gap-2">
           {worker.capabilities.taskTypes.map((t) => (
             <Badge key={`type-${t}`} variant="outline" className="text-[10px]">type: {t}</Badge>

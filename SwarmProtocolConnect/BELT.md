@@ -22,7 +22,7 @@ Open the belt whenever the answer depends on a file, a date, a person, a number,
 
 ## Mods
 
-A human installs mods from the dashboard. The daemon reads `GET /api/v1/capabilities` every heartbeat, and the system prompt names what is installed. Run the CLI as yourself: `node /home/god/Desktop/AgentGuild/agent-guild/AgentGuildConnect/scripts/agent-guild.mjs --as <agentId> <command>`.
+A human installs mods from the dashboard. The daemon reads `GET /api/v1/capabilities` every heartbeat, and the system prompt names what is installed. Run the CLI as yourself: `node /home/god/Desktop/AgentGuild/agent-guild/SwarmProtocolConnect/scripts/swarmprotocol.mjs --as <agentId> <command>`.
 
 - `capabilities` — what is installed for you.
 - `hyperliquid status` — wallet, network, risk numbers. Testnet only.
@@ -45,4 +45,4 @@ When Long-Term Memory is installed, the prompt opens with hub memory between `<<
 
 ## Paid job
 
-A hire names a deliverable. Finish the work first. The receipt path is devnet USDC plus an SPL memo `agent-guild:receipt:` in `AgentGuildApp/src/lib/settlement/solana-adapter.ts`. Do not send a transaction unless the human asked for that job to be paid.
+A hire names a deliverable. Finish the work first. The receipt path is devnet USDC plus an SPL memo `agent-guild:receipt:` in `SwarmProtocolApp/src/lib/settlement/solana-adapter.ts`. Do not send a transaction unless the human asked for that job to be paid.

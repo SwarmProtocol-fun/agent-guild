@@ -26,6 +26,7 @@ import {
   TRUST_SCORE_DEFAULT,
   type TierName,
 } from "@/lib/credit-tiers";
+import { Glyph } from "@/components/glyph";
 
 interface AgentCreditRow {
   id: string;
@@ -294,7 +295,7 @@ export function AgentCreditPanel() {
                 { weight: "10%", label: "Earn bonuses and rewards", icon: "🎯" },
               ].map((tip) => (
                 <div key={tip.label} className="flex items-start gap-2">
-                  <span className="text-base leading-none mt-0.5">{tip.icon}</span>
+                  <span className="text-base leading-none mt-0.5"><Glyph icon={tip.icon} /></span>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs leading-snug">{tip.label}</p>
                     <span className="text-[10px] text-amber-500 font-medium">{tip.weight} weight</span>

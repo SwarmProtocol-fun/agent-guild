@@ -42,7 +42,7 @@ Index Time: 8.1s
 
 ### ✅ 1. Clone API - Actually Clones VMs
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`
 
 **Verified:**
 - ✅ Validates `providerInstanceId` exists (line 32-40)
@@ -69,7 +69,7 @@ POST /api/compute/computers/{id}/clone
 
 ### ✅ 2. Snapshot API - No Synthetic Fallbacks
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/snapshot/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/snapshot/route.ts`
 
 **Verified:**
 - ✅ Validates `providerInstanceId` exists (line 24-33)
@@ -98,7 +98,7 @@ POST /api/compute/computers/{id}/snapshot
 
 ### ✅ 3. Azure Provider - Production Networking
 
-**File:** `AgentGuildApp/src/lib/compute/providers/azure.ts`
+**File:** `SwarmProtocolApp/src/lib/compute/providers/azure.ts`
 
 #### Dynamic Networking (createInstance)
 
@@ -182,7 +182,7 @@ DELETE /api/compute/computers/{id}
 
 ### ✅ 4. State Management - Auto-Recovery
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/start/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/start/route.ts`
 
 **Verified:**
 - ✅ Checks if already running (line 30-39)
@@ -216,7 +216,7 @@ if (computer.status === "starting") {
 
 ### ✅ 5. Provider Factory Integration
 
-**File:** `AgentGuildApp/src/lib/compute/provider.ts`
+**File:** `SwarmProtocolApp/src/lib/compute/provider.ts`
 
 **Verified:**
 - ✅ Azure provider case (line 365-375)

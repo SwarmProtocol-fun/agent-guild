@@ -2,7 +2,7 @@
 
 /**
  * Top-down DimSim floor plan for the trainer: the occupancy grid the sim
- * raycasts once (agentGuildEmbed.js floorPlan), object footprints, the target
+ * raycasts once (swarmprotocolEmbed.js floorPlan), object footprints, the target
  * with its pass distance, the live trail, and the best attempt so far as a
  * ghost. Drawn in floor-plan metres (x right, z down), like the replay map.
  */

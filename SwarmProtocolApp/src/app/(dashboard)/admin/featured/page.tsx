@@ -59,7 +59,7 @@ export default function FeaturedAdminPage() {
   if (!authenticated) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <p className="text-muted-foreground">Connect your wallet to continue.</p>
+        <p className="text-muted-foreground">Sign in to continue.</p>
       </div>
     );
   }

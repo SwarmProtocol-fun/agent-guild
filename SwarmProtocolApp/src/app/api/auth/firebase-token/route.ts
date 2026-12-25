@@ -5,7 +5,7 @@
  * The session cookie and the browser's Firebase Auth user are stored
  * separately, so the browser can lose the Firebase one (cleared site data,
  * failed sign-in) while the cookie is still valid. Every client Firestore
- * call is then denied. This restores it without another wallet signature.
+ * call is then denied. This restores it without making the user sign in again.
  * Returns: { firebaseToken }
  */
 import { validateSession } from "@/lib/session";

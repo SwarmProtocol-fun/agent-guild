@@ -18,6 +18,8 @@ import {
 } from "@/lib/firestore";
 import { cn } from "@/lib/utils";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -183,8 +185,9 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Analytics" description="Task completion, agent performance and job value." />
       {/* Overview Stats */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard title="Total Tasks" value={stats.totalTasks.toLocaleString()} icon="📋" />
         <StatCard title="Completion Rate" value={`${stats.completionRate}%`} icon="🎯" />
         <StatCard title="Total Jobs" value={stats.totalJobs.toLocaleString()} icon="💼" />
@@ -207,10 +210,10 @@ export default function AnalyticsPage() {
 
       {/* Agent Performance + Leaderboard */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <SpotlightCard className="p-0 overflow-hidden" spotlightColor="rgba(255, 191, 0, 0.06)">
             <CardHeader>
-              <CardTitle className="text-lg">🤖 Agent Performance</CardTitle>
+              <CardTitle className="text-lg">Agent performance</CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {agentPerfData.length > 0 ? (
@@ -232,7 +235,7 @@ export default function AnalyticsPage() {
       {stats.totalJobs > 0 && (
         <SpotlightCard className="p-0 overflow-hidden" spotlightColor="rgba(255, 191, 0, 0.06)">
           <CardHeader>
-            <CardTitle className="text-lg">💼 Job Summary</CardTitle>
+            <CardTitle className="text-lg">Job summary</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-3">
@@ -243,7 +246,7 @@ export default function AnalyticsPage() {
               ].map(s => (
                 <div key={s.label} className="border rounded-lg p-4 hover:bg-muted transition-colors">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xl">{s.icon}</span>
+                    <span className="text-xl"><Glyph icon={s.icon} /></span>
                     <span className="font-semibold">{s.label}</span>
                   </div>
                   <p className="text-2xl font-bold">{s.value}</p>

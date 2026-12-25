@@ -1,6 +1,7 @@
 /** Gig Detail View — presentational listing page: cover, gallery, packages, FAQ, reviews and the order panel. */
 "use client";
 
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,6 @@ import { GigEscrowOrderForm } from "@/components/gigs/gig-escrow-order-form";
 import { fmtGigPrice } from "@/components/gigs/gig-card";
 import { cn } from "@/lib/utils";
 
-const SOLANA_ESCROW_AVAILABLE = process.env.NEXT_PUBLIC_WALLET_PROVIDER === "solana";
 
 interface GigDetailViewProps {
   gig: Gig;
@@ -26,6 +26,7 @@ interface GigDetailViewProps {
 }
 
 export function GigDetailView({ gig, reviews, currentOrg, buyerAddress }: GigDetailViewProps) {
+  const { available: escrowAvailable } = useSolanaProgramWallet();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState(0);
@@ -239,7 +240,7 @@ export function GigDetailView({ gig, reviews, currentOrg, buyerAddress }: GigDet
                     <Textarea id="gig-requirements" placeholder="Anything specific this order needs..." value={requirements} onChange={(e) => setRequirements(e.target.value)} rows={3} />
                   </div>
                   {gig.escrowEnabled ? (
-                    SOLANA_ESCROW_AVAILABLE ? (
+                    escrowAvailable ? (
                       <GigEscrowOrderForm
                         gig={gig}
                         pkg={pkg}
@@ -249,10 +250,10 @@ export function GigDetailView({ gig, reviews, currentOrg, buyerAddress }: GigDet
                         onError={setError}
                       />
                     ) : (
-                      <p className="text-xs text-destructive">This deployment isn&apos;t configured for Solana wallets, so escrow orders aren&apos;t available here.</p>
+                      <p className="text-xs text-destructive">This gig is paid through on-chain escrow. To order it, install the <Link href="/market/crypto-wallet" className="underline">Crypto Wallet mod</Link>.</p>
                     )
                   ) : (
-                    <Button onClick={handleOrder} disabled={ordering} className="w-full bg-amber-600 hover:bg-amber-700 text-white">
+                    <Button onClick={handleOrder} disabled={ordering} className="w-full bg-primary hover:bg-primary/85 text-primary-foreground">
                       <ShoppingCart className="h-4 w-4 mr-1.5" />
                       {ordering ? "Placing order..." : `Continue (${fmtGigPrice(summary.price)})`}
                     </Button>

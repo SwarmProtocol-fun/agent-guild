@@ -3,6 +3,7 @@
 
 import { memo, useState } from "react";
 import { Handle, Position } from "@xyflow/react";
+import { Glyph } from "@/components/glyph";
 
 // ChatDev-inspired role configuration with distinct visual identities
 const ROLE_CONFIG: Record<string, { icon: string; color: string; bg: string; border: string; glow: string; title: string }> = {
@@ -96,11 +97,11 @@ export const MapAgentNode = memo(function MapAgentNode({ data }: { data: MapAgen
 
       {/* Role header bar */}
       <div className={`${role.bg} rounded-t-[10px] px-3 py-1.5 flex items-center justify-between border-b border-border/50`}>
-        <span className={`text-[10px] font-bold uppercase tracking-wider ${role.color}`}>
-          {role.icon} {role.title}
+        <span className={`text-[11px] font-bold ${role.color}`}>
+          <Glyph icon={role.icon} /> {role.title}
         </span>
         <div className="flex items-center gap-1.5">
-          {isWorking && <span className="animate-spin text-[10px]">⚙️</span>}
+          {isWorking && <span className="animate-spin text-[10px]"><Glyph icon="⚙️" /></span>}
           <span className={`h-2 w-2 rounded-full ${statusStyle.dot} ring-2 ${statusStyle.ring}`} />
         </div>
       </div>

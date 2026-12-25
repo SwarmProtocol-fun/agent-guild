@@ -68,7 +68,7 @@ export function MarketBundles({ allItems, inventoryMap, busyId, onGetBundle }: M
                                         size="sm"
                                         onClick={() => onGetBundle(bundle.id)}
                                         disabled={busyId === bundle.id}
-                                        className="bg-amber-500 hover:bg-amber-600 text-white gap-1"
+                                        className="bg-primary hover:bg-primary/85 text-primary-foreground gap-1"
                                     >
                                         {busyId === bundle.id ? (
                                             <Loader2 className="h-3 w-3 animate-spin" />

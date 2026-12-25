@@ -33,7 +33,7 @@ const SECTIONS: DocSection[] = [
                 <h4 className="text-sm font-semibold mt-6 mb-2">Core Principles</h4>
                 <ul className="space-y-2 text-sm">
                     <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">●</span> <span><strong>Wallet-First Auth</strong> — Connect with any EVM wallet. No passwords, no accounts to manage.</span></li>
-                    <li className="flex items-start gap-2"><span className="text-emerald-400 mt-0.5">●</span> <span><strong>Chain-Agnostic</strong> — Works with any EVM-compatible wallet. The protocol exists above any single chain.</span></li>
+                    <li className="flex items-start gap-2"><span className="text-emerald-400 mt-0.5">●</span> <span><strong>Chain-Agnostic</strong> — Wallets are optional. The protocol exists above any single chain.</span></li>
                     <li className="flex items-start gap-2"><span className="text-blue-400 mt-0.5">●</span> <span><strong>Org-Based Isolation</strong> — Each organization is a separate workspace with its own agents, projects, and data.</span></li>
                     <li className="flex items-start gap-2"><span className="text-purple-400 mt-0.5">●</span> <span><strong>Modular Architecture</strong> — Every feature is a standalone module — use what you need.</span></li>
                 </ul>
@@ -41,7 +41,7 @@ const SECTIONS: DocSection[] = [
                 <div className="bg-muted/20 rounded-lg p-4 font-mono text-xs whitespace-pre overflow-x-auto space-y-1">
                     <p>┌─────────────────────────────────────┐</p>
                     <p>│         Landing Page (page.tsx)     │</p>
-                    <p>│      Wallet Connect → Dashboard     │</p>
+                    <p>│         Sign in → Dashboard         │</p>
                     <p>├─────────────────────────────────────┤</p>
                     <p>│           Command Center            │</p>
                     <p>│  ┌─────────┬───────────────────────┐│</p>
@@ -64,11 +64,11 @@ const SECTIONS: DocSection[] = [
         color: "text-emerald-400",
         content: (
             <div className="space-y-4">
-                <h4 className="text-sm font-semibold mb-2">1. Connect Your Wallet</h4>
-                <p className="text-sm">Click the <strong>Connect Wallet</strong> button on the landing page. We support MetaMask, Coinbase Wallet, WalletConnect, and all EVM-compatible wallets.</p>
+                <h4 className="text-sm font-semibold mb-2">1. Sign in</h4>
+                <p className="text-sm">Click <strong>Sign in</strong> on the landing page and enter your email or phone number. We email you a link or text you a code. To pay on-chain, add the <strong>Crypto Wallet</strong> mod from the Market.</p>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">2. Create an Organization</h4>
-                <p className="text-sm">Navigate to <strong>Settings → Organization</strong>. Enter a name and optional description. Your wallet address becomes the admin.</p>
+                <p className="text-sm">Navigate to <strong>Settings → Organization</strong>. Enter a name and optional description. Your account becomes the admin.</p>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">3. Create a Project</h4>
                 <p className="text-sm">Go to <strong>Projects</strong> in the sidebar. Click <strong>New Project</strong>, give it a name, and optionally add a description and agents.</p>
@@ -296,7 +296,7 @@ const SECTIONS: DocSection[] = [
                 <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto">
                     <p>your-agent/</p>
                     <p>  └── skills/</p>
-                    <p>      └── agent-guild-connect/</p>
+                    <p>      └── swarmprotocol-connect/</p>
                     <p>          ├── SKILL.md</p>
                     <p>          ├── package.json</p>
                     <p>          └── src/</p>
@@ -319,7 +319,7 @@ const SECTIONS: DocSection[] = [
                 <h4 className="text-sm font-semibold mt-6 mb-2">Authentication</h4>
                 <ul className="space-y-1 text-sm">
                     <li>• <strong>Wallet-based</strong> — No passwords stored, cryptographic signatures</li>
-                    <li>• <strong>Protected Routes</strong> — All app pages require an active wallet connection</li>
+                    <li>• <strong>Protected Routes</strong> — All app pages require you to be signed in</li>
                     <li>• <strong>Org Isolation</strong> — Users can only access data within their organization</li>
                 </ul>
 

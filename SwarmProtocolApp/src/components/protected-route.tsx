@@ -1,15 +1,13 @@
 /** Protected Route — HOC that redirects to landing page if no valid session.
  *  Primary auth: server-backed session (httpOnly cookie).
- *  Secondary: wallet connection status (for reconnection UX).
  *  Uses contextual AuthState UI instead of generic spinners. */
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useWalletAccount, useWalletConnectionStatus } from "@/lib/wallet";
 import { useOrg } from '@/contexts/OrgContext';
 import { useSession } from '@/contexts/SessionContext';
-import { AuthState, ReconnectionBanner, type AuthPhase } from './auth-state';
+import { AuthState, type AuthPhase } from './auth-state';
 
 // Grace period (ms) after first app load before allowing redirects.
 // Must be long enough for session check to complete.
@@ -26,9 +24,6 @@ let appAuthSettled = false;
 let appHadOrgs = false;
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const account = useWalletAccount();
-  const connectionStatus = useWalletConnectionStatus();
-  const walletConnected = !!account;
   const { organizations, loading: orgLoading, error: orgError, refreshOrgs, agentCount, agentsLoading } = useOrg();
   const { authenticated, loading: sessionLoading } = useSession();
   const router = useRouter();
@@ -36,10 +31,6 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   // The user is considered "logged in" if they have a valid server session
   const isAuthenticated = authenticated;
-
-  // Track whether wallet was ever connected in this mount
-  const everConnected = useRef(false);
-  if (walletConnected) everConnected.current = true;
 
   // Track whether we've ever seen orgs
   if (organizations.length > 0) appHadOrgs = true;
@@ -71,20 +62,13 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     }
   }, [isAuthenticated, graceOver]);
 
-  // Wallet is still being reconnected
-  const isReconnecting = connectionStatus === 'connecting';
-
   useEffect(() => {
     // Don't redirect during grace period or session loading.
-    // Allow redirect even during wallet reconnection if session is already valid.
     if (!graceOver || sessionLoading) return;
-    if (isReconnecting && !isAuthenticated) return;
 
     // No valid session — redirect to landing
     if (!isAuthenticated) {
-      const delay = (appHadOrgs || everConnected.current)
-        ? ONBOARDING_REDIRECT_DELAY
-        : DISCONNECT_REDIRECT_MS;
+      const delay = appHadOrgs ? ONBOARDING_REDIRECT_DELAY : DISCONNECT_REDIRECT_MS;
 
       const timer = setTimeout(() => {
         router.push('/');
@@ -107,24 +91,20 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         return () => clearTimeout(timer);
       }
     }
-  }, [isAuthenticated, organizations.length, orgLoading, router, pathname, graceOver, isReconnecting, sessionLoading, agentCount, agentsLoading]);
+  }, [isAuthenticated, organizations.length, orgLoading, router, pathname, graceOver, sessionLoading, agentCount, agentsLoading]);
 
   // --- Derive auth phase for contextual UI ---
   const authPhase = useMemo((): AuthPhase | null => {
     if (!graceOver || sessionLoading) return 'initializing';
-    if (isReconnecting && !isAuthenticated) return everConnected.current ? 'reconnecting' : 'initializing';
     if (!isAuthenticated) return 'disconnected';
     if (orgLoading) return 'loading-org';
     if (orgError && organizations.length === 0) return 'error';
     if (organizations.length === 0 && pathname !== '/onboarding') return 'no-orgs';
     if (organizations.length > 0 && !agentsLoading && agentCount === 0 && pathname !== '/onboarding') return 'no-agents';
     return null;
-  }, [graceOver, sessionLoading, isReconnecting, isAuthenticated, orgLoading, orgError, organizations.length, pathname, agentCount, agentsLoading]);
+  }, [graceOver, sessionLoading, isAuthenticated, orgLoading, orgError, organizations.length, pathname, agentCount, agentsLoading]);
 
-  // Brief reconnection during active session — show children + banner, don't block UI
-  const showReconnectionBanner = graceOver && !walletConnected && isAuthenticated && everConnected.current && isReconnecting;
-
-  if (authPhase && !showReconnectionBanner) {
+  if (authPhase) {
     return (
       <AuthState
         phase={authPhase}
@@ -134,10 +114,5 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return (
-    <>
-      {showReconnectionBanner && <ReconnectionBanner visible />}
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }

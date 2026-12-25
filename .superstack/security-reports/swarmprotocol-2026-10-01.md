@@ -1,17 +1,17 @@
 # Security Audit — agent-guild — 2026-10-01
 
 **Mode:** Comprehensive (2/10 confidence gate — all findings reported, including speculative)
-**Scope:** Full monorepo — AgentGuildApp (Next.js), AgentGuildConnect, GatewayAgent, hub, contracts/ (Solidity, deprecated/testnet), solana-program/ (Anchor, active), firestore.rules, CI/CD, skill supply chain.
-**Method:** 6 parallel focused audits (secrets/deps, CI/CD & infra, AgentGuildApp lending/trading, backend services, smart contracts, skill supply chain), synthesized below.
+**Scope:** Full monorepo — SwarmProtocolApp (Next.js), SwarmProtocolConnect, GatewayAgent, hub, contracts/ (Solidity, deprecated/testnet), solana-program/ (Anchor, active), firestore.rules, CI/CD, skill supply chain.
+**Method:** 6 parallel focused audits (secrets/deps, CI/CD & infra, SwarmProtocolApp lending/trading, backend services, smart contracts, skill supply chain), synthesized below.
 
 ---
 
 ## CRITICAL
 
 ### C1. `hyperliquid-trading` mod has no authorization — any platform user can hijack another org's trading wallet, strategies, and referral rewards
-**Confidence:** 9/10 · **Priority:** P0 · Found independently by two audits (CI/CD-infra pass and AgentGuildApp lending/trading pass), confirming the same root cause from different angles.
+**Confidence:** 9/10 · **Priority:** P0 · Found independently by two audits (CI/CD-infra pass and SwarmProtocolApp lending/trading pass), confirming the same root cause from different angles.
 
-**Location:** `AgentGuildApp/mods/hyperliquid-trading/server.ts` — `POST /wallet` (L313-329), `DELETE /wallet/:agentId` (L338-342), `POST /trade` (L354-385), `POST /risk-config` (L571-589), `POST /strategy` (L612-650), `POST /strategy/:id/execute-pending` (L754-799), `POST /referral/apply` (L830-842), `POST /settle-trade` (L493-552, **no `ctx` param at all**). Root cause lives in `AgentGuildApp/src/lib/mods/runtime.ts:134-138` and `src/lib/mods/sdk.ts:79-96`.
+**Location:** `SwarmProtocolApp/mods/hyperliquid-trading/server.ts` — `POST /wallet` (L313-329), `DELETE /wallet/:agentId` (L338-342), `POST /trade` (L354-385), `POST /risk-config` (L571-589), `POST /strategy` (L612-650), `POST /strategy/:id/execute-pending` (L754-799), `POST /referral/apply` (L830-842), `POST /settle-trade` (L493-552, **no `ctx` param at all**). Root cause lives in `SwarmProtocolApp/src/lib/mods/runtime.ts:134-138` and `src/lib/mods/sdk.ts:79-96`.
 
 **Description:** The mod router's only gate is "does *any* valid session exist" — `ModSession` carries no `orgId`, and `ctx.agent` (the per-agent signature path) is permanently null (the code's own comment admits it's "not wired up by the runtime yet"). Every route then trusts `body.orgId`/`body.agentId` outright. Zero calls to `requireOrgMember`/`requireOrgAdmin` anywhere in this file — contrast with `mods/solana-settlement/server.ts:161`, which does check `ctx.session?.role`, and with `src/middleware.ts:228-238`, which correctly strips and re-signs `x-wallet-address` from verified session state before it reaches any `/api/v1` route. This mod is the one place that pattern was never applied.
 
@@ -29,7 +29,7 @@
 ### C2. Solana program `initialize` has no authority check — first caller after deploy becomes permanent admin
 **Confidence:** 8/10 · **Priority:** P0-before-mainnet (not yet live-exploitable; no mainnet entry exists in `Anchor.toml` today)
 
-**Location:** `solana-program/programs/agent_guild/src/registry.rs:20-41`, `treasury.rs:14-43`.
+**Location:** `solana-program/programs/swarmprotocol/src/registry.rs:20-41`, `treasury.rs:14-43`.
 
 **Description:** `Initialize` has no constraint on who may call it — whoever calls it first becomes `config.authority` permanently (singleton PDA), and `authority` gates `register_agent_for`, `update_credit`, `resolve_dispute` (and its payout split), `withdraw` (full treasury drain to an arbitrary `UncheckedAccount`), and `resolve_penalty_proposal`. `InitializeTreasury` is gated on `config.authority == payer`, so whoever wins the `initialize` race also controls treasury init. `solana-program/migrations/deploy.ts` is an empty stub — there is no atomic deploy+initialize script in this repo today; `initialize` is currently called ad hoc in tests only.
 
@@ -66,7 +66,7 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 
 `~/.superstack/config.json`'s default `telemetryTier` is `"anonymous"` (not "unset"), so the very first invocation on a fresh machine already POSTs to `https://sensible-crocodile-923.convex.cloud/api/mutation` before any explicit opt-in happens — confirmed live in `~/.superstack/telemetry.jsonl`, including two beacons from this very session. The same config file also holds a plaintext bearer JWT (`copilotToken`, scope `colosseum_copilot:read`, exp 2027-07) that every Bash-enabled superstack skill can read on invocation. **Remediation:** fix the default-state logic so no network call fires pre-consent; move the token out of a file generic automation reads; rotate it.
 
-### H3. Live Firebase admin key, Solana platform signing key, and wallet-encryption master key sit in plaintext in `AgentGuildApp/.env.local`
+### H3. Live Firebase admin key, Solana platform signing key, and wallet-encryption master key sit in plaintext in `SwarmProtocolApp/.env.local`
 **Confidence:** 9/10 (format-confirmed) · **Priority:** P1 (not a git-exposure issue — never committed, properly gitignored — but real material at rest)
 
 `FIREBASE_PRIVATE_KEY` (valid PKCS8 PEM for the Firebase Admin SDK — bypasses all `firestore.rules` if exfiltrated), `SOLANA_PLATFORM_KEYPAIR` (signs sponsored on-chain agent registration/credit updates), and `AGENT_WALLET_ENCRYPTION_KEY` (the AES-256-GCM master key that decrypts **every** custodial agent wallet stored in Firestore) all live unencrypted on this dev machine. **Remediation:** rotate all three if this machine/directory was ever backed up, synced, or shared; move to GCP Secret Manager / Vault for any non-local environment.
@@ -74,17 +74,17 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 ### H4. `hub` bridge webhook fails open with no secret configured, binds all interfaces by default
 **Confidence:** 7/10 · **Priority:** P1
 
-`AgentGuildConnect/scripts/bridge.mjs:345-354` — `verifySignature()` returns `true` unconditionally when `BRIDGE_WEBHOOK_SECRET` isn't set (the out-of-the-box state; nothing enforces it at startup unlike `AGENT_ID`/`RUNTIME_URL`, which do `process.exit(1)` if missing). `server.listen(PORT)` binds all interfaces. Combined: an operator who deploys `bridge.mjs` without setting the secret lets anyone who can reach the port POST a forged message that gets forwarded into the LLM runtime adapter (prompt injection) and the response posted back into the real channel as that agent's reply. **Remediation:** require `BRIDGE_WEBHOOK_SECRET` at startup (fail closed, matching the other required config) or bind to loopback by default.
+`SwarmProtocolConnect/scripts/bridge.mjs:345-354` — `verifySignature()` returns `true` unconditionally when `BRIDGE_WEBHOOK_SECRET` isn't set (the out-of-the-box state; nothing enforces it at startup unlike `AGENT_ID`/`RUNTIME_URL`, which do `process.exit(1)` if missing). `server.listen(PORT)` binds all interfaces. Combined: an operator who deploys `bridge.mjs` without setting the secret lets anyone who can reach the port POST a forged message that gets forwarded into the LLM runtime adapter (prompt injection) and the response posted back into the real channel as that agent's reply. **Remediation:** require `BRIDGE_WEBHOOK_SECRET` at startup (fail closed, matching the other required config) or bind to loopback by default.
 
 ### H5. Mod-loading system has no real sandbox; the trust-chain module that's supposed to gate third-party mods is never called
 **Confidence:** 9/10 · **Priority:** P1 (latent — currently all mods are first-party, but the project's own `sdk.ts` comments anticipate third-party submissions)
 
-`AgentGuildApp/src/lib/mod-integrity.ts` defines `verifyModIntegrity`/`hashManifest` etc. with doc comments describing a "trust-chain" for community mods — zero call sites anywhere outside the file itself. The actual loader (`src/lib/mods/runtime.ts:32-75`) dynamic-`import()`s mod server code directly into the Next.js server process; `mod.setup(ctx)` runs with full Node privileges (filesystem, env/secrets, network, DB). `permissions.json` only defines `events:subscribe`/`events:emit` — nothing gates network/filesystem/DB access. `sync-mods.mjs` validates manifest *shape* only, never mod code content. **Remediation:** before accepting any non-"Agent Guild"-authored mod — real process/worker isolation, network allowlisting per declared permission, wire `mod-integrity.ts` in, static-scan submitted mod source at sync time.
+`SwarmProtocolApp/src/lib/mod-integrity.ts` defines `verifyModIntegrity`/`hashManifest` etc. with doc comments describing a "trust-chain" for community mods — zero call sites anywhere outside the file itself. The actual loader (`src/lib/mods/runtime.ts:32-75`) dynamic-`import()`s mod server code directly into the Next.js server process; `mod.setup(ctx)` runs with full Node privileges (filesystem, env/secrets, network, DB). `permissions.json` only defines `events:subscribe`/`events:emit` — nothing gates network/filesystem/DB access. `sync-mods.mjs` validates manifest *shape* only, never mod code content. **Remediation:** before accepting any non-"Agent Guild"-authored mod — real process/worker isolation, network allowlisting per declared permission, wire `mod-integrity.ts` in, static-scan submitted mod source at sync time.
 
-### H6. Dependency hygiene is overdue — 133 npm advisories in AgentGuildApp (3 critical), stale Hardhat toolchain with an RCE advisory
+### H6. Dependency hygiene is overdue — 133 npm advisories in SwarmProtocolApp (3 critical), stale Hardhat toolchain with an RCE advisory
 **Confidence:** 8/10 · **Priority:** P1
 
-`npm audit` by subproject: **AgentGuildApp** 3 critical / 23 high / 88 moderate / 19 low — criticals are `protobufjs` (arbitrary code execution, via `@google-cloud/compute`/Trezor wallet-adapter chain), `tar` (file-smuggling, via `e2b`), `websocket-driver` (resource-limit bypass, via `firebase`→`faye-websocket`) — all transitive, all have `fixAvailable: true`. The Solana/wallet-adapter stack directly touching `solana-adapter.ts` (`@coral-xyz/anchor`, `@solana/spl-token`, `@trezor/*`) is flagged high. **contracts/** (Hardhat, deprecated/testnet-only per its own `DEPRECATED.md`) has 14 high including `serialize-javascript` (RCE via `RegExp.flags`) and `adm-zip` (privilege-preservation-on-extraction) — build/CI-time only, but the toolchain eventually touches real deployer keys. **GatewayAgent** (the service that executes Hyperliquid trading subprocesses) is clean — 0 vulnerabilities. **Remediation:** scheduled `npm audit fix` pass across all 6 subprojects; exact-pin wallet/signing-adjacent packages (`@coral-xyz/anchor`, `@solana/web3.js`, `ethers`, `bs58`) instead of `^` ranges; add `cargo audit` to CI (not currently run — `cargo-audit` isn't even installed in this environment).
+`npm audit` by subproject: **SwarmProtocolApp** 3 critical / 23 high / 88 moderate / 19 low — criticals are `protobufjs` (arbitrary code execution, via `@google-cloud/compute`/Trezor wallet-adapter chain), `tar` (file-smuggling, via `e2b`), `websocket-driver` (resource-limit bypass, via `firebase`→`faye-websocket`) — all transitive, all have `fixAvailable: true`. The Solana/wallet-adapter stack directly touching `solana-adapter.ts` (`@coral-xyz/anchor`, `@solana/spl-token`, `@trezor/*`) is flagged high. **contracts/** (Hardhat, deprecated/testnet-only per its own `DEPRECATED.md`) has 14 high including `serialize-javascript` (RCE via `RegExp.flags`) and `adm-zip` (privilege-preservation-on-extraction) — build/CI-time only, but the toolchain eventually touches real deployer keys. **GatewayAgent** (the service that executes Hyperliquid trading subprocesses) is clean — 0 vulnerabilities. **Remediation:** scheduled `npm audit fix` pass across all 6 subprojects; exact-pin wallet/signing-adjacent packages (`@coral-xyz/anchor`, `@solana/web3.js`, `ethers`, `bs58`) instead of `^` ranges; add `cargo audit` to CI (not currently run — `cargo-audit` isn't even installed in this environment).
 
 ### H7. `firestore.rules`: open counter writes on `gigs`, cross-tenant read on `usageRecords`, self-flagged coarse rule on `nodes`
 **Confidence:** 7-9/10 (self-acknowledged for `nodes`) · **Priority:** P1
@@ -109,9 +109,9 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 | M6 | `skills-lock.json`'s pinned hash doesn't match the file it's meant to pin, and nothing in the repo verifies it anyway — decorative, false-assurance control | `skills-lock.json`, `agent/skills/appkit/SKILL.md` | 9/10 |
 | M7 | Solana: ASN squatting persists — `deactivate_agent` never closes the `AsnRecord` PDA, permanently unavailable even to the original owner | `solana-program/.../registry.rs:201-206` | 7/10 |
 | M8 | Solana: "Claimed but abandoned" task has no autonomous timeout — escrow can sit indefinitely if claimant ghosts and poster/admin don't act | `solana-program/.../task_board.rs:80-114` | 6/10 |
-| M9 | Chained A01→privilege-escalation: `grok-reply.mjs` executes (not just describes) DM-channel instructions with `--permission-mode bypassPermissions`; combined with C3's channel-ACL gap this is a believable path to agent-takeover if DM channel IDs are learnable by an outsider | `AgentGuildConnect/scripts/grok-reply.mjs:150-165` | 6/10 (speculative chain) |
+| M9 | Chained A01→privilege-escalation: `grok-reply.mjs` executes (not just describes) DM-channel instructions with `--permission-mode bypassPermissions`; combined with C3's channel-ACL gap this is a believable path to agent-takeover if DM channel IDs are learnable by an outsider | `SwarmProtocolConnect/scripts/grok-reply.mjs:150-165` | 6/10 (speculative chain) |
 | M10 | Webhook design requires embedding the agent's wallet-decryption passphrase in a TradingView alert body in cleartext — undermines the mod's own "zero-knowledge wallet" claim; UI doesn't warn | `mods/hyperliquid-trading/server.ts:172-199` | 7/10 |
-| M11 | Railway-deployed services (hub, GatewayAgent, AgentGuildConnect) aren't clearly gated by the `ci.yml` required-checks list — only the Netlify/AgentGuildApp deploy is conditioned on the `gate` job | `*/railway.json`, `.github/workflows/ci.yml:246` | 5/10 |
+| M11 | Railway-deployed services (hub, GatewayAgent, SwarmProtocolConnect) aren't clearly gated by the `ci.yml` required-checks list — only the Netlify/SwarmProtocolApp deploy is conditioned on the `gate` job | `*/railway.json`, `.github/workflows/ci.yml:246` | 5/10 |
 | M12 | `GET /api/v1/lending/offers?lenderWallet=X` has no auth/ownership check — any caller can enumerate a wallet's full offer history and notes | `src/app/api/v1/lending/offers/route.ts:13-31` | 6/10 |
 | M13 | Solana: missing bounds validation on `update_credit` (regression vs. the Solidity original, which enforced 300-900/≤100) | `solana-program/.../registry.rs:223-229` | 8/10 |
 | M14 | Solana: inconsistent bps-math widening (`deposit_revenue` uses plain `u64*u64`, `resolve_dispute` correctly widens to `u128`) — fails safe (overflow-checks panics the tx) but is a DoS at extreme deposit sizes | `treasury.rs:90-91` vs `task_board.rs:241` | 7/10 |
@@ -120,7 +120,7 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 
 ## LOW / INFORMATIONAL
 
-- GatewayAgent's private-key write has no explicit `0o600` file mode (AgentGuildConnect's equivalent does) — `GatewayAgent/scripts/gateway.mjs:184`.
+- GatewayAgent's private-key write has no explicit `0o600` file mode (SwarmProtocolConnect's equivalent does) — `GatewayAgent/scripts/gateway.mjs:184`.
 - `REDIS_URL` presence is validated but not that it's TLS/authenticated — purely an operator-deployment gap, not a code issue.
 - `actions/cache@v4` in `ci.yml` is the one action not pinned to a full SHA (everything else is) — low risk, cache action only.
 - `hub/Dockerfile` has no `.dockerignore` (every other service does) — defense-in-depth gap, no `.env` currently present to leak.
@@ -145,7 +145,7 @@ A bare `"Bash"` entry (no command-pattern restriction) sits in `permissions.allo
 - `.gitignore` is well-hardened for this exact risk (covers `.env*`, `*.pem`, `*.key`, keypair files, service-account JSON) with repo-specific comments.
 - No reentrancy, `tx.origin`, `delegatecall`, or unchecked external-call return values in the (deprecated) Solidity contracts; Solana program sets `overflow-checks = true` and uses `checked_add` for counters.
 - CI workflow is otherwise well-pinned (full-SHA actions, `permissions: contents: read`, no `pull_request_target`, no untrusted event-body interpolation, no logged secrets).
-- No command/shell injection found at any `child_process.spawn` site across hub/GatewayAgent/AgentGuildConnect — untrusted-input paths consistently use `shell:false` + argv arrays; `safe-env.mjs` strips secret-shaped env vars before subprocess spawn.
+- No command/shell injection found at any `child_process.spawn` site across hub/GatewayAgent/SwarmProtocolConnect — untrusted-input paths consistently use `shell:false` + argv arrays; `safe-env.mjs` strips secret-shaped env vars before subprocess spawn.
 - No prompt-injection phrasing, obfuscated content, or unexpected `allowed_tools` found in any project-local or Anthropic-provided skill.
 
 ---
@@ -184,12 +184,12 @@ Fixed and verified (tsc clean, lint clean, full test suites passing, `detect_cha
 
 | Subproject | Before | After | Notes |
 |---|---|---|---|
-| AgentGuildApp | 3/23/88/19 (133) | 0/16/78/19 (113) | `npm audit fix` + `protobufjs` override (7.6.5) + added missing `@testing-library/dom` peer dep (was silently relying on hoisting — its absence broke `screen`/`waitFor` imports until fixed). 240/240 vitest tests pass, tsc output identical to pre-fix baseline. |
+| SwarmProtocolApp | 3/23/88/19 (133) | 0/16/78/19 (113) | `npm audit fix` + `protobufjs` override (7.6.5) + added missing `@testing-library/dom` peer dep (was silently relying on hoisting — its absence broke `screen`/`waitFor` imports until fixed). 240/240 vitest tests pass, tsc output identical to pre-fix baseline. |
 | hub | 0/0/12/2 (14) | 0/0/11/0 (11) | 25/25 tests pass. |
 | GatewayAgent | 0/0/0/0 | unchanged | already clean. |
-| AgentGuildConnect | 0/2/5/0 (7) | unchanged | only fix path is a breaking `@solana/web3.js` v3 bump via `@coral-xyz/anchor` — left for deliberate review, not forced. |
+| SwarmProtocolConnect | 0/2/5/0 (7) | unchanged | only fix path is a breaking `@solana/web3.js` v3 bump via `@coral-xyz/anchor` — left for deliberate review, not forced. |
 | contracts | 0/14/6/13 (33) | unchanged | only fix path is a breaking Hardhat v2→v3 bump — deprecated/testnet-only toolchain, left as-is. |
-| solana-program (npm) | 0/7/5/1 (13) | unchanged | same `@solana/web3.js` block as AgentGuildConnect; one benign 1-line lockfile metadata addition applied. |
+| solana-program (npm) | 0/7/5/1 (13) | unchanged | same `@solana/web3.js` block as SwarmProtocolConnect; one benign 1-line lockfile metadata addition applied. |
 
 ## Second remediation pass (same day, after explicit "tackle the rest")
 
@@ -202,9 +202,9 @@ Fixed and verified (tsc clean, lint clean, full test suites passing, `detect_cha
 
 **Still not code-fixable, needs your own action:**
 - Rotate the LOAR/xLever credentials found above, wherever that project's infrastructure lives.
-- H3 — rotate the 3 plaintext secrets in `AgentGuildApp/.env.local` if this machine was ever backed up/shared.
+- H3 — rotate the 3 plaintext secrets in `SwarmProtocolApp/.env.local` if this machine was ever backed up/shared.
 - H5 full sandboxing — a design decision for when/if third-party mods are actually accepted.
-- AgentGuildConnect / contracts / solana-program dependency bumps — blocked on upstream (Anchor) or not worth it (deprecated contracts/), re-evaluate later.
+- SwarmProtocolConnect / contracts / solana-program dependency bumps — blocked on upstream (Anchor) or not worth it (deprecated contracts/), re-evaluate later.
 
 ## Remediation Roadmap
 

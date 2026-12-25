@@ -23,8 +23,8 @@ import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Agent } from "@/lib/firestore";
 import type { WorkflowDefinition } from "@/lib/workflow/types";
-import { AgentGuildCanvas } from "@/components/agent-guild-workflow/agent-guild-canvas";
-import { WorkflowRunsTab } from "@/components/agent-guild-workflow/workflow-runs-tab";
+import { AgentGuildCanvas } from "@/components/swarmprotocol-workflow/swarmprotocol-canvas";
+import { WorkflowRunsTab } from "@/components/swarmprotocol-workflow/workflow-runs-tab";
 
 export default function WorkflowDetailPage() {
   const params = useParams();
@@ -288,7 +288,7 @@ export default function WorkflowDetailPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="text-red-600 border-red-200 hover:bg-red-50"
+                  className="text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10"
                   onClick={handleDelete}
                 >
                   <Trash2 className="h-4 w-4 mr-1.5" />

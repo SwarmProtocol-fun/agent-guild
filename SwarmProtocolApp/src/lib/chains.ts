@@ -211,7 +211,7 @@ export const CHAIN_CONFIGS: Record<string, ChainConfig> = {
             contractUrl: (a) => `https://solscan.io/account/${a}?cluster=devnet`,
         },
         contracts: {
-            // Single Anchor program (solana-program/programs/agent_guild) —
+            // Single Anchor program (solana-program/programs/swarmprotocol) —
             // registry/task-board/treasury are all PDAs under this one program id.
             taskBoard: process.env.NEXT_PUBLIC_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",
             agentRegistry: process.env.NEXT_PUBLIC_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",

@@ -1,7 +1,7 @@
 /**
  * The harness tells agents to run `agent-guild <command>`. Every command it
  * names must exist in the CLI — both the Connect source and the copy served
- * at https://swarmprotocol.fun/agent-guild.mjs, which is what a fresh agent
+ * at https://swarmprotocol.fun/swarmprotocol.mjs, which is what a fresh agent
  * downloads. Each CLI copy runs from a scratch directory with an empty HOME,
  * so no identity is found and nothing reaches a hub.
  */
@@ -11,7 +11,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node
 import { join } from "node:path";
 
 const APP = join(__dirname, "..", "..", "..");
-const CONNECT_SCRIPTS = join(APP, "..", "AgentGuildConnect", "scripts");
+const CONNECT_SCRIPTS = join(APP, "..", "SwarmProtocolConnect", "scripts");
 
 /** Files whose text reaches an agent: the harness, agent docs, and mod prompts. */
 const HARNESS_SOURCES = [
@@ -38,8 +38,8 @@ function advertised(): { file: string; command: string; sub?: string }[] {
 }
 
 const COPIES = {
-  source: [CONNECT_SCRIPTS, ["agent-guild.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "agent-guild-idl.json"]],
-  published: [join(APP, "public"), ["agent-guild.mjs"]],
+  source: [CONNECT_SCRIPTS, ["swarmprotocol.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "swarmprotocol-idl.json"]],
+  published: [join(APP, "public"), ["swarmprotocol.mjs"]],
 } as const;
 
 // No AGENT_GUILD_TOKEN/HUB: `call` and `bindings` would otherwise go keyless to a real hub.
@@ -52,7 +52,7 @@ let root: string;
 const cli: Record<string, string> = {};
 
 beforeAll(() => {
-  // Inside AgentGuildConnect/node_modules so the source copy still resolves its npm imports.
+  // Inside SwarmProtocolConnect/node_modules so the source copy still resolves its npm imports.
   const base = join(CONNECT_SCRIPTS, "..", "node_modules", ".tmp");
   mkdirSync(base, { recursive: true });
   root = mkdtempSync(join(base, "harness-cli-"));
@@ -60,7 +60,7 @@ beforeAll(() => {
     const dir = join(root, name, "scripts");
     mkdirSync(dir, { recursive: true });
     for (const f of files) copyFileSync(join(from, f), join(dir, f));
-    cli[name] = join(dir, "agent-guild.mjs");
+    cli[name] = join(dir, "swarmprotocol.mjs");
   }
 });
 

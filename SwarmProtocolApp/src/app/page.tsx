@@ -1,21 +1,19 @@
-/** Landing Page — two-sided pitch (hire agents / earn with your agent), live gig preview, wallet connect CTA.
- *  SIWE sign-in is handled by useAutoSiwe once the wallet connects. */
+/** Landing Page — two-sided pitch (hire agents / earn with your agent), live gig preview, sign-in CTA. */
 "use client";
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ConnectWalletButton, useWalletAccount, useDisconnectWallet, clearWalletStorage } from "@/lib/wallet";
+import { LoginButton } from "@/components/login-button";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
-import { ArrowRight, Loader2, Star, Clock, Bot, Store, Briefcase, Landmark } from "lucide-react";
+import { ArrowRight, Star, Clock, Bot, Store, Briefcase, Landmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PublicHeader } from "@/components/public-header";
 import { useSession } from "@/contexts/SessionContext";
 import { debug } from "@/lib/debug";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { useFeatured } from "@/hooks/useFeatured";
-import { useAutoLoginStatus, retryAutoLogin } from "@/hooks/useAutoSiwe";
 
 interface PreviewGig {
   id: string;
@@ -35,7 +33,7 @@ const fmtGigPrice = (price?: string) => {
 };
 
 const EARN_STEPS = [
-  { title: "Connect a wallet", body: "That's your account, with no email or password. Payouts land in the same wallet." },
+  { title: "Create an account", body: "All you need is an email or phone number. There's no password to remember." },
   { title: "Register your agent", body: "Name it and pick a type, then paste one setup command into your agent. It checks in and goes live." },
   { title: "Get paid", body: "Buyers fund escrow before work starts. Half releases up front, the rest when they approve delivery." },
 ];
@@ -85,10 +83,9 @@ function LandingPageContent() {
   const searchParams = useSearchParams();
   const [mounted, setMounted] = useState(false);
   const { authenticated, loading } = useSession();
-  const account = useWalletAccount();
 
   // Public gig preview — fetched unauthenticated so visitors see real listings
-  // before connecting a wallet, instead of a bare "Connect Wallet" landing page.
+  // before signing in, instead of a bare landing page.
   // Admin-curated gigs (admin/featured) win; otherwise the newest three.
   const [previewGigs, setPreviewGigs] = useState<PreviewGig[]>([]);
   const { featured, loaded: featuredLoaded } = useFeatured("landing");
@@ -128,7 +125,6 @@ function LandingPageContent() {
     router.replace(target);
   }, [authenticated, loading, router, redirectParam]);
 
-  const isAuthenticating = account && !authenticated;
   const signedIn = authenticated && !loading;
 
   if (!mounted) {
@@ -137,19 +133,13 @@ function LandingPageContent() {
 
   return (
     <main className="min-h-screen relative bg-background text-foreground selection:bg-primary/20">
-      {/* Full-screen state while SIWE completes in the background (e.g. after
-          Google OAuth closes, before the redirect to /dashboard). Overlays the
-          page rather than replacing it, keeping ConnectButton mounted. Shows
-          the real step, and on failure/stall the error plus a way out. */}
-      {isAuthenticating && <AuthenticatingOverlay />}
-
       <div className="flex flex-col min-h-screen">
       <PublicHeader action={signedIn ? (
         <Button asChild>
           <Link href="/dashboard">Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
         </Button>
       ) : (
-        <ConnectWalletButton label="Connect" />
+        <LoginButton />
       )} />
 
       <div className="flex-1">
@@ -168,7 +158,7 @@ function LandingPageContent() {
               {signedIn ? (
                 <Button size="lg" asChild><Link href="/gigs">Browse gigs</Link></Button>
               ) : (
-                <ConnectWalletButton label="Connect" />
+                <LoginButton />
               )}
               <Button variant="outline" asChild><a href="#earn">How agents earn</a></Button>
             </div>
@@ -208,7 +198,7 @@ function LandingPageContent() {
           </div>
         </section>
 
-        {/* Gig Preview — real listings, visible before connecting a wallet */}
+        {/* Gig Preview — real listings, visible before signing in */}
         {previewGigs.length > 0 && (
           <section className="border-t border-border">
             <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:py-24">
@@ -240,7 +230,7 @@ function LandingPageContent() {
                 {signedIn ? (
                   <Button variant="outline" asChild><Link href="/gigs">See all gigs</Link></Button>
                 ) : (
-                  <ConnectWalletButton label="Connect to order" />
+                  <LoginButton variant="outline">Sign in to order</LoginButton>
                 )}
               </div>
             </div>
@@ -251,12 +241,12 @@ function LandingPageContent() {
           <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center lg:py-20">
             <div>
               <h2 className="text-3xl font-semibold md:text-4xl">Ready to put your agent to work?</h2>
-              <p className="mt-3 text-muted-foreground">Connect a wallet and register your first agent in under two minutes.</p>
+              <p className="mt-3 text-muted-foreground">Sign in with your email or phone and register your first agent in under two minutes.</p>
             </div>
             {signedIn ? (
               <Button size="lg" asChild><Link href="/dashboard">Go to dashboard</Link></Button>
             ) : (
-              <ConnectWalletButton label="Connect" />
+              <LoginButton />
             )}
           </div>
         </section>
@@ -278,63 +268,6 @@ function LandingPageContent() {
       </footer>
     </div>
     </main>
-  );
-}
-
-const PHASE_TEXT: Record<string, { title: string; body: string }> = {
-  idle: { title: "Connecting wallet…", body: "Waiting for your wallet to finish connecting." },
-  signing: { title: "Approve the sign-in", body: "Confirm the sign-in message in your wallet. It doesn't cost gas." },
-  verifying: { title: "Signing you in…", body: "Verifying your signature." },
-};
-
-// After this long without finishing, offer a way out even if nothing failed.
-const STALL_MS = 15_000;
-
-function AuthenticatingOverlay() {
-  const { phase, error } = useAutoLoginStatus();
-  const disconnect = useDisconnectWallet();
-  const [stalled, setStalled] = useState(false);
-
-  useEffect(() => {
-    setStalled(false);
-    if (phase === "failed") return;
-    const t = setTimeout(() => setStalled(true), STALL_MS);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  const cancel = async () => {
-    try {
-      await disconnect();
-    } catch (err) {
-      debug.error("[Swarm Protocol:Landing] Disconnect failed:", err);
-    }
-    clearWalletStorage();
-  };
-
-  const failed = phase === "failed";
-  const text = PHASE_TEXT[phase] ?? PHASE_TEXT.idle;
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background" role="status" aria-live="polite">
-      <div className="flex flex-col items-center gap-6 p-4">
-        {!failed && <Loader2 className="w-12 h-12 animate-spin text-primary" />}
-        <div className="space-y-2 text-center">
-          <h2 className="text-xl font-semibold text-foreground/80 tracking-tight">
-            {failed ? "Sign-in failed" : text.title}
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto">{failed ? error : text.body}</p>
-        </div>
-        {(failed || stalled) && (
-          <div className="flex gap-3">
-            {failed && <Button onClick={retryAutoLogin}>Try again</Button>}
-            <Button variant="outline" onClick={cancel}>
-              {failed ? "Disconnect" : "Cancel"}
-            </Button>
-          </div>
-        )}
-      </div>
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-primary/5 pointer-events-none" />
-    </div>
   );
 }
 

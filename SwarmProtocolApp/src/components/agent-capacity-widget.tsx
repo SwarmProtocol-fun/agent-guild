@@ -112,9 +112,9 @@ export function AgentCapacityWidget({ agentId }: AgentCapacityWidgetProps) {
       case "paused":
         return "bg-yellow-600";
       case "offline":
-        return "bg-gray-600";
+        return "bg-zinc-600";
       default:
-        return "bg-gray-600";
+        return "bg-zinc-600";
     }
   };
 
@@ -176,7 +176,7 @@ export function AgentCapacityWidget({ agentId }: AgentCapacityWidgetProps) {
               className={`px-3 py-2 text-xs rounded transition ${
                 workMode.workMode === mode
                   ? `${getWorkModeColor(mode)} text-white`
-                  : "bg-gray-700 text-gray-400 hover:bg-muted"
+                  : "bg-muted text-muted-foreground hover:bg-muted/70"
               } disabled:cursor-not-allowed capitalize`}
             >
               {mode}

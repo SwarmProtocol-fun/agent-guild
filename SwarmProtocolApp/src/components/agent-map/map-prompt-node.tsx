@@ -3,6 +3,7 @@
 
 import { memo, useState, useCallback } from "react";
 import { Handle, Position } from "@xyflow/react";
+import { Glyph } from "@/components/glyph";
 
 export const MapPromptNode = memo(function MapPromptNode({
   data,
@@ -39,9 +40,9 @@ export const MapPromptNode = memo(function MapPromptNode({
 
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border/50 bg-amber-500/5 rounded-t-xl">
-        <span className="text-base">💬</span>
+        <span className="text-base"><Glyph icon="💬" /></span>
         <span className="text-xs font-semibold flex-1">{label}</span>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
           Input
         </span>
       </div>

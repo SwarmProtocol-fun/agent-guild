@@ -15,7 +15,7 @@
 
 ### 1. Provider Files
 
-#### ✅ Azure Provider (`AgentGuildApp/src/lib/compute/providers/azure.ts`)
+#### ✅ Azure Provider (`SwarmProtocolApp/src/lib/compute/providers/azure.ts`)
 
 **File Header:**
 ```typescript
@@ -49,7 +49,7 @@
 
 ### 2. API Routes
 
-#### ✅ Clone API (`AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`)
+#### ✅ Clone API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -76,7 +76,7 @@
 // ── Mark clone as failed ──
 ```
 
-#### ✅ Snapshot API (`AgentGuildApp/src/app/api/compute/computers/[id]/snapshot/route.ts`)
+#### ✅ Snapshot API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/snapshot/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -96,7 +96,7 @@
 // ── Record snapshot in Firestore ──
 ```
 
-#### ✅ Start API (`AgentGuildApp/src/app/api/compute/computers/[id]/start/route.ts`)
+#### ✅ Start API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/start/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -115,7 +115,7 @@
 - Entitlement checks documented
 - State validation commented
 
-#### ✅ Status API (`AgentGuildApp/src/app/api/compute/computers/[id]/status/route.ts`)
+#### ✅ Status API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/status/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -127,7 +127,7 @@
  */
 ```
 
-#### ✅ Force Reset API (`AgentGuildApp/src/app/api/compute/computers/[id]/force-reset/route.ts`)
+#### ✅ Force Reset API (`SwarmProtocolApp/src/app/api/compute/computers/[id]/force-reset/route.ts`)
 
 **Route Header:**
 ```typescript
@@ -143,7 +143,7 @@
 
 ### 3. Type Definitions
 
-#### ✅ Types File (`AgentGuildApp/src/lib/compute/types.ts`)
+#### ✅ Types File (`SwarmProtocolApp/src/lib/compute/types.ts`)
 
 **Comprehensive Type Documentation:**
 
@@ -186,7 +186,7 @@ export const PROVIDER_BASE_IMAGES = { /* ... */ };
 
 ### 4. Provider Interface
 
-#### ✅ Provider Interface (`AgentGuildApp/src/lib/compute/provider.ts`)
+#### ✅ Provider Interface (`SwarmProtocolApp/src/lib/compute/provider.ts`)
 
 **Interface Documentation:**
 ```typescript
@@ -260,7 +260,7 @@ export function getComputeProvider(
 - Fails cleanly with 400 if no provider instance exists
 - Returns 501 if provider doesn't support cloning
 
-**File:** `AgentGuildApp/src/app/api/compute/computers/[id]/clone/route.ts`
+**File:** `SwarmProtocolApp/src/app/api/compute/computers/[id]/clone/route.ts`
 ```
 
 ---

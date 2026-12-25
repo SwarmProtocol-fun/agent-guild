@@ -6,7 +6,7 @@ import {
   STATUS_CONFIG,
   TASK_BOARD_ABI,
   AGENT_REGISTRY_ABI,
-} from "../agent-guild-contracts";
+} from "../swarmprotocol-contracts";
 
 describe("shortAddr", () => {
   it("shortens a standard Ethereum address", () => {

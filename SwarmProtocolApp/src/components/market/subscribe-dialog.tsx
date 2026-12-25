@@ -70,7 +70,7 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                             <button
                                                 onClick={() => onSubscribe(subKey, tier.plan, "crypto")}
                                                 disabled={!!busyId}
-                                                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
+                                                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary hover:bg-primary/85 text-primary-foreground text-xs font-medium transition-colors disabled:opacity-50"
                                             >
                                                 <Zap className="h-3.5 w-3.5" /> Pay with SOL
                                             </button>
@@ -79,7 +79,7 @@ export function SubscribeDialog({ open, onOpenChange, item, busyId, onSubscribe 
                                                 <button
                                                     onClick={() => onSubscribe(subKey, tier.plan, "stripe")}
                                                     disabled={!!busyId}
-                                                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
+                                                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md bg-primary hover:bg-primary/85 text-primary-foreground text-xs font-medium transition-colors disabled:opacity-50"
                                                 >
                                                     <CreditCard className="h-3.5 w-3.5" /> Pay with Card
                                                 </button>

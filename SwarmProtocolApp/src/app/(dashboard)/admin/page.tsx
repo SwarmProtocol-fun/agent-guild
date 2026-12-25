@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/contexts/SessionContext";
 import { isPlatformAdmin } from "@/lib/platform-admins";
+import { PageHeader } from "@/components/page-header";
 
 // ── Types ──
 
@@ -209,7 +210,7 @@ export default function AdminPage() {
   if (!authenticated) {
     return (
       <div className="flex items-center justify-center h-[60vh]">
-        <p className="text-muted-foreground">Connect your wallet to continue.</p>
+        <p className="text-muted-foreground">Sign in to continue.</p>
       </div>
     );
   }
@@ -225,18 +226,14 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto">
+    <div>
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="h-6 w-6 text-amber-400" />
-          <h1 className="text-2xl font-bold">Platform Admin</h1>
-        </div>
+      <PageHeader title="Platform admin" description="Listings, publishers, reports and services across the platform.">
         <Button variant="outline" size="sm" onClick={fetchAll} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Overview Cards */}
       {stats && (

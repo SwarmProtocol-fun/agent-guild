@@ -2,21 +2,15 @@
  * Approves a gig order's delivery on-chain, releasing the escrowed half to
  * the agent, then hands the resulting signature back for the caller to
  * record and run the normal (off-chain) review approval alongside it.
- *
- * Isolated into its own component — only ever mounted when the job being
- * reviewed actually has on-chain escrow — because it calls
- * @solana/wallet-adapter-react's useWallet(), which throws without its
- * Provider mounted (NEXT_PUBLIC_WALLET_PROVIDER=solana only).
  */
 "use client";
 
 import { useState } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { PublicKey } from "@solana/web3.js";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface GigEscrowApproveButtonProps {
@@ -26,18 +20,17 @@ interface GigEscrowApproveButtonProps {
 }
 
 export function GigEscrowApproveButton({ escrow, onApproved, onError }: GigEscrowApproveButtonProps) {
-  const { connected, publicKey } = useWallet();
-  const { setVisible } = useWalletModal();
+  const { signer, connect } = useSolanaProgramWallet();
   const { approveDelivery, state } = useAgentGuildWrite();
   const [approving, setApproving] = useState(false);
 
   const handleClick = async () => {
-    if (!connected || !publicKey) {
-      setVisible(true);
+    if (!signer) {
+      connect();
       return;
     }
-    if (publicKey.toBase58() !== escrow.posterSolanaAddress) {
-      onError(`Connected wallet (${publicKey.toBase58().slice(0, 8)}...) doesn't match the buyer wallet that funded this escrow (${escrow.posterSolanaAddress.slice(0, 8)}...).`);
+    if (signer.publicKey.toBase58() !== escrow.posterSolanaAddress) {
+      onError(`Connected wallet (${signer.publicKey.toBase58().slice(0, 8)}...) doesn't match the buyer wallet that funded this escrow (${escrow.posterSolanaAddress.slice(0, 8)}...).`);
       return;
     }
     setApproving(true);
@@ -55,7 +48,7 @@ export function GigEscrowApproveButton({ escrow, onApproved, onError }: GigEscro
   return (
     <Button onClick={handleClick} disabled={approving} className="bg-emerald-600 hover:bg-emerald-700">
       <CheckCircle2 className="h-4 w-4 mr-2" />
-      {approving ? "Releasing escrow..." : connected ? "Approve & Release Escrow" : "Connect Wallet to Approve"}
+      {approving ? "Releasing escrow..." : signer ? "Approve & Release Escrow" : "Connect Wallet to Approve"}
     </Button>
   );
 }

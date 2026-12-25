@@ -1,9 +1,9 @@
 # Lending — Mainnet Launch Runbook
 
 How to take the lending marketplace (pools, solo loans, offers) from devnet to a
-capped mainnet beta. Code lives in `AgentGuildApp/src/lib/lending/`,
-`AgentGuildApp/src/lib/solana/lending-verify.ts` and
-`AgentGuildApp/src/lib/ethereum/lending-verify.ts`.
+capped mainnet beta. Code lives in `SwarmProtocolApp/src/lib/lending/`,
+`SwarmProtocolApp/src/lib/solana/lending-verify.ts` and
+`SwarmProtocolApp/src/lib/ethereum/lending-verify.ts`.
 
 ## How it works (one paragraph)
 
@@ -63,7 +63,7 @@ names and rewrites a document to the new names inside the same transaction
 before changing it (`lib/lending/legacy-fields.ts`). To migrate the rest in
 bulk — safe while the app is live, and idempotent:
 
-    cd AgentGuildApp
+    cd SwarmProtocolApp
     npx tsx --env-file=.env.local scripts/migrate-lending-fields.ts          # dry run
     npx tsx --env-file=.env.local scripts/migrate-lending-fields.ts --apply
 

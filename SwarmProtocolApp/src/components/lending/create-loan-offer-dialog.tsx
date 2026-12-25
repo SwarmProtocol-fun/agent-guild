@@ -45,7 +45,7 @@ export function CreateLoanOfferDialog({ open, onOpenChange, walletAddress, onCre
 
     const handleSubmit = async () => {
         if (!walletAddress) {
-            setError("Connect a wallet first");
+            setError("Sign in first");
             return;
         }
         const amountValue = parseFloat(amount);

@@ -470,7 +470,7 @@ export function getComputeProvider(providerKey?: ProviderKey | string, azureProd
     }
     case "agent-guild-node": {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { AgentGuildNodeProvider } = require("./providers/agent-guild-node");
+      const { AgentGuildNodeProvider } = require("./providers/swarmprotocol-node");
       provider = new AgentGuildNodeProvider();
       break;
     }

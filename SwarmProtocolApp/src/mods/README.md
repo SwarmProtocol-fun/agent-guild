@@ -1,4 +1,4 @@
-> **Note:** installable runtime mods now live in `AgentGuildApp/mods/` and are documented in [`docs/mod-sdk.md`](../../../docs/mod-sdk.md). This directory holds legacy reskin/theme material.
+> **Note:** installable runtime mods now live in `SwarmProtocolApp/mods/` and are documented in [`docs/mod-sdk.md`](../../../docs/mod-sdk.md). This directory holds legacy reskin/theme material.
 
 # Swarm Protocol Mods
 

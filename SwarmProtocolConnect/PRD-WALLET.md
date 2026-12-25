@@ -4,11 +4,11 @@
 |---|---|
 | Status | Ready for build |
 | Product | Swarm Protocol |
-| Parent | `AgentGuildConnect/PRD-MOD-BELT.md` |
+| Parent | `SwarmProtocolConnect/PRD-MOD-BELT.md` |
 | Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | chef, `FyqvDBs9nUmpDEPyylOU`, org Gang `ML1cO9wKpW2jOFq3BADe` |
-| Daemon | `agent-guild-chef.service` runs `AgentGuildConnect/scripts/agent-guild.mjs --as FyqvDBs9nUmpDEPyylOU supervise --interval 30` |
+| Daemon | `agent-guild-chef.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as FyqvDBs9nUmpDEPyylOU supervise --interval 30` |
 | Ship bar | chef's passport, `agent-guild wallet`, the agent page, and `GET /api/v1/capabilities` all name the same three wallets and the same `agent-wallet` capability |
 
 ## 1. Summary
@@ -23,10 +23,10 @@ chef has three wallets on the live passport pulled 2026-10-02. The rest of the p
 
 What is wrong today:
 
-- `buildAgentPassport` in `AgentGuildApp/src/lib/agent-passport.ts` returns those three addresses with `chain` and `custodial` only. No id, no label, no balance.
-- `GET /api/v1/agents/:id/wallets` in `AgentGuildApp/src/app/api/v1/agents/[id]/wallets/route.ts` returns custodial rows with balances, and only to a signed-in org member (`requireOrgMember`). The identity address is absent. The daemon cannot call it.
-- The overview card in `AgentGuildApp/src/app/(dashboard)/agents/[id]/page.tsx` renders that custodial list. The identity key sits on a different card. The Capabilities card renders `agent.capabilities`. Register writes that field as `[]` (`AgentGuildApp/src/app/api/v1/register/route.ts`). chef's passport therefore says `capabilities: []` while `reportedSkills` lists `web-search`, `code-interpreter`, `shell`, `repo-edit`, and `vault`.
-- `getAgentCapabilities` in `AgentGuildApp/src/lib/firestore-admin.ts` resolves org installs and `agentSkills` assignments. It ignores `reportedSkills`. It has no wallet capability. `web-search` and `code-interpreter` exist in `CAPABILITY_REGISTRY`. `shell`, `repo-edit`, and `vault` do not.
+- `buildAgentPassport` in `SwarmProtocolApp/src/lib/agent-passport.ts` returns those three addresses with `chain` and `custodial` only. No id, no label, no balance.
+- `GET /api/v1/agents/:id/wallets` in `SwarmProtocolApp/src/app/api/v1/agents/[id]/wallets/route.ts` returns custodial rows with balances, and only to a signed-in org member (`requireOrgMember`). The identity address is absent. The daemon cannot call it.
+- The overview card in `SwarmProtocolApp/src/app/(dashboard)/agents/[id]/page.tsx` renders that custodial list. The identity key sits on a different card. The Capabilities card renders `agent.capabilities`. Register writes that field as `[]` (`SwarmProtocolApp/src/app/api/v1/register/route.ts`). chef's passport therefore says `capabilities: []` while `reportedSkills` lists `web-search`, `code-interpreter`, `shell`, `repo-edit`, and `vault`.
+- `getAgentCapabilities` in `SwarmProtocolApp/src/lib/firestore-admin.ts` resolves org installs and `agentSkills` assignments. It ignores `reportedSkills`. It has no wallet capability. `web-search` and `code-interpreter` exist in `CAPABILITY_REGISTRY`. `shell`, `repo-edit`, and `vault` do not.
 - Discover (`agents/discover` card) prints only `wallets[0]`. The EVM row on the agent page links every EVM address at the Hyperliquid trade page, including one that is not registered for trading.
 
 This PRD makes the wallet, the UI, and the capability the same object. It does not add a send, a sign, or a key export.
@@ -55,13 +55,13 @@ This PRD makes the wallet, the UI, and the capability the same object. It does n
 - Turning `shell`, `repo-edit`, or `vault` into registry capabilities.
 - A daemon tick that spends, polls balances, or logs the list every 30 seconds.
 - Restarting `agent-guild-grok.service`. Restarting Holy Spirit.
-- Publishing `AgentGuildApp/public/agent-guild.mjs`.
+- Publishing `SwarmProtocolApp/public/swarmprotocol.mjs`.
 
 ## 4. Functional requirements
 
 **FR-1. One public wallet object.**
 
-`AgentGuildApp/src/lib/agent-wallets.ts` exports a builder, `listPublicAgentWallets(agentId)`, that returns this shape and never a secret:
+`SwarmProtocolApp/src/lib/agent-wallets.ts` exports a builder, `listPublicAgentWallets(agentId)`, that returns this shape and never a secret:
 
 ```
 {
@@ -103,7 +103,7 @@ Any other caller is 401. The body matches FR-1. `POST` generate and the Hyperliq
 
 **FR-3. The CLI.**
 
-`agent-guild wallet` in `AgentGuildConnect/scripts/agent-guild.mjs` calls FR-2 as the `--as` agent and prints one line per wallet:
+`agent-guild wallet` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` calls FR-2 as the `--as` agent and prints one line per wallet:
 
 ```
 identity  solana  B6zYAuTbuJngzhfKATyFk8P465YeftU5Bsnb9WVxV7R  0 SOL
@@ -115,7 +115,7 @@ Balances print when the hub returned numbers. A null balance prints `balance una
 
 **FR-4. The capability.**
 
-`getAgentCapabilities` in `AgentGuildApp/src/lib/firestore-admin.ts` adds two sources on top of org installs and `agentSkills` assignments. `getAgentCapabilities` in `AgentGuildApp/src/lib/skills.ts` applies the same two sources so a client caller and the API cannot drift.
+`getAgentCapabilities` in `SwarmProtocolApp/src/lib/firestore-admin.ts` adds two sources on top of org installs and `agentSkills` assignments. `getAgentCapabilities` in `SwarmProtocolApp/src/lib/skills.ts` applies the same two sources so a client caller and the API cannot drift.
 
 1. `agent-wallet`. Included when the agent has `solanaAddress` or at least one `agentWallets` doc. The registry row is id `agent-wallet`, key `agent-wallet`, name `Agent Wallet`, modId `agent-wallet`, type `skill`, permission scope `read`, `requiredKeys` empty. It is not a marketplace install and not a Tangem capability. `slug` on the signed capabilities route is `agent-wallet`.
 2. Reported skills. For each `agents.reportedSkills[].id` that equals a `CAPABILITY_REGISTRY` id, include that capability. chef gains `web-search` and `code-interpreter`. `shell`, `repo-edit`, and `vault` match nothing and are skipped.
@@ -126,7 +126,7 @@ An agent with no address and no custodial wallet does not get `agent-wallet`. Re
 
 **FR-5. The agent page.**
 
-Overview on `AgentGuildApp/src/app/(dashboard)/agents/[id]/page.tsx`:
+Overview on `SwarmProtocolApp/src/app/(dashboard)/agents/[id]/page.tsx`:
 
 - The Agent Wallets card lists FR-1, identity row first. Each row shows chain, label when set, the address (short on narrow screens, full on `sm` and up), custodial or identity, payout when `payout` is true, and the balance line it already knows how to render.
 - The count badge reads `{generated}/{max} generated`. chef renders `2/10 generated` while three rows are visible.
@@ -135,7 +135,7 @@ Overview on `AgentGuildApp/src/app/(dashboard)/agents/[id]/page.tsx`:
 - Generate Wallet still creates a custodial wallet and still refuses at 10. It does not create a second identity.
 - The Capabilities card stops reading `agent.capabilities`. It fetches `GET /api/v1/agents/:id/capabilities?org=<currentOrg>` and renders one badge per resolved capability name. Under that, a Reported line lists `reportedSkills` whose id is not in the resolved set. chef shows capability badges `Agent Wallet`, `web-search`, and `code-interpreter`, and reported badges `shell`, `repo-edit`, and `vault`. An agent with neither list still gets the empty sentence `No capabilities defined`.
 
-Discover (`AgentGuildApp/src/app/(dashboard)/discover/page.tsx`) shows the wallet count and one badge per chain present, plus the first address. A card with three wallets does not look like a one-address agent. Capability chips there already use `c.name` from the passport, so they pick up FR-4 once the passport does.
+Discover (`SwarmProtocolApp/src/app/(dashboard)/discover/page.tsx`) shows the wallet count and one badge per chain present, plus the first address. A card with three wallets does not look like a one-address agent. Capability chips there already use `c.name` from the passport, so they pick up FR-4 once the passport does.
 
 The agents list page already renders `reportedSkills`. Leave it.
 
@@ -160,6 +160,6 @@ Pass only if all of these are true:
 ## 6. Ship order
 
 1. FR-1, FR-2, and FR-4 on the hub. Deploy that build.
-2. FR-3 in `AgentGuildConnect/scripts/agent-guild.mjs`.
+2. FR-3 in `SwarmProtocolConnect/scripts/swarmprotocol.mjs`.
 3. FR-5 and FR-6 on the agent page and discover card. Deploy the dashboard.
 4. Run §5 in order against chef on https://swarmprotocol.fun. Item 4 is a real browser pass on the agent page, desktop width and 375px.

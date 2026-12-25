@@ -24,7 +24,7 @@ let sessionFailures = 0; // session checks that 503 before one succeeds
 
 function Probe() {
   const s = useSession();
-  return <><p>{s.loading ? "loading" : s.authenticated ? "in" : "out"}</p><button onClick={() => s.refresh()}>refresh</button></>;
+  return <><p>{s.loading ? "loading" : s.authenticated ? "in" : "out"}</p><button onClick={() => s.refresh()}>refresh</button><button onClick={() => s.logout()}>logout</button></>;
 }
 const show = () => render(<SessionProvider><Probe /></SessionProvider>);
 const tokenCalls = () => fetchMock.mock.calls.filter(([u]) => u === "/api/auth/firebase-token").length;
@@ -63,6 +63,13 @@ describe("SessionProvider Firebase restore", () => {
     expect(tokenCalls()).toBe(0);
   });
 
+  it("replaces a Firebase user left over from another account", async () => {
+    m.auth.currentUser = { uid: "someone-else" };
+    show();
+    expect(await screen.findByText("in")).toBeInTheDocument();
+    expect(m.signIn).toHaveBeenCalledWith(m.auth, "fb-token");
+  });
+
   it("doesn't mint a token when logged out", async () => {
     authenticated = false;
     show();
@@ -92,7 +99,7 @@ describe("SessionProvider when the session check errors", () => {
     expect(clearWalletStorage).not.toHaveBeenCalled();
   });
 
-  it("keeps the wallet connection if the check never succeeds", async () => {
+  it("stops loading if the check never succeeds", async () => {
     sessionFailures = Infinity;
     show();
     await settle();
@@ -109,9 +116,12 @@ describe("SessionProvider when the session check errors", () => {
     expect(screen.getByText("in")).toBeInTheDocument();
   });
 
-  it("still clears the wallet connection when confirmed signed out", async () => {
+  it("forgets the wallet on logout, not merely on being signed out", async () => {
     authenticated = false;
     show();
+    await settle();
+    expect(clearWalletStorage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("logout"));
     await settle();
     expect(clearWalletStorage).toHaveBeenCalledTimes(1);
   });

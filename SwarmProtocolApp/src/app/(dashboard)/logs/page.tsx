@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useOrg } from "@/contexts/OrgContext";
 import { useAuthAddress } from "@/hooks/useAuthAddress";
 import { JobLogsViewer } from "@/components/job-logs-viewer";
+import { PageHeader } from "@/components/page-header";
 
 interface JobItem {
   id: string;
@@ -84,33 +85,20 @@ export default function LogsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
         <FileText className="h-12 w-12 opacity-30" />
-        <p>Connect your wallet to view logs</p>
+        <p>Sign in to view logs</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8">
+    <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <FileText className="h-6 w-6 text-amber-500" />
-            </div>
-            Logs
-          </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            Gateway job output, across every worker in this org
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs">{jobs.length} jobs</Badge>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => loadJobs()}>
-            <RefreshCw className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      </div>
+      <PageHeader title="Logs" description="Gateway job output from every worker in this organization.">
+        <Badge variant="outline" className="text-xs">{jobs.length} jobs</Badge>
+        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => loadJobs()}>
+          <RefreshCw className="h-3.5 w-3.5" />
+        </Button>
+      </PageHeader>
 
       {/* Status Filter */}
       <div className="flex items-center gap-1.5 mb-6">

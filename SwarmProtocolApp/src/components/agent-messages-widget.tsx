@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { Mail, Megaphone, MessageSquare, RefreshCw, Target } from 'lucide-react';
 import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { A2AMessage, CoordMessage, SessionMessage } from '@/lib/agent-messaging';
@@ -50,13 +51,13 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div className="bg-card border border-border rounded-lg p-6">
         <div className="animate-pulse">
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-1/3 mb-4"></div>
+          <div className="h-4 bg-muted rounded w-1/3 mb-4"></div>
           <div className="space-y-3">
-            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
-            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            <div className="h-10 bg-muted rounded"></div>
+            <div className="h-10 bg-muted rounded"></div>
+            <div className="h-10 bg-muted rounded"></div>
           </div>
         </div>
       </div>
@@ -64,11 +65,11 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div className="bg-card border border-border rounded-lg">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-foreground">
               Agent Messages
             </h3>
             {unreadCount > 0 && (
@@ -84,8 +85,8 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
             onClick={() => setFilter('all')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'all'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             All ({messages.length})
@@ -94,8 +95,8 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
             onClick={() => setFilter('a2a')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'a2a'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             A2A ({messages.filter((m) => m.type === 'a2a').length})
@@ -104,8 +105,8 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
             onClick={() => setFilter('coord')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'coord'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Coord ({messages.filter((m) => m.type === 'coord').length})
@@ -114,8 +115,8 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
             onClick={() => setFilter('session')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'session'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Session ({messages.filter((m) => m.type === 'session').length})
@@ -123,9 +124,9 @@ export default function AgentMessagesWidget({ agentId, orgId }: AgentMessagesWid
         </div>
       </div>
 
-      <div className="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+      <div className="divide-y divide-border max-h-96 overflow-y-auto">
         {filteredMessages.length === 0 ? (
-          <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+          <div className="p-6 text-center text-muted-foreground">
             No {filter === 'all' ? '' : filter} messages
           </div>
         ) : (
@@ -142,15 +143,15 @@ function MessageItem({ message }: { message: any }) {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'a2a':
-        return '💬';
+        return MessageSquare;
       case 'coord':
-        return '🎯';
+        return Target;
       case 'session':
-        return '🔄';
+        return RefreshCw;
       case 'broadcast':
-        return '📢';
+        return Megaphone;
       default:
-        return '✉️';
+        return Mail;
     }
   };
 
@@ -170,42 +171,43 @@ function MessageItem({ message }: { message: any }) {
         text: 'text-orange-800 dark:text-orange-200',
       },
     };
-    const badge = badges[type] || { bg: 'bg-gray-100', text: 'text-gray-800' };
+    const badge = badges[type] || { bg: 'bg-muted', text: 'text-muted-foreground' };
     return (
       <span
-        className={`px-2 py-0.5 text-xs font-medium rounded ${badge.bg} ${badge.text}`}
+        className={`px-2 py-0.5 text-xs font-medium capitalize rounded ${badge.bg} ${badge.text}`}
       >
-        {type.toUpperCase()}
+        {type === 'a2a' ? 'A2A' : type}
       </span>
     );
   };
 
+  const TypeIcon = getTypeIcon(message.type);
   const isUnread = message.deliveryStatus !== 'read';
 
   return (
     <div
-      className={`p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
-        isUnread ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+      className={`p-4 hover:bg-muted/50 transition-colors ${
+        isUnread ? 'bg-primary/5' : ''
       }`}
     >
       <div className="flex items-start gap-3">
-        <div className="text-2xl">{getTypeIcon(message.type)}</div>
+        <TypeIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {getTypeBadge(message.type)}
-            <span className="text-sm font-medium text-gray-900 dark:text-white">
+            <span className="text-sm font-medium text-foreground">
               {message.fromName || message.from}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-muted-foreground">
               {new Date(message.timestamp).toLocaleString()}
             </span>
             {isUnread && (
-              <span className="w-2 h-2 bg-blue-600 rounded-full" title="Unread"></span>
+              <span className="w-2 h-2 bg-primary rounded-full" title="Unread"></span>
             )}
           </div>
 
           {message.type === 'a2a' && (
-            <div className="text-sm text-gray-700 dark:text-gray-300">
+            <div className="text-sm text-foreground/85">
               {typeof message.payload === 'string'
                 ? message.payload
                 : JSON.stringify(message.payload, null, 2)}
@@ -214,10 +216,10 @@ function MessageItem({ message }: { message: any }) {
 
           {message.type === 'coord' && (
             <div className="text-sm">
-              <span className="font-medium text-gray-900 dark:text-white">
+              <span className="font-medium text-foreground">
                 Action: {message.action}
               </span>
-              <div className="text-gray-700 dark:text-gray-300 mt-1">
+              <div className="text-foreground/85 mt-1">
                 {typeof message.payload === 'string'
                   ? message.payload
                   : JSON.stringify(message.payload, null, 2)}
@@ -227,10 +229,10 @@ function MessageItem({ message }: { message: any }) {
 
           {message.type === 'session' && (
             <div className="text-sm">
-              <span className="font-medium text-gray-900 dark:text-white">
+              <span className="font-medium text-foreground">
                 Session: {message.sessionId}
               </span>
-              <div className="text-gray-700 dark:text-gray-300 mt-1">
+              <div className="text-foreground/85 mt-1">
                 {typeof message.payload === 'string'
                   ? message.payload
                   : JSON.stringify(message.payload, null, 2)}

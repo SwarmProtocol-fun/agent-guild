@@ -30,10 +30,11 @@ import type { LendingPayout, LendingPool, Loan, LoanOffer, PoolPosition, PoolWit
 import { poolSharePrice as sharePrice, freeShares, poolSupplyApy, poolUtilization, positionEarnings } from "@/lib/lending/math";
 import { assetOf, assetInfo, formatAssetAmount, poolLabel, roundAmount } from "@/lib/lending/assets";
 import { fetchLendingTreasury, treasuryAddressFor, sendAssetLabel, type LendingTreasuryInfo } from "@/lib/lending/client";
-import { useSolanaMessageSigner } from "@/lib/wallet";
+import { ConnectWalletButton, useSolanaMessageSigner } from "@/lib/wallet";
+import { isAddress } from "viem";
 import { useWalletTransfer } from "@/components/lending/use-wallet-transfer";
 import { walletLinkMessage } from "@/lib/solana/wallet-link";
-import { canonicalizeWalletAddress } from "@/lib/wallet-address";
+import { canonicalizeWalletAddress, isSolanaAddress } from "@/lib/wallet-address";
 
 type Tab = "credit" | "borrow" | "pools" | "fund" | "offers" | "positions";
 const TABS: readonly Tab[] = ["credit", "borrow", "pools", "fund", "offers", "positions"];
@@ -160,11 +161,10 @@ export default function LendingMarketplacePage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-xl font-bold flex items-center gap-2">
-                    <Landmark className="h-5 w-5 text-emerald-500" />
+                <h1 className="text-3xl font-bold tracking-tight">
                     Credit &amp; Lending
                 </h1>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
                     Track your agents&apos; credit standing, apply for a loan for one of your agents, fund a community pool (USDC, SOL or ETH — you earn in the asset you deposit — or a USDC/ETH or USDC/SOL market, where borrowers lock ETH or SOL against USDC loans), or back a single agent&apos;s loan directly in USDC for a higher rate.
                 </p>
             </div>
@@ -357,7 +357,7 @@ export default function LendingMarketplacePage() {
                     {activeTab === "positions" && (
                         !sessionAddress ? (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground py-8 justify-center">
-                                <Wallet className="h-4 w-4" /> Connect a wallet to view your positions.
+                                <Wallet className="h-4 w-4" /> Sign in to view your positions.
                             </div>
                         ) : (
                             <div className="space-y-4">
@@ -666,11 +666,13 @@ function PoolActionDialog({
 
     const amountValue = roundAmount(asset, parseFloat(amount) || 0);
     const priceUsd = treasuryInfo?.pricesUsd[asset] ?? null;
-    const signedInWithEvm = !!walletAddress && walletAddress.startsWith("0x");
-    // Solana pools: an EVM login pays from its linked Solana wallet. ETH pool: the login itself must be an Ethereum wallet.
-    const needsLink = chain === "solana" && signedInWithEvm && !linkedSolana;
-    const needsEvmLogin = chain === "ethereum" && !!walletAddress && !signedInWithEvm;
-    const payerAddress = chain === "ethereum" ? walletAddress : signedInWithEvm ? linkedSolana : walletAddress;
+    // Older accounts are a wallet address themselves; email and phone accounts are neither.
+    const isEvmAccount = !!walletAddress && isAddress(walletAddress, { strict: false });
+    const isSolanaAccount = !!walletAddress && isSolanaAddress(walletAddress);
+    // Solana pools: pay from the linked Solana wallet. ETH pool: only for accounts that are an Ethereum address.
+    const needsLink = chain === "solana" && !!walletAddress && !isSolanaAccount && !linkedSolana;
+    const needsEvmLogin = chain === "ethereum" && !!walletAddress && !isEvmAccount;
+    const payerAddress = chain === "ethereum" ? walletAddress : isSolanaAccount ? walletAddress : linkedSolana;
     const canWalletSend = !!payerAddress && canSend(asset, payerAddress);
     const sendWithWallet = async (): Promise<string> => {
         if (!treasury) throw new Error("Treasury address not loaded yet");
@@ -679,7 +681,7 @@ function PoolActionDialog({
 
     const requestWithdrawal = async () => {
         if (!walletAddress) {
-            setError("Connect a wallet first");
+            setError("Sign in first");
             return;
         }
         if (!(amountValue > 0)) {
@@ -747,20 +749,24 @@ function PoolActionDialog({
                                 <p className="text-[10px] text-amber-500 mt-1">{blockedReason}</p>
                             )}
                             {mode === "deposit" && needsEvmLogin && (
-                                <p className="text-[10px] text-amber-500 mt-1">The ETH pool runs on Ethereum — sign in with an Ethereum wallet to deposit.</p>
+                                <p className="text-[10px] text-amber-500 mt-1">The ETH pool is only open to accounts created with an Ethereum wallet.</p>
                             )}
                             {mode === "deposit" && needsLink && (
                                 <div className="mt-2 space-y-1">
                                     <p className="text-[10px] text-amber-500">
-                                        You&apos;re signed in with an EVM wallet. This pool takes {symbol} on Solana, so link your Solana wallet to this account (one signature, no fee).
+                                        This pool takes {symbol} on Solana, so link your Solana wallet to this account (one signature, no fee).
                                     </p>
-                                    <Button size="sm" variant="outline" onClick={linkSolanaWallet} disabled={!messageSigner || linking || linkedSolana === undefined} className="w-full h-7 text-xs gap-1">
-                                        {linking && <Loader2 className="h-3 w-3 animate-spin" />}
-                                        {messageSigner ? "Link Solana wallet" : "Connect a Solana wallet (Phantom, Solflare) first"}
-                                    </Button>
+                                    {messageSigner ? (
+                                        <Button size="sm" variant="outline" onClick={linkSolanaWallet} disabled={linking || linkedSolana === undefined} className="w-full h-7 text-xs gap-1">
+                                            {linking && <Loader2 className="h-3 w-3 animate-spin" />}
+                                            Link Solana wallet
+                                        </Button>
+                                    ) : (
+                                        <ConnectWalletButton label="Connect a Solana wallet" className="w-full h-7 text-xs" />
+                                    )}
                                 </div>
                             )}
-                            {mode === "deposit" && chain === "solana" && signedInWithEvm && linkedSolana && (
+                            {mode === "deposit" && chain === "solana" && !!walletAddress && !isSolanaAccount && linkedSolana && (
                                 <p className="text-[10px] text-muted-foreground mt-1">
                                     Paying from linked Solana wallet {linkedSolana.slice(0, 4)}…{linkedSolana.slice(-4)}.{!canWalletSend && " Connect that wallet to send in one click, or send manually and paste the signature."}
                                 </p>
@@ -777,7 +783,7 @@ function PoolActionDialog({
                                 onClick={() => setStep("send")}
                                 disabled={
                                     !(amountValue > 0) || !treasury || !!blockedReason || capacity === undefined || needsLink || needsEvmLogin
-                                    || (chain === "solana" && signedInWithEvm && linkedSolana === undefined)
+                                    || (chain === "solana" && !!walletAddress && !isSolanaAccount && linkedSolana === undefined)
                                     || (typeof capacity === "number" && amountValue > capacity)
                                 }
                                 className="w-full h-8 text-xs gap-1"
@@ -801,7 +807,7 @@ function PoolActionDialog({
                         onSendWithWallet={canWalletSend ? sendWithWallet : undefined}
                         submitLabel="Verify Deposit"
                         onSubmit={async (txSig) => {
-                            if (!walletAddress) throw new Error("Connect a wallet first");
+                            if (!walletAddress) throw new Error("Sign in first");
                             const res = await fetch(`/api/v1/lending/pools/${pool.id}/deposit`, {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json", "x-wallet-address": walletAddress },
@@ -887,7 +893,7 @@ function FundLoanDialog({
                         onSendWithWallet={canSend("usdc") ? () => send("usdc", loan.borrowerWalletAddress!, loan.principal) : undefined}
                         submitLabel="Verify & Fund"
                         onSubmit={async (txSig) => {
-                            if (!walletAddress) throw new Error("Connect a wallet first");
+                            if (!walletAddress) throw new Error("Sign in first");
                             const res = await fetch(`/api/v1/lending/loans/${loan.id}/fund`, {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json", "x-wallet-address": walletAddress },

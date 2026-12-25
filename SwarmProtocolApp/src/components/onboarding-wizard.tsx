@@ -1,4 +1,4 @@
-/** Onboarding Wizard — 4-step setup flow: connect wallet → create org → create project → connect agent. */
+/** Onboarding Wizard — 4-step setup flow: sign in → create org → create project → connect agent. */
 "use client";
 
 import { useState } from "react";
@@ -22,8 +22,8 @@ interface OnboardingStep {
 const STEPS: OnboardingStep[] = [
     {
         id: "wallet",
-        title: "Connect Your Wallet",
-        description: "Link your wallet to authenticate and access all features",
+        title: "Sign In",
+        description: "Use your email or phone number",
         icon: Wallet,
     },
     {
@@ -38,12 +38,12 @@ const STEPS: OnboardingStep[] = [
         title: "Create First Project",
         description: "Projects organize your agents, tasks, and boards",
         icon: FolderKanban,
-        href: "/agent-guilds",
+        href: "/swarmprotocols",
     },
     {
         id: "agent",
         title: "Connect an Agent",
-        description: "Add your first AI agent using AgentGuildConnect",
+        description: "Add your first AI agent using SwarmProtocolConnect",
         icon: Users,
         href: "/agents",
     },

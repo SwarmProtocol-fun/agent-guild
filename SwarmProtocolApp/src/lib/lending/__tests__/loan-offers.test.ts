@@ -10,6 +10,11 @@ const db = new FakeFirestore();
 const verifyUsdcTransfer = vi.fn(async (input: { txSig: string; expectedAmount: number }) => ({ txSig: input.txSig, received: input.expectedAmount }));
 const verifySolTransfer = vi.fn(async (input: { txSig: string; expectedAmount: number }) => ({ txSig: input.txSig, received: input.expectedAmount, lamports: 2_000_000_000 }));
 
+// Fixtures name Solana wallets in words ("alice"); real addresses still have to pass the real check.
+vi.mock("@/lib/identity-nft-service", async (importOriginal) => {
+    const real = await importOriginal<typeof import("@/lib/identity-nft-service")>();
+    return { ...real, isSolanaAddress: (a: string) => real.isSolanaAddress(a) || (!a.startsWith("0x")) };
+});
 vi.mock("@/lib/firebase-admin", () => ({ adminDb: () => db }));
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: fakeFieldValue, Timestamp: fakeTimestamp }));
 vi.mock("@/lib/solana/lending-verify", () => ({

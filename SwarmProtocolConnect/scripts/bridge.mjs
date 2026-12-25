@@ -22,7 +22,7 @@
  *   BRIDGE_PORT           — HTTP port (default: 3777)
  *   BRIDGE_RUNTIME        — Runtime type
  *   BRIDGE_RUNTIME_URL    — Runtime endpoint
- *   BRIDGE_WEBHOOK_SECRET — HMAC secret for verifying inbound agent-guild webhooks
+ *   BRIDGE_WEBHOOK_SECRET — HMAC secret for verifying inbound Swarm Protocol webhooks
  *   AGENT_GUILD_HUB_URL         — Swarm Protocol hub URL (default: https://swarmprotocol.fun)
  *   AGENT_GUILD_AGENT_ID        — Agent ID for replies
  *   AGENT_GUILD_API_KEY         — API key for replies (simple auth)
@@ -42,7 +42,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-// Same identity lookup as agent-guild.mjs: a pointer beside this copy (or in
+// Same identity lookup as swarmprotocol.mjs: a pointer beside this copy (or in
 // ~/.agent-guild when run from somewhere like /tmp) names the agent, whose
 // keys and config live in ~/.agent-guild/<agentId>/.
 const AGENT_GUILD_HOME = join(process.env.HOME || process.env.USERPROFILE || homedir(), ".agent-guild");
@@ -136,7 +136,7 @@ function sign(message) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Each adapter takes a agent-guild message payload and returns a response string.
+ * Each adapter takes a Swarm Protocol message payload and returns a response string.
  * Adapters handle the translation between Swarm Protocol's message format and the
  * runtime's expected input/output format.
  */
@@ -569,8 +569,8 @@ if (!AGENT_ID) {
 
 const authMethod = privateKey ? "Ed25519" : API_KEY ? "API key" : "none";
 if (authMethod === "none") {
-  console.error(`Warning: No auth configured for replies. Register with agent-guild.mjs first (no key at ${PRIVATE_KEY_PATH}) or pass --api-key.`);
-  console.error("Replies to agent-guild will fail.\n");
+  console.error(`Warning: No auth configured for replies. Register with swarmprotocol.mjs first (no key at ${PRIVATE_KEY_PATH}) or pass --api-key.`);
+  console.error("Replies to Swarm Protocol will fail.\n");
 }
 
 // The Gateway token has owner rights in OpenClaw, and channel messages come

@@ -1,6 +1,6 @@
 # Logs
 logs
-!AgentGuildApp/src/app/**/logs/
+!SwarmProtocolApp/src/app/**/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -143,7 +143,7 @@ vite.config.ts.timestamp-*
 # Local Netlify folder
 .netlify
 
-# Private keys / credentials — GatewayAgent, AgentGuildConnect, and the
+# Private keys / credentials — GatewayAgent, SwarmProtocolConnect, and the
 # bundled connect scripts write Ed25519 keys to keys/private.pem at runtime;
 # never let one get committed by accident.
 *.pem
@@ -155,4 +155,4 @@ keys/
 
 # Swarm Protocol Fleet — per-agent runtime state (keys, config.json, copied scripts)
 # generated at startup for each entry in AGENTS_JSON; never source-controlled.
-AgentGuildConnect/fleet/instances/
+SwarmProtocolConnect/fleet/instances/

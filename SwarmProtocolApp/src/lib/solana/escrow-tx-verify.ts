@@ -16,7 +16,7 @@ import { Connection, type ParsedInstruction, type PartiallyDecodedInstruction } 
 import bs58 from "bs58";
 import { AGENT_GUILD_PROGRAM_ID, SOLANA_RPC_URL } from "@/lib/solana/client";
 
-/** Discriminators and account order from idl/agent_guild.json. */
+/** Discriminators and account order from idl/swarmprotocol.json. */
 const INSTRUCTIONS = {
   approve_delivery: { discriminator: [28, 233, 51, 115, 33, 220, 41, 28], taskAccountIndex: 1, signerIndex: 0 },
   resolve_dispute: { discriminator: [231, 6, 202, 6, 96, 103, 12, 230], taskAccountIndex: 2, signerIndex: 0 },

@@ -19,6 +19,7 @@ import { getCronJobs } from "@/lib/cron";
 import { getLatestVitals } from "@/lib/vitals";
 import { DiagnosticCard } from "@/components/diagnostic-card";
 import type { DiagnosticRun } from "@/lib/diagnostics";
+import { PageHeader } from "@/components/page-header";
 
 // ═══════════════════════════════════════════════════════════════
 // Health Check Types
@@ -38,7 +39,7 @@ interface HealthCheck {
 
 const STATUS_CONFIG: Record<CheckStatus, { label: string; color: string; icon: typeof CheckCircle; bg: string }> = {
     healthy: { label: "Healthy", color: "text-emerald-400", icon: CheckCircle, bg: "bg-emerald-500/10" },
-    warning: { label: "Warning", color: "text-amber-400", icon: AlertTriangle, bg: "bg-amber-500/10" },
+    warning: { label: "Warning", color: "text-yellow-700 dark:text-yellow-400", icon: AlertTriangle, bg: "bg-yellow-500/10" },
     critical: { label: "Critical", color: "text-red-400", icon: XCircle, bg: "bg-red-500/10" },
     unchecked: { label: "Pending", color: "text-zinc-400", icon: Clock, bg: "bg-zinc-500/10" },
 };
@@ -199,11 +200,11 @@ async function checkAuth(walletAddress: string | undefined): Promise<HealthCheck
     };
     if (walletAddress) {
         base.status = "healthy";
-        base.detail = `Wallet connected: ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`;
+        base.detail = `Signed in: ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`;
     } else {
         base.status = "critical";
-        base.detail = "No wallet connected — authentication unavailable";
-        base.fixAction = "Connect your wallet to authenticate";
+        base.detail = "Not signed in";
+        base.fixAction = "Sign in to authenticate";
     }
     return base;
 }
@@ -357,43 +358,30 @@ export default function DoctorPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <Stethoscope className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to run diagnostics</p>
+                <p>Sign in to run diagnostics</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-[900px] mx-auto px-4 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
-                            <Stethoscope className="h-6 w-6 text-cyan-500" />
-                        </div>
-                        System Health
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Run diagnostics and check system status
-                    </p>
-                </div>
-                <div className="flex items-center gap-3">
-                    {lastRun && (
-                        <span className="text-[10px] text-muted-foreground">
-                            Last checked {lastRun.toLocaleTimeString()} · refreshes every 60s
-                        </span>
-                    )}
-                    <Button
-                        onClick={runChecks}
-                        disabled={running}
-                        size="sm"
-                        className="gap-1.5 bg-cyan-500 hover:bg-cyan-600 text-white"
-                    >
-                        {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                        {running ? "Running..." : "Run Diagnostics"}
-                    </Button>
-                </div>
-            </div>
+            <PageHeader title="Health" description="Check that services, agents and scheduled jobs are working.">
+                  {lastRun && (
+                      <span className="text-[10px] text-muted-foreground">
+                          Last checked {lastRun.toLocaleTimeString()} · refreshes every 60s
+                      </span>
+                  )}
+                  <Button
+                      onClick={runChecks}
+                      disabled={running}
+                      size="sm"
+                      className="gap-1.5 bg-primary hover:bg-primary/85 text-primary-foreground"
+                  >
+                      {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                      {running ? "Running..." : "Run Diagnostics"}
+                  </Button>
+            </PageHeader>
 
             {checks.length === 0 ? (
                 <Card className="p-12 bg-card/80 border-border text-center">
@@ -407,22 +395,22 @@ export default function DoctorPage() {
                     <div className="grid grid-cols-3 gap-3 mb-6">
                         <Card className="p-3 bg-card/80 border-border text-center">
                             <div className="text-2xl font-bold text-emerald-400">{healthy}</div>
-                            <div className="text-[10px] text-muted-foreground uppercase">Healthy</div>
+                            <div className="text-[11px] text-muted-foreground">Healthy</div>
                         </Card>
                         <Card className="p-3 bg-card/80 border-border text-center">
-                            <div className="text-2xl font-bold text-amber-400">{warnings}</div>
-                            <div className="text-[10px] text-muted-foreground uppercase">Warnings</div>
+                            <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">{warnings}</div>
+                            <div className="text-[11px] text-muted-foreground">Warnings</div>
                         </Card>
                         <Card className="p-3 bg-card/80 border-border text-center">
                             <div className="text-2xl font-bold text-red-400">{critical}</div>
-                            <div className="text-[10px] text-muted-foreground uppercase">Critical</div>
+                            <div className="text-[11px] text-muted-foreground">Critical</div>
                         </Card>
                     </div>
 
                     {/* Check results by category */}
                     {Array.from(categories.entries()).map(([category, items]) => (
                         <div key={category} className="mb-4">
-                            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{category}</h3>
+                            <h3 className="text-xs font-semibold text-muted-foreground mb-2">{category}</h3>
                             <div className="space-y-1.5">
                                 {items.map((check) => {
                                     const cfg = STATUS_CONFIG[check.status];

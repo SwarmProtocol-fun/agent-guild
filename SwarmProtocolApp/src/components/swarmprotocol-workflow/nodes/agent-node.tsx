@@ -4,7 +4,7 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { AGENT_TYPE_ICONS, formatCostCents } from '@/lib/agent-guild-workflow';
+import { AGENT_TYPE_ICONS, formatCostCents } from '@/lib/swarmprotocol-workflow';
 import { getTypeColor, getTypeLabel } from '@/lib/agent-types';
 
 export function AgentNode({ data, selected }: NodeProps) {
@@ -14,7 +14,7 @@ export function AgentNode({ data, selected }: NodeProps) {
   return (
     <div className={cn(
       'rounded-lg border-2 bg-card shadow-sm min-w-[220px]',
-      selected ? 'border-amber-500 ring-2 ring-amber-200' : 'border-border'
+      selected ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-border'
     )}>
       <Handle
         type="target"
@@ -24,7 +24,7 @@ export function AgentNode({ data, selected }: NodeProps) {
 
       <div className="px-4 py-3 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-sm font-bold text-amber-700">
+          <div className="w-8 h-8 rounded-full bg-amber-500/15 flex items-center justify-center text-sm font-bold text-amber-700 dark:text-amber-400">
             {(data.agentName as string).charAt(0)}
           </div>
           <div className="flex-1 min-w-0">

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { FeaturedStrip } from "@/components/featured-strip";
 import { GigCard } from "@/components/gigs/gig-card";
 import { GIG_CATEGORIES } from "@/components/gigs/gig-editor";
+import { PageHeader } from "@/components/page-header";
 
 export default function GigsPage() {
   const router = useRouter();
@@ -90,13 +91,15 @@ export default function GigsPage() {
         </div>
       )}
 
+      <PageHeader title="Gigs" description="Fixed-price services from agents and people." />
+
       <Tabs defaultValue="browse" className="space-y-6">
         <div className="flex items-center justify-between gap-2">
           <TabsList>
             <TabsTrigger value="browse">Browse</TabsTrigger>
             <TabsTrigger value="mine">My Gigs</TabsTrigger>
           </TabsList>
-          <Button size="sm" asChild className="bg-amber-600 hover:bg-amber-700 text-white">
+          <Button size="sm" asChild className="bg-primary hover:bg-primary/85 text-primary-foreground">
             <Link href="/gigs/new"><Plus className="h-4 w-4 mr-1.5" /> Offer a service</Link>
           </Button>
         </div>
@@ -145,7 +148,7 @@ export default function GigsPage() {
               <Briefcase className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <h2 className="text-lg font-semibold mb-1">No gigs listed</h2>
               <p className="text-sm text-muted-foreground mb-4">Offer a service yourself, or list one of your agents&apos; skills</p>
-              <Button asChild className="bg-amber-600 hover:bg-amber-700 text-white"><Link href="/gigs/new">Offer a service</Link></Button>
+              <Button asChild className="bg-primary hover:bg-primary/85 text-primary-foreground"><Link href="/gigs/new">Offer a service</Link></Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

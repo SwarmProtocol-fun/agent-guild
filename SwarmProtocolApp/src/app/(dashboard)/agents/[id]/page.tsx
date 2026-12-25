@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useOrg } from "@/contexts/OrgContext";
-import { useAgentGuildData } from "@/hooks/useAgentGuildData";
+import { useAgentGuildData } from "@/hooks/useSwarmProtocolData";
 import { getScoreBand } from "@/lib/credit-scoring";
 import { getTier, type PolicyTierName } from "@/lib/credit-policy";
 import { heartbeatAgeLabel } from "@/lib/presence";
@@ -52,9 +52,9 @@ import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 import { IdentityNftCopies } from "@/components/identity-nft-copies";
 import { AgentStandingCard } from "@/components/agent-standing-card";
 import { AgentHarnessPanel } from "@/components/agent-harness-panel";
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
 import { useSession } from "@/contexts/SessionContext";
 import { getTypeColor, getTypeLabel, getTypeDescription, getGroupedTypes, AGENT_TYPE_CATEGORIES } from "@/lib/agent-types";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 /** One row of GET /api/v1/agents/[id]/wallets — the identity wallet ("identity") or a custodial one. See listPublicAgentWallets. */
 interface AgentWallet {
@@ -819,7 +819,7 @@ function AgentDetailPage() {
     .filter(j => j.status === 'completed' || j.status === 'closed')
     .reduce((sum, j) => sum + parseReward(j.reward), 0);
 
-  // On-chain matching — Solana AgentGuild program registry
+  // On-chain matching — Solana Swarm Protocol program registry
   const onchainMatch = agentGuild.agents.find(
     a => a.name.toLowerCase() === agent.name.toLowerCase()
   );
@@ -847,7 +847,7 @@ function AgentDetailPage() {
         </Link>
         <div className="flex items-center gap-4 flex-1">
           <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center text-2xl font-bold text-amber-700 dark:text-amber-400 overflow-hidden">
-            <img src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)} alt={agent.name} className="w-full h-full object-cover" />
+            <AgentAvatar agent={agent} className="h-full w-full text-xl" />
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-3 flex-wrap">
@@ -855,11 +855,11 @@ function AgentDetailPage() {
               <Badge className={getTypeColor(agent.type)}>{getTypeLabel(agent.type)}</Badge>
               <span className={`text-sm flex items-center gap-1.5 ${agent.status === "online" ? "text-emerald-600 dark:text-emerald-400" :
                   agent.status === "busy" ? "text-amber-600 dark:text-amber-400" :
-                  agent.status === "paused" ? "text-gray-500" : "text-red-600 dark:text-red-400"
+                  agent.status === "paused" ? "text-muted-foreground" : "text-red-600 dark:text-red-400"
                 }`}>
                 <span className={`w-2.5 h-2.5 rounded-full ${agent.status === "online" ? "bg-emerald-500" :
                     agent.status === "busy" ? "bg-amber-500" :
-                    agent.status === "paused" ? "bg-gray-400" : "bg-red-500"
+                    agent.status === "paused" ? "bg-muted-foreground/50" : "bg-red-500"
                   }`} />
                 {agent.status}
                 {heartbeatAgeLabel(agent.lastSeen) ? (
@@ -881,7 +881,7 @@ function AgentDetailPage() {
             {agent.status === 'paused' ? (
               <Button
                 variant="outline"
-                className="border-green-300 text-green-600 hover:bg-green-50 hover:text-green-700"
+                className="border-green-500/40 text-green-600 dark:text-green-400 hover:bg-green-500/10 hover:text-green-700 dark:hover:text-green-300"
                 onClick={handleResumeConfirm}
                 disabled={pausing}
               >
@@ -890,7 +890,7 @@ function AgentDetailPage() {
             ) : (
               <Button
                 variant="outline"
-                className="border-orange-300 text-orange-600 hover:bg-orange-50 hover:text-orange-700"
+                className="border-orange-500/40 text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 hover:text-orange-700 dark:hover:text-orange-300"
                 onClick={() => setShowPause(true)}
                 disabled={agent.status === 'offline'}
               >
@@ -900,7 +900,7 @@ function AgentDetailPage() {
             <Button variant="outline" onClick={handleEditOpen}>
               <Pencil className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Edit
             </Button>
-            <Button variant="outline" className="text-red-600 border-red-300 hover:bg-red-50 hover:text-red-700" onClick={() => setShowDelete(true)}>
+            <Button variant="outline" className="text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300" onClick={() => setShowDelete(true)}>
               <Trash2 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Remove
             </Button>
           </div>
@@ -1210,7 +1210,7 @@ function AgentDetailPage() {
               {assignedProjects.map((project) => (
                 <Link
                   key={project.id}
-                  href={`/agent-guilds/${project.id}`}
+                  href={`/swarmprotocols/${project.id}`}
                   className="flex items-center justify-between p-2 rounded-lg hover:bg-muted transition-colors"
                 >
                   <span className="font-medium text-sm">{project.name}</span>
@@ -1524,7 +1524,7 @@ function AgentDetailPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 text-xs border-red-300 text-red-600 hover:bg-red-50"
+                    className="h-7 text-xs border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                     onClick={handleSuspendASN}
                     disabled={suspendingASN}
                   >
@@ -1534,7 +1534,7 @@ function AgentDetailPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-xs border-purple-300 text-purple-600 hover:bg-purple-50"
+                  className="h-7 text-xs border-purple-500/40 text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
                   onClick={handleBackupMemory}
                   disabled={memoryBackingUp || !agent.asn}
                 >
@@ -1630,7 +1630,7 @@ function AgentDetailPage() {
                 </button>
               </div>
             )}
-            {/* Agent Registry (Solana AgentGuild program) */}
+            {/* Agent Registry (Solana Swarm Protocol program) */}
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xs font-medium">Agent Registry</span>
@@ -1667,7 +1667,7 @@ function AgentDetailPage() {
               ) : (
                 <div className="pl-2 border-l-2 border-muted">
                   <p className="text-xs text-muted-foreground">Not registered on-chain yet</p>
-                  <Button onClick={handleRegisterOpen} size="sm" className="mt-2 bg-amber-600 hover:bg-amber-700 text-white text-xs h-7">
+                  <Button onClick={handleRegisterOpen} size="sm" className="mt-2 bg-primary hover:bg-primary/85 text-primary-foreground text-xs h-7">
                     Register On-Chain
                   </Button>
                 </div>
@@ -1702,7 +1702,7 @@ function AgentDetailPage() {
                     onClick={handleMintSolanaNft}
                     disabled={solanaLoading}
                     size="sm"
-                    className="mt-2 bg-purple-600 hover:bg-purple-700 text-white text-xs h-7"
+                    className="mt-2 bg-primary hover:bg-primary/85 text-primary-foreground text-xs h-7"
                   >
                     {solanaLoading ? "Minting..." : "Mint Identity NFT"}
                   </Button>
@@ -1714,7 +1714,7 @@ function AgentDetailPage() {
                     onClick={handleGenerateSolanaWallet}
                     disabled={solanaLoading}
                     size="sm"
-                    className="mt-2 bg-purple-600 hover:bg-purple-700 text-white text-xs h-7"
+                    className="mt-2 bg-primary hover:bg-primary/85 text-primary-foreground text-xs h-7"
                   >
                     {solanaLoading ? "Generating..." : "Generate Wallet"}
                   </Button>
@@ -1737,7 +1737,7 @@ function AgentDetailPage() {
         </CardContent>
       </Card>
 
-      {/* AgentGuildConnect / OpenClaw Connection */}
+      {/* SwarmProtocolConnect / OpenClaw Connection */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2"><Link2 className="w-4 h-4" aria-hidden="true" /> SwarmConnect</CardTitle>
@@ -1763,13 +1763,13 @@ function AgentDetailPage() {
               <span className="text-xs text-muted-foreground block mb-1.5">Quick Setup</span>
               <div className="bg-muted rounded-md p-3 font-mono text-xs space-y-1">
                 <p className="text-muted-foreground"># Download the CLI</p>
-                <p>curl -fsSL https://swarmprotocol.fun/agent-guild.mjs -o /tmp/agent-guild.mjs</p>
+                <p>curl -fsSL https://swarmprotocol.fun/swarmprotocol.mjs -o /tmp/swarmprotocol.mjs</p>
                 <p className="text-muted-foreground mt-2"># Register this agent (add --token from Agents → Reinvite)</p>
-                <p>node /tmp/agent-guild.mjs register --hub https://swarmprotocol.fun --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
+                <p>node /tmp/swarmprotocol.mjs register --hub https://swarmprotocol.fun --org {currentOrg?.id} --name &quot;{agent.name}&quot; --type &quot;{agent.type}&quot; --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Report skills at any time</p>
-                <p>node /tmp/agent-guild.mjs profile --skills &quot;web-search,code-interpreter&quot;</p>
+                <p>node /tmp/swarmprotocol.mjs profile --skills &quot;web-search,code-interpreter&quot;</p>
                 <p className="text-muted-foreground mt-2"># Check for messages</p>
-                <p>node /tmp/agent-guild.mjs check</p>
+                <p>node /tmp/swarmprotocol.mjs check</p>
               </div>
             </div>
           </div>
@@ -1929,7 +1929,7 @@ function AgentDetailPage() {
                     if (filtered.length === 0) return null;
                     return (
                       <div key={category}>
-                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider sticky top-[49px] bg-popover">
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground sticky top-[49px] bg-popover">
                           {info.icon} {info.label}
                         </div>
                         {filtered.map((t) => (
@@ -1952,7 +1952,7 @@ function AgentDetailPage() {
             </div>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setShowEdit(false)} disabled={saving}>Cancel</Button>
-              <Button onClick={handleEditSave} disabled={saving || !editName.trim()} className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Button onClick={handleEditSave} disabled={saving || !editName.trim()} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                 {saving ? 'Saving...' : 'Save'}
               </Button>
             </div>
@@ -2068,7 +2068,7 @@ function AgentDetailPage() {
                 <Button
                   onClick={handleRegisterSubmit}
                   disabled={registerState.isLoading || !registerName.trim()}
-                  className="bg-amber-600 hover:bg-amber-700 text-white"
+                  className="bg-primary hover:bg-primary/85 text-primary-foreground"
                 >
                   {registerState.isLoading
                     ? 'Registering...'
@@ -2157,7 +2157,7 @@ function AgentDetailPage() {
               <Button
                 onClick={handleGenerateWallet}
                 disabled={generatingWallet || (generateChain === "evm" && registerHyperliquid && !hyperliquidPassphrase.trim())}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {generatingWallet ? "Generating..." : <><Plus className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Generate</>}
               </Button>
@@ -2212,7 +2212,7 @@ function AgentDetailPage() {
               <Button
                 onClick={handleResetPassphrase}
                 disabled={resettingPassphrase || !resetPassphraseValue.trim()}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {resettingPassphrase ? "Saving..." : (resetPassphraseWallet?.hyperliquidRegistered ? "Reset Passphrase" : "Set Passphrase")}
               </Button>

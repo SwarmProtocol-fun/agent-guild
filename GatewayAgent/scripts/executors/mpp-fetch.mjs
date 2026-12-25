@@ -3,7 +3,7 @@
  * resource on the agent's own behalf: request → 402 challenge → pay (only if
  * within the task's spend cap) → retry → response, in one task. MPP
  * (https://mpp.dev) is Stripe/Tempo's open standard for inline HTTP
- * payments — see mods/tempo-settlement's GET /paid/ping in AgentGuildApp for
+ * payments — see mods/tempo-settlement's GET /paid/ping in SwarmProtocolApp for
  * the server side of the same protocol.
  *
  * Not a base dependency — gateway-agent is deliberately zero-dependency (see

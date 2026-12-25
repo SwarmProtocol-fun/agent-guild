@@ -167,7 +167,7 @@ export function JobDispatchForm({ orgId, open, onOpenChange, onDispatched }: Job
           <Button
             onClick={handleSubmit}
             disabled={submitting}
-            className="bg-teal-500 hover:bg-teal-600 text-black"
+            className="bg-primary hover:bg-primary/85 text-primary-foreground"
           >
             {submitting ? (
               <>

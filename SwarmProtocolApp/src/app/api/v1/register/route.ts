@@ -66,7 +66,7 @@ function deriveAgentAddress(publicKeyPem: string): string {
     return solanaAddressFromEd25519Pem(publicKeyPem);
 }
 
-/** Platform-sponsored on-chain registration (Solana AgentGuild program) */
+/** Platform-sponsored on-chain registration (Solana Swarm Protocol program) */
 async function registerOnChain(
     agentName: string,
     asn: string,

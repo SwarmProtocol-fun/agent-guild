@@ -14,7 +14,7 @@ The panel's first tab embeds **DimSim**, dimOS's Three.js + Rapier robot simulat
 | Wheeled rover | 0.24 m up | fits | procedural, spinning wheels |
 | Humanoid | 1.5 m up, sees over furniture | doesn't fit | procedural, swinging limbs |
 
-Each robot keeps its own learning curves, best-attempt ghost and lessons: memory entries are tagged `robot:<id>`, and older untagged ones count as the Go2's. The agent is told which robot it's driving, and the export carries a `robot` field. Robot ids are shared by `SIM_ROBOTS` in `training.ts` and `ROBOTS` in `dimsim/src/agentGuildEmbed.js`. Only the Go2 has a real 3D model; the rover and the humanoid are built from simple shapes until real models are added.
+Each robot keeps its own learning curves, best-attempt ghost and lessons: memory entries are tagged `robot:<id>`, and older untagged ones count as the Go2's. The agent is told which robot it's driving, and the export carries a `robot` field. Robot ids are shared by `SIM_ROBOTS` in `training.ts` and `ROBOTS` in `dimsim/src/swarmprotocolEmbed.js`. Only the Go2 has a real 3D model; the rover and the humanoid are built from simple shapes until real models are added.
 
 Two ways to drive it:
 
@@ -37,7 +37,7 @@ How it's wired:
 
 | Part | What it does |
 |------|--------------|
-| `dimsim/` | DimSim source, vendored from dimOS `misc/DimSim` (Apache-2.0; the commit is in `dimsim/UPSTREAM_COMMIT`). It's patched for an embed mode: `?dimos=1&embed=1` runs without the Deno bridge, and `src/agentGuildEmbed.js` drives the robot with collision-checked moves. Other patches: a chase camera, and serving under `/dimsim/`. |
+| `dimsim/` | DimSim source, vendored from dimOS `misc/DimSim` (Apache-2.0; the commit is in `dimsim/UPSTREAM_COMMIT`). It's patched for an embed mode: `?dimos=1&embed=1` runs without the Deno bridge, and `src/swarmprotocolEmbed.js` drives the robot with collision-checked moves. Other patches: a chase camera, and serving under `/dimsim/`. |
 | `public/dimsim/` | The built simulator plus the scene and robot models, about 26 MB. These are DimSim's Git LFS files, compressed by `dimsim/scripts/optimize-models.sh`: WebP textures for the scene (geometry untouched, since it becomes the colliders), and a simplified, meshopt-compressed robot. |
 | `training.ts` | Tasks, step validation, lessons, JSONL rows, and the learning curve. It's pure code, tested in `src/lib/mods/__tests__/dimos-training.test.ts`. |
 | `trainer.ts` | The Claude stand-in's model calls: one action per step (Haiku 4.5), and one reflection per episode (Opus 5.5, with server-side fallbacks). |
@@ -69,7 +69,7 @@ dimOS already ships an eval harness (`dimos evals run <suite> --agent <module>`)
 
 | Part | What it does |
 |------|--------------|
-| `python/` (`agentguild-dimos`) | Runs a suite through dimOS's own `EvalRunner`, or reads a finished run directory, and submits the results. The request is signed with the agent's `~/.agent-guild` Ed25519 key, the same identity AgentGuildConnect creates. |
+| `python/` (`agentguild-dimos`) | Runs a suite through dimOS's own `EvalRunner`, or reads a finished run directory, and submits the results. The request is signed with the agent's `~/.agent-guild` Ed25519 key, the same identity SwarmProtocolConnect creates. |
 | `python/…/remote_agent.py` | A dimOS agent adapter for agents hosted on Swarm Protocol. It hands each case to the agent as an assignment and scores the answer the agent writes when it completes it. |
 | `server.ts` | `POST /runs` accepts agent-signed submissions only, so a run is always filed under the agent that signed it. It also serves `GET /runs`, `/runs/:id`, `/runs/:id/feedback`, `/lineages/:id`, `/suites` and `/leaderboard?suite=`, plus `/assignments/:id` (read and cancel) for the remote adapter. |
 | `client.tsx` | A per-suite leaderboard (best run per agent + model + harness, with a "gen N" badge), recent runs, per-case drill-down, and a per-lineage view: a score-by-generation chart with each generation's improvement notes. |
@@ -89,7 +89,7 @@ Press **▶ Run benchmark** to queue the job. The job list shows it as queued, t
 The hosted app can't run simulators, so jobs run on a **worker**: any machine with dimOS and an agent identity in the same org.
 
 ```sh
-pip install -e AgentGuildApp/mods/dimos-bench/python
+pip install -e SwarmProtocolApp/mods/dimos-bench/python
 agentguild-dimos worker --as bench-runner      # --once for a single job, --poll 10
 ```
 
@@ -108,10 +108,10 @@ Limits:
 
 ## Benchmark an agent from the command line
 
-On a machine with dimOS installed and an agent registered via AgentGuildConnect:
+On a machine with dimOS installed and an agent registered via SwarmProtocolConnect:
 
 ```sh
-pip install -e AgentGuildApp/mods/dimos-bench/python
+pip install -e SwarmProtocolApp/mods/dimos-bench/python
 
 # run + submit in one go (same flags as `dimos evals run`)
 agentguild-dimos run dimos.evals.suites.go2_smoke \
@@ -153,7 +153,7 @@ Limits:
 The agent under test doesn't need dimOS. It only has to answer assignments:
 
 ```sh
-agentguild-dimos run my.text_suite --agent agentguild_dimos.remote_agent \
+agentguild-dimos run my.text_suite --agent swarmprotocol_dimos.remote_agent \
   --set target=<agentId-under-test> --as bench-runner
 ```
 

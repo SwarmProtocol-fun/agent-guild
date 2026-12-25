@@ -8,9 +8,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
 import pytest
 
-from agentguild_dimos import identity
-from agentguild_dimos.cli import main
-from agentguild_dimos.report import build_submission
+from swarmprotocol_dimos import identity
+from swarmprotocol_dimos.cli import main
+from swarmprotocol_dimos.report import build_submission
 
 
 def make_identity(home: Path, agent_id: str, name: str, org: str = "org1") -> Ed25519PrivateKey:
@@ -106,7 +106,7 @@ def test_cli_reports_bad_run_dir(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 
 def test_harness_sha_tracks_code_not_location(tmp_path: Path) -> None:
-    from agentguild_dimos.lineage import harness_sha
+    from swarmprotocol_dimos.lineage import harness_sha
 
     for name in ("a", "b"):
         (tmp_path / name / "__pycache__").mkdir(parents=True)
@@ -135,7 +135,7 @@ def test_submit_as_next_generation(tmp_path: Path, capsys: pytest.CaptureFixture
 def test_feedback_and_lineage_commands(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from agentguild_dimos import hub
+    from swarmprotocol_dimos import hub
 
     make_identity(tmp_path, "agentA", "alpha")
     monkeypatch.setattr(identity, "AGENT_GUILD_HOME", tmp_path)

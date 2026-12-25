@@ -6,7 +6,7 @@ Swarm Protocol is a workspace (the "editor"); mods are packages you add on top �
 
 ## Install a mod
 
-Drop the folder into `AgentGuildApp/mods/` and restart `npm run dev` (or run `npm run mods:sync`). `npm run build` runs the same sync and **fails on any invalid mod**.
+Drop the folder into `SwarmProtocolApp/mods/` and restart `npm run dev` (or run `npm run mods:sync`). `npm run build` runs the same sync and **fails on any invalid mod**.
 
 > Mods are bundled at build time (Next.js), so installing = add folder + rebuild, not a hot plug at runtime.
 
@@ -14,7 +14,7 @@ Drop the folder into `AgentGuildApp/mods/` and restart `npm run dev` (or run `np
 
 ```
 mods/my-mod/
-  agent-guild.mod.json   manifest
+  swarmprotocol.mod.json   manifest
   server.ts        optional — routes, event handlers, setup
   client.tsx       optional — UI panels
 ```
@@ -42,7 +42,7 @@ mods/my-mod/
 | **Events** | `server.ts` → `events` | Subscribe to core events. Needs `events:subscribe`. Today: `auth.login`. Mods can add events via `AgentGuildEventMap` declaration merging and emit them with `ctx.emit` (needs `events:emit`). |
 | **Setup** | `server.ts` → `setup(ctx)` | Runs once on first load. |
 
-See `AgentGuildApp/mods/opengym/` for a small working example.
+See `SwarmProtocolApp/mods/opengym/` for a small working example.
 
 ## Trust model — read this
 
@@ -58,4 +58,4 @@ Per-mod persistent storage, agent-skill registration, themes as mods, and third-
 
 ## Relationship to marketplace "mods"
 
-`docs/creating-mods.md` describes *marketplace listings* (behavioral prompt modifiers with a `ModManifest` of tools/workflows). Those are data records for the marketplace; **runtime mods** (this document) are code packages with a `agent-guild.mod.json`. Bundled mods listed in the Market (`SKILL_REGISTRY`) only answer for organizations that installed them; routes marked `public` stay open.
+`docs/creating-mods.md` describes *marketplace listings* (behavioral prompt modifiers with a `ModManifest` of tools/workflows). Those are data records for the marketplace; **runtime mods** (this document) are code packages with a `swarmprotocol.mod.json`. Bundled mods listed in the Market (`SKILL_REGISTRY`) only answer for organizations that installed them; routes marked `public` stay open.

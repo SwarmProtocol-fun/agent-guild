@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-const medals = ["🥇", "🥈", "🥉"];
+import { Glyph } from "@/components/glyph";
 
 interface AgentPerformance {
   agentId: string;
@@ -30,10 +30,10 @@ export function Leaderboard({ agents: rawAgents, currency = "$", limit = 6, comp
     <Card>
       <CardHeader className={cn("flex flex-row items-center justify-between", compact && "pb-3")}>
         <CardTitle className={cn(compact ? "text-lg" : "text-xl")}>
-          🏆 Top Agents
+          Top agents
         </CardTitle>
         <Badge className="bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 text-xs">
-          By P&L
+          By value
         </Badge>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -50,7 +50,7 @@ export function Leaderboard({ agents: rawAgents, currency = "$", limit = 6, comp
               )}
             >
               <span className="text-lg w-7 text-center flex-shrink-0">
-                {i < 3 ? medals[i] : <span className="text-sm text-muted-foreground font-medium">#{i + 1}</span>}
+                <span className="text-sm font-medium tabular-nums text-muted-foreground">{i + 1}</span>
               </span>
 
               <div className="flex-1 min-w-0">

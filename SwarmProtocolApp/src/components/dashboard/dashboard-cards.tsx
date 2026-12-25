@@ -11,6 +11,7 @@ import DecryptedText from "@/components/reactbits/DecryptedText";
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import type { Task, Agent, Job } from "@/lib/firestore";
 import { EVENT_TYPE_CONFIG, type ActivityEvent } from "@/lib/activity";
+import { Glyph } from "@/components/glyph";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -87,12 +88,12 @@ export function DashboardCard({
     <SpotlightCard className={`p-0 glass-card-enhanced h-full overflow-hidden rounded-xl ${className}`}>
       <CardHeader className="flex flex-row items-center gap-2 px-4 pt-3 pb-1.5">
         <CardTitle className="text-sm">
-          <span aria-hidden="true">{icon}</span>{" "}
+          <Glyph icon={icon} className="mr-1.5 text-muted-foreground" />
           <DecryptedText text={title} speed={30} maxIterations={6} animateOn="view" sequential className="text-sm font-semibold" encryptedClassName="text-sm font-semibold text-amber-500/40" />
         </CardTitle>
         {href && (
-          <Link href={href} className="text-xs ml-auto">
-            <ShinyText text="View all →" speed={3} color="#6d4fa0" shineColor="#7221FA" className="text-xs" />
+          <Link href={href} className="ml-auto text-xs text-muted-foreground hover:text-foreground transition-colors">
+            View all →
           </Link>
         )}
       </CardHeader>
@@ -261,7 +262,7 @@ export function RecentJobsCard({ jobs }: { jobs: Job[] }) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">{job.title}</p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {job.reward && <span>{job.reward} · </span>}
+                  {job.reward && <span>{/^[\d.,]+$/.test(job.reward) ? `$${job.reward}` : job.reward} · </span>}
                   {job.priority} priority
                 </p>
               </div>
@@ -287,7 +288,7 @@ export function ActivityFeedCard({ events }: { events: ActivityEvent[] }) {
             const config = EVENT_TYPE_CONFIG[event.eventType] || { label: event.eventType, icon: "📌", color: "text-muted-foreground" };
             return (
               <div key={event.id} className="flex items-start gap-2.5 py-2 border-b border-border last:border-0">
-                <span className="text-sm shrink-0 mt-0.5" aria-hidden="true">{config.icon}</span>
+                <span className="text-sm shrink-0 mt-0.5" aria-hidden="true"><Glyph icon={config.icon} /></span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{event.description}</p>
                   <p className="text-xs text-muted-foreground truncate">

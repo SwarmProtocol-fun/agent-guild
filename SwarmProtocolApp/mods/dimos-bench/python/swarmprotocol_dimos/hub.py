@@ -12,8 +12,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-from agentguild_dimos import MOD_ID
-from agentguild_dimos.identity import Identity
+from swarmprotocol_dimos import MOD_ID
+from swarmprotocol_dimos.identity import Identity
 
 
 class HubError(RuntimeError):

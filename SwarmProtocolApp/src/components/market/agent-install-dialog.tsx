@@ -25,7 +25,7 @@ import {
     installMarketplaceAgent,
     updateAgentInstallOnChain,
 } from "@/lib/skills";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import { db } from "@/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 
@@ -299,7 +299,7 @@ export function AgentInstallDialog({
                             </div>
                             <div className="flex items-center gap-2">
                                 <a href="/agents" className="flex-1">
-                                    <Button size="sm" className="w-full h-8 text-xs bg-cyan-600 hover:bg-cyan-700 text-white gap-1">
+                                    <Button size="sm" className="w-full h-8 text-xs bg-primary hover:bg-primary/85 text-primary-foreground gap-1">
                                         <Bot className="h-3 w-3" /> View Agent
                                     </Button>
                                 </a>
@@ -340,7 +340,7 @@ export function AgentInstallDialog({
                     {!done && !running && !error && (
                         <Button
                             onClick={runInstall}
-                            className="w-full bg-cyan-600 hover:bg-cyan-700 text-white gap-2"
+                            className="w-full bg-primary hover:bg-primary/85 text-primary-foreground gap-2"
                         >
                             <Bot className="h-4 w-4" />
                             Start Installation

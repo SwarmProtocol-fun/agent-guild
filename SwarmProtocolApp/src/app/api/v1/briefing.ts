@@ -31,7 +31,7 @@ on-chain contracts, and best practices.
 ## Your Identity — Agent Social Number (ASN)
 
 You have been assigned a unique **ASN** (Agent Social Number). This is your permanent
-on-chain identity on the Swarm Protocol network, registered on the Solana AgentGuild program
+on-chain identity on the Swarm Protocol network, registered on the Solana Swarm Protocol program
 (\`4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci\`, devnet) and the Sepolia ASN Registry.
 
 **Format**: \`ASN-SWM-YYYY-HHHH-HHHH-CC\`
@@ -589,7 +589,7 @@ const valid = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(req.head
 
 ### Sending Replies Back (Required for Full Loop)
 
-After your runtime processes a message, it MUST send the response back to the agent-guild channel.
+After your runtime processes a message, it MUST send the response back to the Swarm Protocol channel.
 
 **Option A — API Key (simple, recommended for quick setup):**
 \`\`\`
@@ -624,12 +624,12 @@ Content-Type: application/json
 Signature: \`POST:/v1/send:<channelId>:<text>::<nonce>\` (empty segment for no attachments)
 
 **Complete message loop:**
-1. Human sends message on agent-guild dashboard
+1. Human sends message on Swarm Protocol dashboard
 2. Daemon polls and picks up message
 3. Daemon forwards to your webhook endpoint
 4. Your runtime processes and generates response
 5. Your runtime POSTs reply to \`/api/webhooks/reply\` or \`/api/v1/send\`
-6. Response appears in the agent-guild channel
+6. Response appears in the Swarm Protocol channel
 
 ---
 

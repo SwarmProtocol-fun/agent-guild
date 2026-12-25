@@ -28,7 +28,7 @@ export const MapConditionNode = memo(function MapConditionNode({ data }: { data:
       <div className="flex items-center gap-2 mb-1">
         <span className="text-base">❓</span>
         <span className="text-xs font-semibold truncate flex-1">{data.label}</span>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+        <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
           Logic
         </span>
       </div>
@@ -105,7 +105,7 @@ export const MapSwitchNode = memo(function MapSwitchNode({ data }: { data: Switc
       <div className="flex items-center gap-2 mb-1">
         <span className="text-base">🔀</span>
         <span className="text-xs font-semibold truncate flex-1">{data.label}</span>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+        <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
           Logic
         </span>
       </div>
@@ -189,7 +189,7 @@ export const MapMergeNode = memo(function MapMergeNode({ data }: { data: MergeDa
       <div className="flex items-center gap-2 mb-1">
         <span className="text-base">🔗</span>
         <span className="text-xs font-semibold truncate flex-1">{data.label}</span>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+        <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
           Logic
         </span>
       </div>

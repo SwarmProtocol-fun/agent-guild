@@ -2,6 +2,7 @@
 import type { ClientMod } from "@agent-guild/sdk";
 
 export const clientMods: Record<string, () => Promise<{ default: ClientMod }>> = {
+  "crypto-wallet": () => import("../../../../mods/crypto-wallet/client"),
   "dimos-bench": () => import("../../../../mods/dimos-bench/client"),
   "ethereum": () => import("../../../../mods/ethereum/client"),
   "hyperliquid-trading": () => import("../../../../mods/hyperliquid-trading/client"),

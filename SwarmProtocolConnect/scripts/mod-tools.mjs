@@ -1,7 +1,7 @@
 // Generic mod tools: any installed mod that serves GET /agent/tools
 // (polymarket-trading, hyperliquid-trading, solana-settlement, ethereum, …) can be
 // driven from the CLI and MCP without a per-mod command. Pure helpers only;
-// the signed fetch lives in agent-guild.mjs (modRequest).
+// the signed fetch lives in swarmprotocol.mjs (modRequest).
 
 const MOD_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 

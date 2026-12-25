@@ -135,7 +135,7 @@ const ALL_SECTIONS: NavSection[] = [
     items: [
       { id: "agents", href: "/agents", label: "Fleet", icon: Users, maturity: "production" },
       { id: "discover", href: "/discover", label: "Discover", icon: Globe, maturity: "beta" },
-      { id: "projects", href: "/agent-guilds", label: "Projects", icon: FolderKanban, maturity: "production" },
+      { id: "projects", href: "/swarmprotocols", label: "Projects", icon: FolderKanban, maturity: "production" },
       { id: "market", href: "/market", label: "Marketplace", icon: Store, maturity: "production" },
       { id: "operators", href: "/operators", label: "Team", icon: UserCog, maturity: "production" },
       { id: "vault", href: "/vault", label: "Vault", icon: KeyRound, maturity: "beta" },
@@ -171,7 +171,7 @@ const ALL_SECTIONS: NavSection[] = [
       { id: "publisher", href: "/market/publisher", label: "Publisher", icon: Upload, maturity: "production" },
     ],
   },
-  // Panels contributed by runtime mods (mods/<id>/agent-guild.mod.json) that
+  // Panels contributed by runtime mods (mods/<id>/swarmprotocol.mod.json) that
   // aren't in the marketplace — always visible. Mods listed in SKILL_REGISTRY
   // are marketplace-gated instead and only appear once an org owns them (see
   // refreshModSidebar below), so orgs start with none and add them from the

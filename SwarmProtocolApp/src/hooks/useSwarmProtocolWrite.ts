@@ -1,15 +1,12 @@
 /**
  * React hook for write operations against the Swarm Protocol Solana program.
- * Signs with whatever wallet is connected via `@solana/wallet-adapter-react`
- * (bypassing the app's chain-agnostic wallet facade, same as the old
- * ethers/window.ethereum hook did for EVM — the facade has no
- * signTransaction concept).
+ * Signs with the Solana wallet connected through the crypto-wallet mod.
  */
 
 "use client";
 
 import { useState, useCallback } from "react";
-import { useWallet as useSolanaWalletAdapter } from "@solana/wallet-adapter-react";
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
 import * as agentGuild from "@/lib/solana/client";
@@ -62,7 +59,7 @@ function hexToBytes32(hex: string): Uint8Array {
 }
 
 export function useAgentGuildWrite(): AgentGuildWrite {
-  const solanaWallet = useSolanaWalletAdapter();
+  const { signer } = useSolanaProgramWallet();
   const [state, setState] = useState<WriteState>({ isLoading: false, error: null, txHash: null });
 
   const reset = useCallback(() => {
@@ -70,15 +67,15 @@ export function useAgentGuildWrite(): AgentGuildWrite {
   }, []);
 
   const getWallet = useCallback((): SolanaWallet => {
-    if (!solanaWallet.publicKey || !solanaWallet.signTransaction) {
+    if (!signer) {
       throw new Error("No Solana wallet connected. Please connect your wallet.");
     }
     return {
-      publicKey: solanaWallet.publicKey,
-      signTransaction: solanaWallet.signTransaction,
-      signAllTransactions: solanaWallet.signAllTransactions ?? (async (txs) => txs),
+      publicKey: signer.publicKey,
+      signTransaction: signer.signTransaction,
+      signAllTransactions: signer.signAllTransactions ?? (async (txs) => txs),
     };
-  }, [solanaWallet]);
+  }, [signer]);
 
   const claimTask = useCallback(async (taskId: number): Promise<string | null> => {
     setState({ isLoading: true, error: null, txHash: null });

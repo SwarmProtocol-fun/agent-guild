@@ -5,7 +5,7 @@
  *   - Increments credit score by +5 (capped at 900)
  *   - Increments trust score by +1 (capped at 100)
  *   - Updates Firestore
- *   - Calls updateCredit on the Solana AgentGuild program
+ *   - Calls updateCredit on the Solana Swarm Protocol program
  *
  * Body: { agentId, volumeUsd? }
  */
@@ -20,7 +20,7 @@ import { invalidateCache } from "@/lib/credit-cache";
 import { ingestCreditEvent } from "@/lib/credit-events/ingest";
 import { recomputeAndSync } from "@/lib/scoring-engine";
 
-/** Update credit scores on-chain via the platform authority (Solana AgentGuild program) */
+/** Update credit scores on-chain via the platform authority (Solana Swarm Protocol program) */
 async function updateCreditOnChain(
     agentAddr: string,
     creditScore: number,

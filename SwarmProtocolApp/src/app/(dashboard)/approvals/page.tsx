@@ -17,6 +17,8 @@ import {
     APPROVAL_TYPE_CONFIG,
     getApprovals, reviewApproval, getPendingCount,
 } from "@/lib/approvals";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ═══════════════════════════════════════════════════════════════
 // Approval Card
@@ -58,7 +60,7 @@ function ApprovalCard({
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1 min-w-0">
                         <div className="text-xl shrink-0 w-9 h-9 flex items-center justify-center rounded-lg bg-muted/50">
-                            {config.icon}
+                            <Glyph icon={config.icon} />
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
@@ -89,7 +91,7 @@ function ApprovalCard({
                             </div>
                             <p className="text-xs text-muted-foreground line-clamp-2 mb-1">{approval.description}</p>
                             <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                                <span>By: {approval.requestedByName || approval.requestedBy.slice(0, 8)}...</span>
+                                <span>By: {approval.requestedByName || `${approval.requestedBy.slice(0, 8)}…`}</span>
                                 {approval.confidence !== undefined && (
                                     <span className="flex items-center gap-0.5">
                                         Confidence: <span className={
@@ -223,7 +225,7 @@ export default function ApprovalsPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <Shield className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to review approvals</p>
+                <p>Sign in to review approvals</p>
             </div>
         );
     }
@@ -236,27 +238,16 @@ export default function ApprovalsPage() {
     ];
 
     return (
-        <div className="max-w-5xl mx-auto px-6 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                            <Shield className="h-6 w-6 text-amber-500" />
-                        </div>
-                        Approvals
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Review and approve agent actions before they execute — human-in-the-loop governance
-                    </p>
-                </div>
+            <PageHeader title="Approvals" description="Agent actions waiting for your decision before they run.">
                 {pendingCount > 0 && (
                     <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20 text-sm animate-pulse">
                         <AlertTriangle className="h-3.5 w-3.5 mr-1" />
                         {pendingCount} pending
                     </Badge>
                 )}
-            </div>
+            </PageHeader>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 mb-6">

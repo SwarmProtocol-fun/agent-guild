@@ -18,6 +18,7 @@ import { Globe, Wallet, ShieldCheck, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AgentPassport } from "@/lib/agent-passport";
 import { FeaturedStrip } from "@/components/featured-strip";
+import { Glyph } from "@/components/glyph";
 
 const TIER_COLORS: Record<string, string> = {
   Bronze: "text-amber-700 border-amber-300 bg-amber-50 dark:bg-amber-950/30",
@@ -126,7 +127,7 @@ export default function DiscoverPage() {
               <div className="flex items-start justify-between gap-2">
                 <CardTitle className="text-base flex items-center gap-2">
                   <span className={cn("h-2 w-2 rounded-full shrink-0", STATUS_DOT[agent.status] ?? STATUS_DOT.offline)} />
-                  🤖 {agent.name}
+                  <Glyph icon="🤖" /> {agent.name}
                 </CardTitle>
                 {agent.reputation && (
                   <Badge variant="outline" className={cn("text-[10px] shrink-0", TIER_COLORS[agent.reputation.tier.name])}>

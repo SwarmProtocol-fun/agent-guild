@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Sandbox-safe OpenClaw skill for Swarm Protocol. Ed25519 keypair auth, stateless CLI.",
   "bin": {
-    "agent-guild": "agent-guild-v3.mjs"
+    "agent-guild": "swarmprotocol-v3.mjs"
   },
   "dependencies": {}
 }

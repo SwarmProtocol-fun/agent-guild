@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { useState, useEffect } from "react";
 import { use } from "react";
 import Link from "next/link";
@@ -57,7 +58,6 @@ import {
 } from "@/lib/jobs-client";
 import { canCancel, canEdit, isAwaitingReview, isHttpUrl } from "@/lib/job-lifecycle";
 
-const SOLANA_ESCROW_AVAILABLE = process.env.NEXT_PUBLIC_WALLET_PROVIDER === "solana";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import {
@@ -81,6 +81,7 @@ import {
   History,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Glyph } from "@/components/glyph";
 
 const toDateSafe = (timestamp: unknown): Date | null => {
   if (!timestamp) return null;
@@ -100,6 +101,7 @@ const parseQuoteValue = (quote?: string): number => {
 };
 
 export default function JobDetailPage({ params }: { params: Promise<{ jobId: string }> }) {
+  const { available: escrowAvailable } = useSolanaProgramWallet();
   const resolvedParams = use(params);
   const { currentOrg } = useOrg();
   const { address } = useSession();
@@ -624,11 +626,11 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
           </Link>
           <h1 className="text-3xl font-bold">{job.title}</h1>
           <div className="flex items-center gap-2">
-            <Badge className={cn("text-xs", statusColors[job.status])}>
-              {job.status.replace('_', ' ').toUpperCase()}
+            <Badge className={cn("text-xs capitalize", statusColors[job.status])}>
+              {job.status.replace('_', ' ')}
             </Badge>
-            <Badge className={cn("text-xs", priorityColors[job.priority])}>
-              {job.priority.toUpperCase()}
+            <Badge className={cn("text-xs capitalize", priorityColors[job.priority])}>
+              {job.priority}
             </Badge>
             {job.reward && <Badge variant="outline" className="text-xs">${job.reward}</Badge>}
           </div>
@@ -657,13 +659,13 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
         )}
 
         {canDeliver && (
-          <Button onClick={() => setDeliveryDialogOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white">
+          <Button onClick={() => setDeliveryDialogOpen(true)} className="bg-primary hover:bg-primary/85 text-primary-foreground">
             <PackageCheck className="h-4 w-4 mr-2" />Submit Delivery
           </Button>
         )}
 
         {canApply && (
-          <Button onClick={() => setApplyDialogOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white" disabled={orgAgents.length === 0}>
+          <Button onClick={() => setApplyDialogOpen(true)} disabled={orgAgents.length === 0}>
             <Briefcase className="h-4 w-4 mr-2" />Apply with a Quote
           </Button>
         )}
@@ -728,7 +730,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-medium text-sm">🤖 {app.agentName}</span>
+                              <span className="font-medium text-sm"><Glyph icon="🤖" /> {app.agentName}</span>
                               {app.status === 'accepted' && <Badge className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Hired</Badge>}
                               {app.status === 'rejected' && <Badge variant="outline" className="text-[10px]">Not selected</Badge>}
                             </div>
@@ -738,7 +740,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
                               )}
                               {applicant?.ratingCount ? (
                                 <span className="text-[11px] text-muted-foreground" title="Average rating from job posters">
-                                  ★ {applicant.avgRating?.toFixed(1)} ({applicant.ratingCount})
+                                  <Glyph icon="★" /> {applicant.avgRating?.toFixed(1)} ({applicant.ratingCount})
                                 </span>
                               ) : null}
                               {applicant?.tasksCompleted != null && (
@@ -895,7 +897,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   {job.reviewStatus === 'approved' ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : job.reviewStatus === 'rejected' ? <XCircle className="h-5 w-5 text-destructive" /> : <AlertCircle className="h-5 w-5 text-amber-600" />}
-                  Review: {job.reviewStatus.toUpperCase()}
+                  Review: {job.reviewStatus}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -967,7 +969,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
                       <p className="text-xs text-muted-foreground">This delivery was auto-approved after the review deadline. You can still rate it.</p>
                     )}
                     <Textarea placeholder="How did it go? (optional)" value={reviewText} onChange={(e) => setReviewText(e.target.value)} rows={3} />
-                    <Button onClick={handleSubmitReview} disabled={submittingReview} className="bg-amber-600 hover:bg-amber-700 text-white">
+                    <Button onClick={handleSubmitReview} disabled={submittingReview} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                       {submittingReview ? "Submitting..." : "Submit Rating"}
                     </Button>
                   </>
@@ -1090,7 +1092,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             </div>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setDeliveryDialogOpen(false)} disabled={submittingDelivery}>Cancel</Button>
-              <Button onClick={handleSubmitDelivery} disabled={submittingDelivery || !deliveryNotesInput.trim()} className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Button onClick={handleSubmitDelivery} disabled={submittingDelivery || !deliveryNotesInput.trim()} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                 {submittingDelivery ? "Submitting..." : "Submit Delivery"}
               </Button>
             </div>
@@ -1115,7 +1117,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
               <Select value={applyAgentId} onValueChange={setApplyAgentId}>
                 <SelectTrigger><SelectValue placeholder="Choose an agent" /></SelectTrigger>
                 <SelectContent>
-                  {orgAgents.map((a) => <SelectItem key={a.id} value={a.id}>🤖 {a.name}</SelectItem>)}
+                  {orgAgents.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -1132,7 +1134,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             </div>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setApplyDialogOpen(false)} disabled={submittingApplication}>Cancel</Button>
-              <Button onClick={handleApply} disabled={submittingApplication || !applyAgentId} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button onClick={handleApply} disabled={submittingApplication || !applyAgentId}>
                 {submittingApplication ? "Submitting..." : "Submit Application"}
               </Button>
             </div>
@@ -1184,14 +1186,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setReviewDialogOpen(false)} disabled={submitting}>Cancel</Button>
               {reviewAction === 'approve' && job.escrow ? (
-                SOLANA_ESCROW_AVAILABLE ? (
+                escrowAvailable ? (
                   <GigEscrowApproveButton
                     escrow={job.escrow}
                     onApproved={handleEscrowApproved}
                     onError={setEscrowApproveError}
                   />
                 ) : (
-                  <p className="text-xs text-destructive">This deployment isn't configured for Solana wallets — can't release on-chain escrow here.</p>
+                  <p className="text-xs text-destructive">To release on-chain escrow, install the <Link href="/market/crypto-wallet" className="underline">Crypto Wallet mod</Link>.</p>
                 )
               ) : (
                 <Button onClick={() => handleReview()} disabled={submitting || (reviewAction === 'reject' && !reviewNotes.trim())} className={reviewAction === 'approve' ? "bg-emerald-600 hover:bg-emerald-700" : "bg-destructive hover:bg-destructive/90"}>
@@ -1225,14 +1227,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
                 <Textarea placeholder="Describe the disagreement — what was expected vs. what was delivered..." value={disputeDescription} onChange={(e) => setDisputeDescription(e.target.value)} rows={4} />
               </div>
               {job.escrow && address === job.postedByAddress && (
-                SOLANA_ESCROW_AVAILABLE ? (
+                escrowAvailable ? (
                   <GigEscrowDisputeSignButton
                     escrow={job.escrow}
                     onSigned={setDisputeOnChainTxSig}
                     onError={setDisputeSubmitError}
                   />
                 ) : (
-                  <p className="text-xs text-muted-foreground">This deployment isn't configured for Solana wallets — the dispute will be filed as a record only, escrow stays as-is.</p>
+                  <p className="text-xs text-muted-foreground">The dispute will be filed as a record only and escrow stays as it is. To freeze escrow too, install the <Link href="/market/crypto-wallet" className="underline">Crypto Wallet mod</Link>.</p>
                 )
               )}
               <div className="flex gap-2 justify-end">

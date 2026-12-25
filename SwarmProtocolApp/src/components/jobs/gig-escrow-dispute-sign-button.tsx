@@ -4,18 +4,14 @@
  * normally until a platform admin calls resolveDispute(). Optional: the
  * buyer can file the record-only dispute without this and the escrow just
  * stays wherever it was.
- *
- * Isolated into its own component for the same reason as the other escrow
- * components — only mounted when the viewer is the buyer on an escrowed order.
  */
 "use client";
 
 import { useState } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface GigEscrowDisputeSignButtonProps {
@@ -25,15 +21,14 @@ interface GigEscrowDisputeSignButtonProps {
 }
 
 export function GigEscrowDisputeSignButton({ escrow, onSigned, onError }: GigEscrowDisputeSignButtonProps) {
-  const { connected, publicKey } = useWallet();
-  const { setVisible } = useWalletModal();
+  const { signer, connect } = useSolanaProgramWallet();
   const { disputeDelivery, state } = useAgentGuildWrite();
   const [signing, setSigning] = useState(false);
   const [signed, setSigned] = useState(false);
 
   const handleClick = async () => {
-    if (!connected || !publicKey) {
-      setVisible(true);
+    if (!signer) {
+      connect();
       return;
     }
     setSigning(true);

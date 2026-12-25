@@ -1,11 +1,12 @@
 /**
  * Session — Server-side session management.
  *
- * Auth flow (SIWE via wallet adapter):
- *   1. ConnectButton calls POST /api/auth/payload → generates SIWE login payload
- *   2. User signs the payload in their wallet
- *   3. ConnectButton calls POST /api/auth/verify with { payload, signature }
- *   4. Server verifies via viem SIWE (lib/auth/siwe.ts), creates Firestore session, issues JWT cookie
+ * Auth flow (email link or SMS code, see lib/auth/login.ts):
+ *   1. The browser signs in with Firebase Auth and gets an ID token
+ *   2. POST /api/auth/verify checks it, creates the Firestore session, issues the JWT cookie
+ *
+ * "walletAddress" below is the account id. It is a Firebase uid for accounts
+ * created by email or phone, and a wallet address for older accounts.
  *
  * JWT is stored in an httpOnly cookie (`agent_guild_session`).
  * Sessions are persisted in the Firestore `sessions` collection.
@@ -26,7 +27,7 @@ const SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours in seconds
 export type UserRole = "operator" | "org_admin" | "platform_admin";
 
 export interface SessionPayload extends JWTPayload {
-  /** Wallet address (checksummed) */
+  /** Account id (Firebase uid, or a wallet address on older accounts) */
   sub: string;
   /** Firestore session document ID */
   sid: string;

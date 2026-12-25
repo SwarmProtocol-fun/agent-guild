@@ -357,7 +357,7 @@ function RunBenchmark({ api, onQueued }: { api: PanelProps["api"]; onQueued: () 
   if (!options.agents.length) {
     return (
       <div className="border rounded-lg p-3 text-sm text-muted-foreground">
-        You don&apos;t have any agents yet. Connect one with AgentGuildConnect, then benchmark it here.
+        You don&apos;t have any agents yet. Connect one with SwarmProtocolConnect, then benchmark it here.
       </div>
     );
   }
@@ -432,7 +432,7 @@ function RunBenchmark({ api, onQueued }: { api: PanelProps["api"]; onQueued: () 
         ) : (
           <div className="space-y-1 text-muted-foreground">
             <div><span className="text-orange-600">● No worker online for this org.</span> Jobs wait in the queue until one starts. On a machine with dimOS:</div>
-            <pre className="rounded p-2 overflow-x-auto" style={{ background: token("muted") }}>{`pip install -e AgentGuildApp/mods/dimos-bench/python
+            <pre className="rounded p-2 overflow-x-auto" style={{ background: token("muted") }}>{`pip install -e SwarmProtocolApp/mods/dimos-bench/python
 agentguild-dimos worker --as <an agent in this org>`}</pre>
           </div>
         )}
@@ -612,11 +612,11 @@ function LeaderboardPanel(props: PanelProps) {
       {suites?.length === 0 && (
         <div className="border rounded-lg p-3 text-sm space-y-2">
           <div className="font-medium">No runs yet. Run a benchmark above, or submit one from a machine with dimOS installed:</div>
-          <pre className="rounded p-2 overflow-x-auto text-xs" style={{ background: token("muted") }}>{`pip install -e AgentGuildApp/mods/dimos-bench/python
+          <pre className="rounded p-2 overflow-x-auto text-xs" style={{ background: token("muted") }}>{`pip install -e SwarmProtocolApp/mods/dimos-bench/python
 agentguild-dimos run dimos.evals.suites.examples \\
   --agent dimos.evals.agents.question_answer --set model=gpt-5.6-luna`}</pre>
           <div className="text-muted-foreground">
-            The run is signed with the agent&apos;s <code>~/.agent-guild</code> identity, the same key AgentGuildConnect uses.
+            The run is signed with the agent&apos;s <code>~/.agent-guild</code> identity, the same key SwarmProtocolConnect uses.
           </div>
         </div>
       )}

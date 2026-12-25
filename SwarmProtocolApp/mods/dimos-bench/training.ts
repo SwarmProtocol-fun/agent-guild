@@ -31,7 +31,7 @@ export interface SimTask {
 
 /**
  * Open floor in the main room. DimSim's evals start at (0, 3), which is under
- * the kitchen table. Keep in sync with DEFAULT_START in dimsim/src/agentGuildEmbed.js.
+ * the kitchen table. Keep in sync with DEFAULT_START in dimsim/src/swarmprotocolEmbed.js.
  */
 const APARTMENT_START = { x: 1.5, z: 3.1, yaw: 0 };
 
@@ -48,7 +48,7 @@ export type Driver = "own" | "server";
 
 /**
  * The robots the DimSim trainer offers (their physical profiles live in the
- * sim, dimsim/src/agentGuildEmbed.js ROBOTS; the ids must match). Each robot
+ * sim, dimsim/src/swarmprotocolEmbed.js ROBOTS; the ids must match). Each robot
  * has its own lessons and learning curves: what works for one says little
  * about another.
  */

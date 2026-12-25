@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 // import { Checkbox } from "@/components/ui/checkbox";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { createJob } from "@/lib/firestore";
 import { Plus, Zap } from "lucide-react";
 
@@ -25,7 +25,7 @@ interface QuickPostJobDialogProps {
 
 export function QuickPostJobDialog({ onJobCreated, renderTrigger }: QuickPostJobDialogProps) {
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");

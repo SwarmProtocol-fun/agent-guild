@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import {
   collection,
   query,
@@ -107,9 +108,9 @@ export default function CoordinatorDashboardWidget({
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div className="bg-card border border-border rounded-lg p-6">
         <div className="text-center py-4">
-          <div className="text-3xl mb-2">⚠️</div>
+          <TriangleAlert className="mx-auto mb-2 h-6 w-6 text-yellow-600 dark:text-yellow-400" aria-hidden="true" />
           <p className="text-sm text-muted-foreground mb-2">{error}</p>
           <p className="text-xs text-muted-foreground/60">
             Remove this widget or contact your administrator
@@ -121,12 +122,12 @@ export default function CoordinatorDashboardWidget({
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div className="bg-card border border-border rounded-lg p-6">
         <div className="animate-pulse">
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-1/3 mb-4"></div>
+          <div className="h-4 bg-muted rounded w-1/3 mb-4"></div>
           <div className="space-y-3">
-            <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
-            <div className="h-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            <div className="h-24 bg-muted rounded"></div>
+            <div className="h-24 bg-muted rounded"></div>
           </div>
         </div>
       </div>
@@ -134,11 +135,11 @@ export default function CoordinatorDashboardWidget({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div className="bg-card border border-border rounded-lg">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-foreground">
               Coordinators
             </h3>
             {availableCount > 0 && (
@@ -154,8 +155,8 @@ export default function CoordinatorDashboardWidget({
             onClick={() => setFilter('all')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'all'
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             All ({coordinators.length})
@@ -164,8 +165,8 @@ export default function CoordinatorDashboardWidget({
             onClick={() => setFilter('available')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'available'
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Available ({availableCount})
@@ -174,8 +175,8 @@ export default function CoordinatorDashboardWidget({
             onClick={() => setFilter('busy')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               filter === 'busy'
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Busy ({coordinators.length - availableCount})
@@ -183,9 +184,9 @@ export default function CoordinatorDashboardWidget({
         </div>
       </div>
 
-      <div className="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+      <div className="divide-y divide-border max-h-96 overflow-y-auto">
         {filteredCoordinators.length === 0 ? (
-          <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+          <div className="p-6 text-center text-muted-foreground">
             No {filter === 'all' ? '' : filter} coordinators
           </div>
         ) : (
@@ -212,7 +213,7 @@ function CoordinatorItem({ coordinator }: { coordinator: any }) {
   };
 
   return (
-    <div className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+    <div className="p-4 hover:bg-muted/50 transition-colors">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
@@ -222,18 +223,18 @@ function CoordinatorItem({ coordinator }: { coordinator: any }) {
               }`}
               title={isAvailable ? 'Available' : 'At capacity'}
             ></div>
-            <span className="text-sm font-medium text-gray-900 dark:text-white truncate">
+            <span className="text-sm font-medium text-foreground truncate">
               {coordinator.agentName}
             </span>
             {!isAvailable && (
               <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded">
-                BUSY
+                Busy
               </span>
             )}
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs text-gray-600 dark:text-gray-400">
+            <div className="text-xs text-muted-foreground">
               <span className="font-medium">ID:</span> {coordinator.agentId}
             </div>
 
@@ -251,13 +252,13 @@ function CoordinatorItem({ coordinator }: { coordinator: any }) {
             )}
 
             <div>
-              <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                 <span className="font-medium">Load</span>
                 <span>
                   {load}/{capacity} ({Math.round(loadPercentage)}%)
                 </span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div className="w-full bg-muted rounded-full h-2">
                 <div
                   className={`h-2 rounded-full transition-all ${getLoadColor(loadPercentage)}`}
                   style={{ width: `${Math.min(100, loadPercentage)}%` }}
@@ -265,7 +266,7 @@ function CoordinatorItem({ coordinator }: { coordinator: any }) {
               </div>
             </div>
 
-            <div className="text-xs text-gray-500 dark:text-gray-400">
+            <div className="text-xs text-muted-foreground">
               Registered {new Date(coordinator.registeredAt).toLocaleString()}
             </div>
           </div>

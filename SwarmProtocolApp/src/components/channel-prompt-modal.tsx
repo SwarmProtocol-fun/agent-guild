@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Dialog, DialogHeader, DialogTitle, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useSession } from "@/contexts/SessionContext";
 import { Send, Loader2, Hash } from "lucide-react";
 import { sendMessage, type Channel, type Agent } from "@/lib/firestore";
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 interface ChannelPromptModalProps {
   open: boolean;
@@ -19,7 +19,7 @@ interface ChannelPromptModalProps {
 
 export function ChannelPromptModal({ open, onOpenChange, channel, agents }: ChannelPromptModalProps) {
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const { address: sessionAddress } = useSession();
   const userAddress = account?.address || sessionAddress || "";
 
@@ -107,11 +107,7 @@ export function ChannelPromptModal({ open, onOpenChange, channel, agents }: Chan
                         : "border-border text-muted-foreground hover:border-amber-500/30 hover:text-foreground"
                     }`}
                   >
-                    <img
-                      src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)}
-                      alt=""
-                      className="w-4 h-4 rounded-full"
-                    />
+                    <AgentAvatar agent={agent} className="w-4 h-4 rounded-full" />
                     {agent.name}
                   </button>
                 );
@@ -128,7 +124,7 @@ export function ChannelPromptModal({ open, onOpenChange, channel, agents }: Chan
           size="sm"
           onClick={handleSend}
           disabled={!prompt.trim() || sending}
-          className="bg-amber-500 hover:bg-amber-600 text-white px-4"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground px-4"
         >
           {sending ? (
             <Loader2 className="h-4 w-4 animate-spin" />

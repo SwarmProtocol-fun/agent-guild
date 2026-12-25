@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 import { getChain, type ChainKey } from "@/lib/chains";
-import { AGENT_REGISTRY_ABI } from "@/lib/agent-guild-contracts";
+import { AGENT_REGISTRY_ABI } from "@/lib/swarmprotocol-contracts";
 import type { SettleJobParams, SettlementAdapter, SettlementReceipt, VerifyResult } from "./types";
 
 const ERC20_ABI = [

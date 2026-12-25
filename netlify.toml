@@ -1,5 +1,5 @@
 [build]
-  base = "AgentGuildApp"
+  base = "SwarmProtocolApp"
   ignore = "exit 1"
   command = "npm run build"
-  publish = "AgentGuildApp/.next"
+  publish = "SwarmProtocolApp/.next"

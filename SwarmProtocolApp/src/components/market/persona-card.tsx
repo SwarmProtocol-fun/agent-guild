@@ -95,7 +95,7 @@ export const PersonaCard = React.memo(function PersonaCard({ persona, onSelect }
                 {/* Action */}
                 <Button
                     size="sm"
-                    className="w-full h-8 text-xs bg-purple-600 hover:bg-purple-700 text-white gap-1"
+                    className="w-full h-8 text-xs bg-primary hover:bg-primary/85 text-primary-foreground gap-1"
                     onClick={(e) => { e.stopPropagation(); onSelect(persona); }}
                 >
                     {isFree ? "Get Config" : `Buy — $${price}`}

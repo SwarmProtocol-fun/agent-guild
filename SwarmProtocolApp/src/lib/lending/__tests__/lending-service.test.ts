@@ -11,6 +11,12 @@ const db = new FakeFirestore();
 const verifyUsdcTransfer = vi.fn(async (input: { txSig: string; expectedAmount: number }) => ({ txSig: input.txSig, received: input.expectedAmount }));
 const verifySolTransfer = vi.fn(async (input: { txSig: string; expectedAmount: number }) => ({ txSig: input.txSig, received: input.expectedAmount, lamports: 2_000_000_000 }));
 
+// Fixtures name Solana wallets in words ("alice"); real addresses still have to pass the real check.
+vi.mock("@/lib/identity-nft-service", async (importOriginal) => {
+    const real = await importOriginal<typeof import("@/lib/identity-nft-service")>();
+    return { ...real, isSolanaAddress: (a: string) => real.isSolanaAddress(a) || (!a.startsWith("0x") && a !== EMAIL_ACCOUNT) };
+});
+const EMAIL_ACCOUNT = "Xk3pQ9vLm2RtY7wZb5NcA1sDf8Gh"; // a Firebase uid
 vi.mock("@/lib/firebase-admin", () => ({ adminDb: () => db }));
 vi.mock("firebase-admin/firestore", () => ({ FieldValue: fakeFieldValue, Timestamp: fakeTimestamp }));
 vi.mock("@/lib/solana/lending-verify", () => ({
@@ -66,6 +72,7 @@ import {
     getLoan,
     createLoanOffer,
     acceptLoanOffer,
+    resolvePayerWallet,
 } from "../lending-service";
 import { confirmPayout } from "../payouts";
 import { reconcilePoolAccrual } from "../sweep";
@@ -374,6 +381,12 @@ describe("reconcilePoolAccrual", () => {
 describe("EVM-login accounts use their linked Solana wallet on-chain", () => {
     const EVM = "0xf35c7725406e572a5f9e743a4f75b1d81d2f3d5a";
     const SOL = "So11111111111111111111111111111111111111112";
+    it("an email or phone account id is never used as a Solana address", async () => {
+        await expect(resolvePayerWallet(EMAIL_ACCOUNT)).rejects.toThrow(/Link a Solana wallet/);
+        db.col("solanaWalletLinks").set(EMAIL_ACCOUNT, { solanaAddress: SOL });
+        await expect(resolvePayerWallet(EMAIL_ACCOUNT)).resolves.toBe(SOL);
+    });
+
     const link = () => db.col("solanaWalletLinks").set(EVM, { solanaAddress: SOL });
     const lastTransfer = () => verifyUsdcTransfer.mock.lastCall![0] as unknown as { expectedFromWallet: string; expectedToWallet: string };
 

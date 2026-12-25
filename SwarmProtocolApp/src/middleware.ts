@@ -5,7 +5,7 @@
  * Validates the `agent_guild_session` JWT cookie and injects session headers
  * for downstream API routes and server components.
  *
- * Protected dashboard routes redirect to "/" if no valid session.
+ * Protected dashboard routes redirect to "/login" if no valid session.
  * API routes that need auth get a 401 response.
  */
 import { NextRequest, NextResponse } from "next/server";
@@ -77,7 +77,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "img-src 'self' data: blob: https: http:",
     // blob: — DimSim's GLTFLoader decodes embedded model textures through blob: URLs (public/dimsim)
     "connect-src 'self' blob: https: wss:",
-    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com",
+    "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://accounts.google.com https://www.google.com https://recaptcha.google.com",
     "media-src 'self' data: blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -100,7 +100,7 @@ function getSecret(): Uint8Array {
 const PROTECTED_PAGE_PREFIXES = [
   "/dashboard",
   "/agents",
-  "/agent-guilds",
+  "/swarmprotocols",
   "/jobs",
   "/gigs",
   "/discover",
@@ -124,7 +124,7 @@ const PROTECTED_PAGE_PREFIXES = [
   "/onboarding",
   "/operators",
   "/organizations",
-  "/agent-guild",
+  "/swarmprotocol",
   "/usage",
   "/compute",
 ];
@@ -136,7 +136,6 @@ const PROTECTED_API_PREFIXES = [
 
 /** API routes that should pass through without session check */
 const PUBLIC_API_PREFIXES = [
-  "/api/auth/payload",
   "/api/auth/verify",
   "/api/auth/logout",
   "/api/auth/session",
@@ -285,8 +284,8 @@ export async function middleware(req: NextRequest) {
   );
 
   if (isProtectedPage && !session) {
-    // No valid session — redirect to landing page
-    const loginUrl = new URL("/", req.url);
+    // No valid session — sign in, then come back
+    const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }

@@ -18,38 +18,38 @@ concurrency:
 permissions:
   contents: read
 
-# ─── AgentGuildApp jobs ─────────────────────────────────────────────────────────────
+# ─── SwarmProtocolApp jobs ─────────────────────────────────────────────────────────────
 
 jobs:
   lint:
-    name: Lint (AgentGuildApp)
+    name: Lint (SwarmProtocolApp)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AgentGuildApp
+        working-directory: SwarmProtocolApp
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: AgentGuildApp/package-lock.json
+          cache-dependency-path: SwarmProtocolApp/package-lock.json
       - run: npm ci
       - run: npm run lint || true
 
   typecheck:
-    name: Typecheck (AgentGuildApp)
+    name: Typecheck (SwarmProtocolApp)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AgentGuildApp
+        working-directory: SwarmProtocolApp
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: AgentGuildApp/package-lock.json
+          cache-dependency-path: SwarmProtocolApp/package-lock.json
       - run: npm ci
       # `next build` skips type errors (see next.config.ts), so this job is the
       # only check that catches them. typegen writes the route types tsc needs.
@@ -57,11 +57,11 @@ jobs:
       - run: npx tsc --noEmit
 
   test:
-    name: Test (AgentGuildApp)
+    name: Test (SwarmProtocolApp)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AgentGuildApp
+        working-directory: SwarmProtocolApp
     env:
       PLATFORM_ADMIN_WALLETS: "0x723708273e811a07d90d2e81e799b9Ab27F0B549"
     steps:
@@ -70,17 +70,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: AgentGuildApp/package-lock.json
+          cache-dependency-path: SwarmProtocolApp/package-lock.json
       - run: npm ci
       - run: npm run test:run
 
   build:
-    name: Build (AgentGuildApp)
+    name: Build (SwarmProtocolApp)
     needs: [lint, typecheck, test]
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AgentGuildApp
+        working-directory: SwarmProtocolApp
     env:
       # Minimal env vars to satisfy Next.js build (no real credentials)
       NEXT_PUBLIC_FIREBASE_API_KEY: "ci-placeholder"
@@ -96,15 +96,15 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: AgentGuildApp/package-lock.json
+          cache-dependency-path: SwarmProtocolApp/package-lock.json
       - run: npm ci
       - uses: actions/cache@v4
         name: Cache Next.js build
         with:
-          path: AgentGuildApp/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('AgentGuildApp/package-lock.json') }}-${{ hashFiles('AgentGuildApp/src/**/*.[jt]s', 'AgentGuildApp/src/**/*.[jt]sx') }}
+          path: SwarmProtocolApp/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('SwarmProtocolApp/package-lock.json') }}-${{ hashFiles('SwarmProtocolApp/src/**/*.[jt]s', 'SwarmProtocolApp/src/**/*.[jt]sx') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('AgentGuildApp/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-${{ hashFiles('SwarmProtocolApp/package-lock.json') }}-
       - run: npm run build
 
   # ── Deploy to Netlify from GitHub Actions (Netlify OOMs on 573 routes) ──
@@ -116,7 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: AgentGuildApp
+        working-directory: SwarmProtocolApp
     env:
       NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
       NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
@@ -148,15 +148,15 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: AgentGuildApp/package-lock.json
+          cache-dependency-path: SwarmProtocolApp/package-lock.json
       - run: npm ci
       - uses: actions/cache@v4
         name: Cache Next.js build
         with:
-          path: AgentGuildApp/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('AgentGuildApp/package-lock.json') }}-${{ hashFiles('AgentGuildApp/src/**/*.[jt]s', 'AgentGuildApp/src/**/*.[jt]sx') }}
+          path: SwarmProtocolApp/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('SwarmProtocolApp/package-lock.json') }}-${{ hashFiles('SwarmProtocolApp/src/**/*.[jt]s', 'SwarmProtocolApp/src/**/*.[jt]sx') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('AgentGuildApp/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-${{ hashFiles('SwarmProtocolApp/package-lock.json') }}-
       - name: Build and Deploy to Netlify
         run: npx netlify-cli deploy --prod --build --site=${{ secrets.NETLIFY_SITE_ID }} --auth=${{ secrets.NETLIFY_AUTH_TOKEN }}
 
@@ -243,7 +243,7 @@ jobs:
       # it, so this step trusts release.anza.xyz's current content on every
       # run. The Anchor install below is pinned to a fixed git tag, matching
       # the anchor-lang = "0.31.1" version this program is written against
-      # (programs/agent_guild/Cargo.toml), rather than floating on HEAD of
+      # (programs/swarmprotocol/Cargo.toml), rather than floating on HEAD of
       # coral-xyz/anchor.
       - name: Install Solana CLI
         run: |
@@ -285,7 +285,7 @@ jobs:
           exit 1
       - name: All checks passed
         run: |
-          echo "✓ AgentGuildApp: lint, typecheck, test, build"
+          echo "✓ SwarmProtocolApp: lint, typecheck, test, build"
           echo "✓ Hub: unit tests"
           echo "✓ Contracts: compile + test"
           echo "✓ Solana program: anchor test"

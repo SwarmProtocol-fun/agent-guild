@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentguild_dimos import cli, hub, identity
-from agentguild_dimos.cli import main
+from swarmprotocol_dimos import cli, hub, identity
+from swarmprotocol_dimos.cli import main
 
-from test_agentguild_dimos import make_identity
+from test_swarmprotocol_dimos import make_identity
 
 JOB = {
     "id": "job1", "suite": "dimos.evals.suites.go2_smoke", "agentModule": "dimos.evals.agents.pi",
@@ -47,7 +47,7 @@ def test_worker_runs_job_reports_progress_and_files_it(worker: list[tuple], monk
 
 
 def test_remote_harness_is_issued_by_the_worker(worker: list[tuple]) -> None:
-    job = {**JOB, "harness": "remote", "agentModule": "agentguild_dimos.remote_agent", "settings": {"target": "agentX"}}
+    job = {**JOB, "harness": "remote", "agentModule": "swarmprotocol_dimos.remote_agent", "settings": {"target": "agentX"}}
     who = identity.resolve(None)
     args = cli._job_args(job, SimpleNamespace(as_=None, hub=None), who)
     assert sorted(args.set) == ["as_agent=runner1", "target=agentX"]

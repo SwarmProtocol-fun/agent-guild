@@ -11,7 +11,7 @@ export function CronHistoryTimeline({ history }: CronHistoryTimelineProps) {
   if (history.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <Clock className="w-12 h-12 mx-auto mb-4 text-gray-600" />
+        <Clock className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
         <p>No execution history yet</p>
       </div>
     );
@@ -71,8 +71,8 @@ export function CronHistoryTimeline({ history }: CronHistoryTimelineProps) {
             {/* Agent results */}
             {execution.agentResults && execution.agentResults.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-foreground/85 uppercase">
-                  Agent Results ({execution.agentResults.length})
+                <p className="text-xs font-semibold text-foreground/85">
+                  Agent results ({execution.agentResults.length})
                 </p>
                 <div className="grid grid-cols-1 gap-2">
                   {execution.agentResults.map((result, resultIdx) => (

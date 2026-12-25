@@ -23,6 +23,8 @@ import {
     getKanbanTasks, groupByStatus,
     createBoard, updateBoard, deleteBoard, getBoards,
 } from "@/lib/kanban";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ═══════════════════════════════════════════════════════════════
 // Task Card
@@ -192,13 +194,13 @@ function KanbanColumn({
             onDragOver={handleDragOver}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
-            className={`flex flex-col min-w-[240px] max-w-[280px] flex-1 rounded-xl border-t-2 transition-colors ${column.color} ${dragOver ? "bg-amber-500/5" : "bg-transparent"
+            className={`flex flex-col min-h-[320px] min-w-[200px] flex-1 rounded-xl border border-border transition-colors ${dragOver ? "bg-primary/10" : "bg-card"
                 }`}
         >
             {/* Column header */}
             <div className="px-3 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                    <span className="text-sm">{column.icon}</span>
+                    <span className="text-sm"><Glyph icon={column.icon} /></span>
                     <span className="text-xs font-semibold">{column.label}</span>
                     <Badge variant="outline" className="text-[9px] px-1 py-0 h-4 min-w-[18px] justify-center">
                         {tasks.length}
@@ -485,7 +487,7 @@ export default function KanbanPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <LayoutGrid className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to use boards</p>
+                <p>Sign in to use boards</p>
             </div>
         );
     }
@@ -533,32 +535,19 @@ export default function KanbanPage() {
         : [];
 
     return (
-        <div className="max-w-[1400px] mx-auto px-4 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                            <LayoutGrid className="h-6 w-6 text-amber-500" />
-                        </div>
-                        Boards
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Kanban-style task management — create boards, assign agents, drag cards
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
-                    {activeBoard && (
-                        <Badge variant="outline" className="text-xs">
-                            {tasks.length} tasks
-                        </Badge>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => setShowCreateBoard(true)} className="gap-1.5">
-                        <Plus className="h-3.5 w-3.5" />
-                        New Board
-                    </Button>
-                </div>
-            </div>
+            <PageHeader title="Task Board" description="Plan work on boards and assign cards to agents.">
+                  {activeBoard && (
+                      <Badge variant="outline" className="text-xs">
+                          {tasks.length} tasks
+                      </Badge>
+                  )}
+                  <Button size="sm" variant="outline" onClick={() => setShowCreateBoard(true)} className="gap-1.5">
+                      <Plus className="h-3.5 w-3.5" />
+                      New Board
+                  </Button>
+            </PageHeader>
 
             {/* Loading */}
             {loadingBoards ? (
@@ -571,7 +560,7 @@ export default function KanbanPage() {
                     <LayoutGrid className="h-16 w-16 opacity-20 mb-4" />
                     <p className="text-lg font-medium mb-1">No boards yet</p>
                     <p className="text-sm mb-4">Create your first board to start organizing tasks</p>
-                    <Button onClick={() => setShowCreateBoard(true)} className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5">
+                    <Button onClick={() => setShowCreateBoard(true)} className="bg-primary hover:bg-primary/85 text-primary-foreground gap-1.5">
                         <Plus className="h-4 w-4" />
                         Create Board
                     </Button>
@@ -687,7 +676,7 @@ export default function KanbanPage() {
                             <Button
                                 onClick={handleCreateBoard}
                                 disabled={!newBoardName.trim()}
-                                className="bg-amber-600 hover:bg-amber-700 text-white"
+                                className="bg-primary hover:bg-primary/85 text-primary-foreground"
                             >
                                 Create Board
                             </Button>
@@ -740,7 +729,7 @@ export default function KanbanPage() {
                             <Button
                                 onClick={handleUpdateBoard}
                                 disabled={!editBoardName.trim()}
-                                className="bg-amber-600 hover:bg-amber-700 text-white"
+                                className="bg-primary hover:bg-primary/85 text-primary-foreground"
                             >
                                 Save Changes
                             </Button>

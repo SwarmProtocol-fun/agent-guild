@@ -13,8 +13,8 @@ import { buildStandalone, OUT_PATH } from "./build-standalone.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 // The Connect source, and the single file a fresh agent downloads from swarmprotocol.fun.
 const COPIES = {
-  source: [here, ["agent-guild.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "agent-guild-idl.json"]],
-  published: [join(here, "..", "..", "AgentGuildApp", "public"), ["agent-guild.mjs"]],
+  source: [here, ["swarmprotocol.mjs", "mod-tools.mjs", "hl-mode.mjs", "identity-vault-crypto.mjs", "solana-escrow.mjs", "swarmprotocol-idl.json"]],
+  published: [join(here, "..", "..", "SwarmProtocolApp", "public"), ["swarmprotocol.mjs"]],
 };
 
 const TOOLS = [
@@ -120,7 +120,7 @@ function freshAgent(hubUrl, copy = "source") {
   mkdirSync(join(root, "skill", "scripts"), { recursive: true });
   for (const f of files) copyFileSync(join(from, f), join(root, "skill", "scripts", f));
   writeFileSync(join(root, "skill", "config.json"), JSON.stringify({ hubUrl, agentId: "agent-1", orgId: "org-1", agentName: "Rex" }));
-  const script = join(root, "skill", "scripts", "agent-guild.mjs");
+  const script = join(root, "skill", "scripts", "swarmprotocol.mjs");
   const env = { ...process.env, HOME: root };
   const run = (...args) => new Promise((resolve) => {
     execFile(process.execPath, [script, ...args], { env }, (err, stdout, stderr) => {
@@ -337,6 +337,6 @@ test("unknown command names the closest match instead of printing help", async (
 
 test("the published single-file CLI is exactly the build of the source", () => {
   const published = readFileSync(OUT_PATH, "utf8");
-  assert.ok(published === buildStandalone(), "AgentGuildApp/public/agent-guild.mjs is stale. Run: node AgentGuildConnect/scripts/build-standalone.mjs");
+  assert.ok(published === buildStandalone(), "SwarmProtocolApp/public/swarmprotocol.mjs is stale. Run: node SwarmProtocolConnect/scripts/build-standalone.mjs");
   assert.doesNotMatch(published, /^import .* from "\.\//m, "the published file must have no relative static imports");
 });

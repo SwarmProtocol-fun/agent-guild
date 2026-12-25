@@ -63,12 +63,12 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div className="bg-card border border-border rounded-lg p-6">
         <div className="animate-pulse">
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-1/3 mb-4"></div>
+          <div className="h-4 bg-muted rounded w-1/3 mb-4"></div>
           <div className="space-y-3">
-            <div className="h-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
-            <div className="h-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            <div className="h-20 bg-muted rounded"></div>
+            <div className="h-20 bg-muted rounded"></div>
           </div>
         </div>
       </div>
@@ -76,11 +76,11 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div className="bg-card border border-border rounded-lg">
+      <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-foreground">
               Workflow Sessions
             </h3>
             {activeSessions.length > 0 && (
@@ -96,8 +96,8 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
             onClick={() => setStatusFilter('active')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               statusFilter === 'active'
-                ? 'bg-green-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Active ({activeSessions.length})
@@ -106,8 +106,8 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
             onClick={() => setStatusFilter('completed')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               statusFilter === 'completed'
-                ? 'bg-green-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             Completed ({sessions.filter((s) => s.status === 'completed').length})
@@ -116,8 +116,8 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1 text-sm rounded-md transition-colors ${
               statusFilter === 'all'
-                ? 'bg-green-600 text-white'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
           >
             All ({sessions.length})
@@ -125,9 +125,9 @@ export default function AgentSessionsWidget({ agentId, orgId }: AgentSessionsWid
         </div>
       </div>
 
-      <div className="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+      <div className="divide-y divide-border max-h-96 overflow-y-auto">
         {filteredSessions.length === 0 ? (
-          <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+          <div className="p-6 text-center text-muted-foreground">
             No {statusFilter === 'all' ? '' : statusFilter} sessions
           </div>
         ) : (
@@ -182,29 +182,29 @@ function SessionItem({ session, agentId }: { session: any; agentId: string }) {
         bg: 'bg-blue-100 dark:bg-blue-900',
         text: 'text-blue-800 dark:text-blue-200',
       },
-      cancelled: { bg: 'bg-gray-100 dark:bg-gray-700', text: 'text-gray-800 dark:text-gray-300' },
+      cancelled: { bg: 'bg-muted', text: 'text-muted-foreground' },
       expired: { bg: 'bg-red-100 dark:bg-red-900', text: 'text-red-800 dark:text-red-200' },
     };
-    const badge = badges[status] || { bg: 'bg-gray-100', text: 'text-gray-800' };
+    const badge = badges[status] || { bg: 'bg-muted', text: 'text-muted-foreground' };
     return (
-      <span className={`px-2 py-0.5 text-xs font-medium rounded ${badge.bg} ${badge.text}`}>
-        {status.toUpperCase()}
+      <span className={`px-2 py-0.5 text-xs font-medium capitalize rounded ${badge.bg} ${badge.text}`}>
+        {status}
       </span>
     );
   };
 
   return (
-    <div className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+    <div className="p-4 hover:bg-muted/50 transition-colors">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
             {getStatusBadge(isExpired ? 'expired' : session.status)}
-            <span className="text-sm font-medium text-gray-900 dark:text-white truncate">
+            <span className="text-sm font-medium text-foreground truncate">
               {session.purpose}
             </span>
           </div>
 
-          <div className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
+          <div className="space-y-1 text-xs text-muted-foreground">
             <div>
               <span className="font-medium">ID:</span> {session.id}
             </div>
@@ -253,7 +253,7 @@ function SessionItem({ session, agentId }: { session: any; agentId: string }) {
             <button
               onClick={() => handleClose('cancelled')}
               disabled={closing}
-              className="px-3 py-1 text-xs font-medium bg-gray-600 text-foreground rounded hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1 text-xs font-medium bg-muted text-foreground rounded hover:bg-muted/70 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Cancel
             </button>

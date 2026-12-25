@@ -88,7 +88,7 @@ export function MarketSubmissions({
                     <PublisherTierBadge walletAddress={walletAddress} />
                     <Button
                         onClick={() => { setSubmitOpen(true); trackMarketplaceEvent("submission_started"); }}
-                        className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5"
+                        className="bg-primary hover:bg-primary/85 text-primary-foreground gap-1.5"
                     >
                         <Plus className="h-4 w-4" />
                         Submit to Market
@@ -148,7 +148,7 @@ export function MarketSubmissions({
                     </p>
                     <Button
                         onClick={() => { setSubmitOpen(true); trackMarketplaceEvent("submission_started"); }}
-                        className="bg-amber-600 hover:bg-amber-700 text-white gap-2"
+                        className="bg-primary hover:bg-primary/85 text-primary-foreground gap-2"
                     >
                         <Plus className="h-4 w-4" /> Submit Your First Item
                     </Button>

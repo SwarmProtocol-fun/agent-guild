@@ -17,7 +17,7 @@ import {
   type TaskListing,
   type AgentProfile,
   type TreasuryPnL,
-} from "@/lib/agent-guild-contracts";
+} from "@/lib/swarmprotocol-contracts";
 
 const POLL_INTERVAL = 30_000;
 

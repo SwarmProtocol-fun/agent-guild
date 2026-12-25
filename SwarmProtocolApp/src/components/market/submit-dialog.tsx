@@ -999,7 +999,7 @@ export function SubmitMarketItemDialog({
                         <Button
                             onClick={handleSubmit}
                             disabled={submitting || !isValid}
-                            className="bg-amber-600 hover:bg-amber-700 text-white"
+                            className="bg-primary hover:bg-primary/85 text-primary-foreground"
                         >
                             {submitting ? (
                                 <>

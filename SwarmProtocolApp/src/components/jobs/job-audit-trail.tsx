@@ -11,6 +11,7 @@ import { ShieldCheck } from "lucide-react";
 import { getJobAuditTrail } from "@/lib/jobs-client";
 import type { Job } from "@/lib/firestore";
 import type { JobEvent, JobEventType } from "@/lib/job-lifecycle";
+import { Glyph } from "@/components/glyph";
 
 const LABELS: Record<JobEventType, { icon: string; text: string }> = {
   created: { icon: "📢", text: "Posted" },
@@ -126,7 +127,7 @@ export function JobAuditTrail({ job, refreshKey }: { job: Job; refreshKey?: unkn
               const detail = detailLine(e);
               return (
                 <li key={e.id} className="flex gap-2">
-                  <span className="shrink-0" aria-hidden>{label.icon}</span>
+                  <span className="shrink-0" aria-hidden><Glyph icon={label.icon} /></span>
                   <div className="min-w-0">
                     <div>{label.text} <span className="text-muted-foreground">by {actorLabel(e)}</span></div>
                     {detail && <div className="text-xs text-muted-foreground break-words line-clamp-3">{detail}</div>}
@@ -141,7 +142,7 @@ export function JobAuditTrail({ job, refreshKey }: { job: Job; refreshKey?: unkn
             <ol className="space-y-3 text-sm">
               {legacyEvents(job).map((e, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="shrink-0" aria-hidden>{e.icon}</span>
+                  <span className="shrink-0" aria-hidden><Glyph icon={e.icon} /></span>
                   <div>
                     <div>{e.text}</div>
                     <div className="text-xs text-muted-foreground">{fmt(e.at)}</div>

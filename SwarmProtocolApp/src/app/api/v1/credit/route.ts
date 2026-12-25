@@ -18,7 +18,7 @@ import { recordCreditAudit } from "@/lib/credit-audit-log";
 import { fireWebhooks } from "@/lib/credit-webhooks";
 import { invalidateCache } from "@/lib/credit-cache";
 
-/** Update credit scores on-chain via the platform authority (Solana AgentGuild program) */
+/** Update credit scores on-chain via the platform authority (Solana Swarm Protocol program) */
 async function updateCreditOnChain(
     agentAddr: string,
     creditScore: number,

@@ -121,32 +121,32 @@ const ENV_REQUIREMENTS: EnvRequirement[] = [
     description: "Firebase measurement ID for analytics (client-side, optional)",
   },
 
-  // Critical - Wallet connection (WalletConnect / Reown AppKit)
+  // Optional - crypto-wallet mod
   {
     key: "NEXT_PUBLIC_REOWN_PROJECT_ID",
-    required: true,
-    description: "Reown (WalletConnect) project ID for wallet connection — https://cloud.reown.com",
+    required: false,
+    description: "Reown project ID, only for NEXT_PUBLIC_WALLET_PROVIDER=walletconnect — https://cloud.reown.com",
   },
   {
     key: "NEXT_PUBLIC_WALLET_PROVIDER",
     required: false,
-    description: "Wallet adapter id (default: walletconnect)",
+    description: "Crypto-wallet mod adapter: solana (default) or walletconnect",
   },
 
   // Optional - Platform Admin
   {
     key: "PLATFORM_ADMIN_WALLETS",
     required: false,
-    // Admin wallets aren't EVM-only — canonicalizeWalletAddress (wallet-address.ts)
-    // already treats a Solana base58 address as a valid identity, so this must
-    // accept either shape instead of requiring "0x" on every entry.
+    // Account ids: a wallet address (EVM or Solana) on older accounts, a
+    // Firebase uid on accounts created by email or phone.
     validate: (val) => {
       const wallets = val.split(",").map((w) => w.trim());
       const EVM = /^0x[a-fA-F0-9]{40}$/;
       const SOLANA = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-      return wallets.every((w) => EVM.test(w) || SOLANA.test(w));
+      const FIREBASE_UID = /^[A-Za-z0-9]{28}$/;
+      return wallets.every((w) => EVM.test(w) || SOLANA.test(w) || FIREBASE_UID.test(w));
     },
-    description: "Comma-separated admin wallet addresses (EVM 0x... or Solana base58)",
+    description: "Comma-separated admin account ids (shown on /profile; a wallet address on older accounts)",
     example: "0x1234...abcd,Pip4XQcGH5j5j5RA3BJHftBJ8xy5SsWjKXLDnQg4ENV",
   },
 
@@ -315,7 +315,7 @@ export function printEnvSummary(): void {
   );
   console.log(
     `  REOWN_PROJECT_ID: ${
-      process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? "✅ Set" : "❌ Missing"
+      process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? "✅ Set" : "Not set"
     }`
   );
   console.log(

@@ -141,7 +141,7 @@ export function RunDetailPanel({
             <Button
               size="sm"
               variant="outline"
-              className="text-red-600 border-red-200 hover:bg-red-50"
+              className="text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10"
               onClick={onCancel}
             >
               <Square className="h-3 w-3 mr-1" /> Cancel
@@ -331,7 +331,7 @@ export function RunProgressOverlay({
           <Button
             size="sm"
             variant="outline"
-            className="h-6 text-xs text-red-600 border-red-200 hover:bg-red-50"
+            className="h-6 text-xs text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10"
             onClick={onCancel}
           >
             Cancel

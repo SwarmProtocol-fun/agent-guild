@@ -20,7 +20,6 @@ const CATEGORIES: {
     label: string;
     description: string;
     icon: typeof Bot;
-    gradient: string;
     borderHover: string;
     iconColor: string;
 }[] = [
@@ -29,7 +28,6 @@ const CATEGORIES: {
         label: "Mods",
         description: "Extend agents with new capabilities",
         icon: Wrench,
-        gradient: "from-amber-500/10 via-amber-500/5 to-orange-500/5",
         borderHover: "hover:border-amber-500/30",
         iconColor: "text-amber-400 bg-amber-500/10 border-amber-500/20",
     },
@@ -38,7 +36,6 @@ const CATEGORIES: {
         label: "Agents",
         description: "Pre-built personas & agent templates",
         icon: Bot,
-        gradient: "from-purple-500/10 via-purple-500/5 to-cyan-500/5",
         borderHover: "hover:border-purple-500/30",
         iconColor: "text-purple-400 bg-purple-500/10 border-purple-500/20",
     },
@@ -47,7 +44,6 @@ const CATEGORIES: {
         label: "Plugins",
         description: "Connect to external tools & services",
         icon: Plug,
-        gradient: "from-blue-500/10 via-blue-500/5 to-indigo-500/5",
         borderHover: "hover:border-blue-500/30",
         iconColor: "text-blue-400 bg-blue-500/10 border-blue-500/20",
     },
@@ -56,7 +52,6 @@ const CATEGORIES: {
         label: "Skills",
         description: "Add new abilities to your agents",
         icon: Puzzle,
-        gradient: "from-cyan-500/10 via-cyan-500/5 to-teal-500/5",
         borderHover: "hover:border-cyan-500/30",
         iconColor: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
     },
@@ -65,7 +60,6 @@ const CATEGORIES: {
         label: "Skins",
         description: "Customize your dashboard look & feel",
         icon: Palette,
-        gradient: "from-pink-500/10 via-pink-500/5 to-rose-500/5",
         borderHover: "hover:border-pink-500/30",
         iconColor: "text-pink-400 bg-pink-500/10 border-pink-500/20",
     },
@@ -74,7 +68,6 @@ const CATEGORIES: {
         label: "Compute",
         description: "GPU, CPU, and storage resources",
         icon: Server,
-        gradient: "from-emerald-500/10 via-emerald-500/5 to-green-500/5",
         borderHover: "hover:border-emerald-500/30",
         iconColor: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
     },
@@ -83,14 +76,14 @@ const CATEGORIES: {
 export function CategoryGrid({ counts, onSelect, inventoryCount, submissionCount }: CategoryGridProps) {
     return (
         <div className="space-y-4">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Browse by Category</h2>
+            <h2 className="text-sm font-semibold text-muted-foreground">Browse by category</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {CATEGORIES.map(({ key, label, description, icon: Icon, gradient, borderHover, iconColor }) => (
+                {CATEGORIES.map(({ key, label, description, icon: Icon, borderHover, iconColor }) => (
                     <Card
                         key={key}
                         onClick={() => onSelect(key)}
-                        className={`p-4 bg-gradient-to-br ${gradient} border-border ${borderHover} cursor-pointer transition-all group hover:shadow-lg`}
+                        className={`p-4 border-border ${borderHover} cursor-pointer transition-colors group`}
                     >
                         <div className="flex items-start justify-between mb-3">
                             <div className={`p-2 rounded-lg border ${iconColor}`}>
@@ -109,7 +102,7 @@ export function CategoryGrid({ counts, onSelect, inventoryCount, submissionCount
                 {/* Bundles card */}
                 <Card
                     onClick={() => onSelect("bundles")}
-                    className="p-4 bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-border hover:border-amber-500/20 cursor-pointer transition-all group hover:shadow-lg"
+                    className="p-4 border-border hover:border-amber-500/20 cursor-pointer transition-colors group"
                 >
                     <div className="flex items-start justify-between mb-3">
                         <div className="p-2 rounded-lg border text-amber-400 bg-amber-500/10 border-amber-500/20">
@@ -127,7 +120,7 @@ export function CategoryGrid({ counts, onSelect, inventoryCount, submissionCount
                 {/* Inventory card */}
                 <Card
                     onClick={() => onSelect("inventory")}
-                    className="p-4 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 border-border hover:border-emerald-500/20 cursor-pointer transition-all group hover:shadow-lg"
+                    className="p-4 border-border hover:border-emerald-500/20 cursor-pointer transition-colors group"
                 >
                     <div className="flex items-start justify-between mb-3">
                         <div className="p-2 rounded-lg border text-emerald-400 bg-emerald-500/10 border-emerald-500/20">

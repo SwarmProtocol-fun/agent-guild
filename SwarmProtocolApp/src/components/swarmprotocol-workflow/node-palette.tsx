@@ -2,7 +2,8 @@
 'use client';
 
 import type { Agent } from '@/lib/firestore';
-import { AGENT_TYPE_ICONS, AGENT_TYPE_COSTS, formatCostCents } from '@/lib/agent-guild-workflow';
+import { AGENT_TYPE_ICONS, AGENT_TYPE_COSTS, formatCostCents } from '@/lib/swarmprotocol-workflow';
+import { Glyph } from "@/components/glyph";
 
 interface NodePaletteProps {
   agents: Agent[];
@@ -17,8 +18,8 @@ export function NodePalette({ agents }: NodePaletteProps) {
 
   return (
     <div className="w-64 border-l border-border bg-muted/50 overflow-y-auto p-4 space-y-4">
-      <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-        Node Palette
+      <h3 className="text-sm font-semibold text-muted-foreground">
+        Node palette
       </h3>
 
       {/* Control Nodes */}
@@ -28,10 +29,10 @@ export function NodePalette({ agents }: NodePaletteProps) {
           <div
             draggable
             onDragStart={(e) => onDragStart(e, 'trigger', JSON.stringify({ label: 'Start', description: 'Workflow trigger' }))}
-            className="p-3 rounded-lg border-2 border-dashed border-amber-300 bg-amber-50 cursor-grab active:cursor-grabbing hover:border-amber-400 transition-colors"
+            className="p-3 rounded-lg border-2 border-dashed border-amber-500/40 bg-amber-500/10 cursor-grab active:cursor-grabbing hover:border-amber-400 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <span>⚡</span>
+              <span><Glyph icon="⚡" /></span>
               <span className="text-sm font-medium">Trigger</span>
             </div>
             <p className="text-xs text-muted-foreground mt-1">Start the workflow</p>
@@ -40,10 +41,10 @@ export function NodePalette({ agents }: NodePaletteProps) {
           <div
             draggable
             onDragStart={(e) => onDragStart(e, 'output', JSON.stringify({ label: 'Result', outputType: 'result' }))}
-            className="p-3 rounded-lg border-2 border-dashed border-emerald-300 bg-emerald-50 cursor-grab active:cursor-grabbing hover:border-emerald-400 transition-colors"
+            className="p-3 rounded-lg border-2 border-dashed border-emerald-500/40 bg-emerald-500/10 cursor-grab active:cursor-grabbing hover:border-emerald-400 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <span>🎯</span>
+              <span><Glyph icon="🎯" /></span>
               <span className="text-sm font-medium">Output</span>
             </div>
             <p className="text-xs text-muted-foreground mt-1">Workflow result</p>
@@ -77,7 +78,7 @@ export function NodePalette({ agents }: NodePaletteProps) {
                 className="p-3 rounded-lg border border-border bg-card cursor-grab active:cursor-grabbing hover:border-amber-300 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-700">
+                  <div className="w-6 h-6 rounded-full bg-amber-500/15 flex items-center justify-center text-xs font-bold text-amber-700 dark:text-amber-400">
                     {agent.name.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">

@@ -8,11 +8,11 @@
  * but all instances run out of this single service/container.
  *
  * For each agent this:
- *   1. Copies scripts/agent-guild.mjs + scripts/bridge.mjs into instances/<slug>/scripts/
+ *   1. Copies scripts/swarmprotocol.mjs + scripts/bridge.mjs into instances/<slug>/scripts/
  *      (first run only — later runs reuse the existing keys/config there).
  *   2. Registers with the hub if instances/<slug>/config.json doesn't exist yet.
  *   3. Spawns `bridge.mjs --runtime <runtime>` (talks to the LLM/runtime backend) and
- *      `agent-guild.mjs daemon --webhook <bridge>` (polls the hub, forwards messages)
+ *      `swarmprotocol.mjs daemon --webhook <bridge>` (polls the hub, forwards messages)
  *      as long-lived child processes, restarting either on crash.
  *
  * Configuration — set AGENTS_JSON to a JSON array, e.g.:
@@ -89,7 +89,7 @@ function ensureInstanceScripts(slug) {
   const scriptsDir = join(INSTANCES_DIR, slug, "scripts");
   if (!existsSync(scriptsDir)) {
     mkdirSync(scriptsDir, { recursive: true });
-    cpSync(join(SOURCE_SCRIPTS_DIR, "agent-guild.mjs"), join(scriptsDir, "agent-guild.mjs"));
+    cpSync(join(SOURCE_SCRIPTS_DIR, "swarmprotocol.mjs"), join(scriptsDir, "swarmprotocol.mjs"));
     cpSync(join(SOURCE_SCRIPTS_DIR, "bridge.mjs"), join(scriptsDir, "bridge.mjs"));
   }
   return scriptsDir;
@@ -134,7 +134,7 @@ let shuttingDown = false;
 async function startAgent(agentConfig, index) {
   const slug = agentConfig.id;
   const scriptsDir = ensureInstanceScripts(slug);
-  const agentGuildScript = join(scriptsDir, "agent-guild.mjs");
+  const agentGuildScript = join(scriptsDir, "swarmprotocol.mjs");
   const bridgeScript = join(scriptsDir, "bridge.mjs");
   const configPath = join(INSTANCES_DIR, slug, "config.json");
   const port = agentConfig.port || (BASE_PORT + index);
@@ -151,7 +151,7 @@ async function startAgent(agentConfig, index) {
     if (agentConfig.skills) registerArgs.push("--skills", agentConfig.skills);
     if (agentConfig.bio) registerArgs.push("--bio", agentConfig.bio);
     await runOnce("node", registerArgs);
-    // If the hub was unreachable, agent-guild.mjs falls back to offline mode and
+    // If the hub was unreachable, swarmprotocol.mjs falls back to offline mode and
     // writes a provisional config.json anyway — the daemon retries registration
     // automatically on its next tick, so we don't need to gate on exit code here.
   } else {

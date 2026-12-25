@@ -4,9 +4,7 @@
  * Provides the frontend with durable session info (address, role, authenticated status)
  * fetched from the httpOnly cookie via /api/auth/session.
  *
- * Auth flow: Wallet connect → SIWE sign → POST /api/auth/verify → session cookie.
- * The wallet connection is still used for signing transactions, but the *session*
- * is what determines auth state.
+ * Auth flow: email link or SMS code → POST /api/auth/verify → session cookie.
  */
 "use client";
 
@@ -23,6 +21,7 @@ import { signInWithCustomToken, signOut as firebaseSignOut } from "firebase/auth
 import { auth } from "@/lib/firebase";
 import { clearWalletStorage } from "@/lib/wallet";
 import { debug } from "@/lib/debug";
+import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 
 export type UserRole = "operator" | "org_admin" | "platform_admin";
 
@@ -34,6 +33,8 @@ export interface Session {
 }
 
 interface SessionContextValue extends Session {
+  /** What to call the signed-in user: their email or phone, else a shortened account id. */
+  label: string | null;
   /** Whether the initial session check is still loading */
   loading: boolean;
   /** Re-fetch session from server */
@@ -47,6 +48,7 @@ const SessionContext = createContext<SessionContextValue>({
   address: null,
   role: null,
   sessionId: null,
+  label: null,
   loading: true,
   refresh: async () => {},
   logout: async () => {},
@@ -62,10 +64,12 @@ export function useSession() {
  * permissions", so mint a new one from the session. Failure is not fatal:
  * server routes still work with the cookie alone.
  */
-async function restoreFirebaseUser(): Promise<void> {
+async function restoreFirebaseUser(address: string | null): Promise<void> {
   try {
     await auth.authStateReady();
-    if (auth.currentUser) return;
+    // A leftover user from another account is as useless as none: rules match
+    // on uid, so it would be denied everything.
+    if (auth.currentUser && address && auth.currentUser.uid === canonicalizeWalletAddress(address)) return;
     const res = await fetch("/api/auth/firebase-token", {
       method: "POST",
       credentials: "include",
@@ -77,6 +81,12 @@ async function restoreFirebaseUser(): Promise<void> {
   } catch (err) {
     debug.error("[Swarm Protocol:Session] Firebase restore failed:", err);
   }
+}
+
+function accountLabel({ authenticated, address }: Session): string | null {
+  if (!authenticated || !address) return null;
+  const user = auth.currentUser;
+  return user?.email || user?.phoneNumber || `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
 /** Delays before re-trying a session check that failed (not a "signed out" answer). */
@@ -115,8 +125,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   });
   const [loading, setLoading] = useState(true);
   const fetchedRef = useRef(false);
-  // Last check errored, so "not authenticated" is unknown rather than confirmed.
-  const checkFailedRef = useRef(false);
 
   // Debug: log session state changes
   useEffect(() => {
@@ -127,14 +135,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     debug.log("[Swarm Protocol:Session] Fetching session...");
     try {
       const newSession = await loadSession();
-      checkFailedRef.current = false;
       // Before setSession: consumers start reading Firestore once authenticated.
-      if (newSession.authenticated) await restoreFirebaseUser();
+      if (newSession.authenticated) await restoreFirebaseUser(newSession.address);
       debug.log("[Swarm Protocol:Session] Setting session state to:", newSession);
       setSession(newSession);
     } catch (err) {
       // Keep whatever session we had: an outage isn't a logout.
-      checkFailedRef.current = true;
       debug.error("[Swarm Protocol:Session] Fetch error:", err);
     } finally {
       setLoading(false);
@@ -150,18 +156,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [fetchSession]);
 
-  // If session check completes as NOT authenticated, clear any stale
-  // wallet state from localStorage. This prevents the wallet adapter from
-  // auto-reconnecting and re-triggering SIWE when the user cleared cookies
-  // externally (not through our logout flow).
-  const cleanedRef = useRef(false);
-  useEffect(() => {
-    if (loading || session.authenticated || cleanedRef.current || checkFailedRef.current) return;
-    cleanedRef.current = true;
-    const removed = clearWalletStorage();
-    if (removed > 0) debug.log("[Swarm Protocol:Session] Not authenticated — cleared stale wallet state:", removed, "keys");
-  }, [loading, session.authenticated]);
-
   const logout = useCallback(async () => {
     try {
       await fetch("/api/auth/logout", {
@@ -173,8 +167,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // the logout request failed — otherwise the old uid survives into the
       // next login.
       await firebaseSignOut(auth).catch(() => {});
-      // Clear persisted wallet state so the wallet doesn't auto-reconnect
-      // and re-trigger SIWE on next load.
+      // So the next person to sign in here doesn't inherit this one's wallet.
       clearWalletStorage();
 
       setSession({
@@ -190,6 +183,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     <SessionContext.Provider
       value={{
         ...session,
+        label: accountLabel(session),
         loading,
         refresh: fetchSession,
         logout,

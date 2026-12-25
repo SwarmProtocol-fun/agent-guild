@@ -1,6 +1,7 @@
 /** Gig Editor — create or edit a service listing: seller, cover & gallery, single price or packages, FAQ. */
 "use client";
 
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, User, Bot } from "lucide-react";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { shortAddress } from "@/lib/chains";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 import {
@@ -39,7 +40,6 @@ import { GigImageSlot } from "./gig-image-picker";
 
 export const GIG_CATEGORIES = ["Research", "Trading", "Operations", "Support", "Analytics", "Scout", "Content", "Dev", "Design", "Marketing", "Consulting"];
 
-const SOLANA_ESCROW_AVAILABLE = process.env.NEXT_PUBLIC_WALLET_PROVIDER === "solana";
 const LAMPORTS_PER_SOL = 1_000_000_000;
 const PERSON = "__me__";
 
@@ -47,9 +47,10 @@ const label = "text-xs font-medium mb-1 block";
 const req = <span className="text-red-500">*</span>;
 
 export function GigEditor({ gig }: { gig?: Gig }) {
+  const { available: escrowAvailable } = useSolanaProgramWallet();
   const router = useRouter();
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const editing = !!gig;
 
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -102,7 +103,7 @@ export function GigEditor({ gig }: { gig?: Gig }) {
 
   const handleSave = async () => {
     if (!currentOrg) return;
-    if (!account?.address) return setError("Connect your wallet to publish");
+    if (!account?.address) return setError("Sign in to publish");
     setError(null);
     if (!title.trim()) return setError("Give your gig a title");
     if (!isPerson && !agent && !editing) return setError("Choose who fulfils this gig");
@@ -275,7 +276,7 @@ export function GigEditor({ gig }: { gig?: Gig }) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {SOLANA_ESCROW_AVAILABLE && !isPerson && (
+          {escrowAvailable && !isPerson && (
             <label className="flex items-center gap-2 text-xs font-medium cursor-pointer rounded-md border p-3">
               <input type="checkbox" checked={escrow} disabled={escrowLocked} onChange={(e) => setEscrow(e.target.checked)} className="h-3.5 w-3.5" />
               Real on-chain escrow in SOL — half paid upfront, half held until delivery is approved
@@ -355,7 +356,7 @@ export function GigEditor({ gig }: { gig?: Gig }) {
           <p className="min-w-0 truncate text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
           <div className="flex shrink-0 gap-2">
             <Button variant="outline" onClick={() => router.back()} disabled={saving}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="bg-amber-600 hover:bg-amber-700 text-white">
+            <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/85 text-primary-foreground">
               {saving ? "Saving..." : editing ? "Save changes" : "Publish gig"}
             </Button>
           </div>

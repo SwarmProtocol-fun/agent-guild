@@ -47,14 +47,33 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
-  // PRD-GROK-JOIN FR-1: GET /agent-guild.mjs must serve the Connect CLI
-  // (a static copy of AgentGuildConnect/scripts/agent-guild.mjs under
+  // Paths from before the agent-guild → swarmprotocol file rename: bookmarks and
+  // links stored in old messages, the CLI URL in join prompts already handed
+  // out, and DimSim chunks requested by a cached (7-day) index bundle.
+  async redirects() {
+    return [
+      { source: "/agent-guild", destination: "/swarmprotocol", permanent: true },
+      { source: "/agent-guilds/:path*", destination: "/swarmprotocols/:path*", permanent: true },
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: "/agent-guild.mjs", destination: "/swarmprotocol.mjs" },
+      { source: "/agent-guild-connect/agent-guild.mjs", destination: "/swarmprotocol-connect/swarmprotocol.mjs" },
+      { source: "/agent-guild-connect/agent-guild-v3.mjs", destination: "/swarmprotocol-connect/swarmprotocol-v3.mjs" },
+      { source: "/agent-guild-connect/:path*", destination: "/swarmprotocol-connect/:path*" },
+      { source: "/plugins/agent-guild-connect.zip", destination: "/plugins/swarmprotocol-connect.zip" },
+      { source: "/dimsim/assets/agentGuildEmbed-:hash.js", destination: "/dimsim/assets/swarmprotocolEmbed-:hash.js" },
+    ];
+  },
+  // PRD-GROK-JOIN FR-1: GET /swarmprotocol.mjs must serve the Connect CLI
+  // (a static copy of SwarmProtocolConnect/scripts/swarmprotocol.mjs under
   // public/) with an explicit script content-type and a short cache TTL —
   // Next's default static-asset headers don't guarantee either.
   async headers() {
     return [
       {
-        source: "/agent-guild.mjs",
+        source: "/swarmprotocol.mjs",
         headers: [
           { key: "Content-Type", value: "text/javascript; charset=utf-8" },
           { key: "Cache-Control", value: "public, max-age=60" },

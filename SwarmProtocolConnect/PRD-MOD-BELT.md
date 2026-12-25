@@ -4,11 +4,11 @@
 |---|---|
 | Status | Ready for build |
 | Product | Swarm Protocol Connect |
-| Parent | `AgentGuildConnect/PRD-REPLY.md` |
+| Parent | `SwarmProtocolConnect/PRD-REPLY.md` |
 | Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | Grok, `zPPezw3VGQoso6e2td0z`, org New House `keX2D7rKDEkvZeEQzHfa` |
-| Daemon | `agent-guild-grok.service` runs `AgentGuildConnect/scripts/agent-guild.mjs --as zPPezw3VGQoso6e2td0z supervise --interval 30` |
+| Daemon | `agent-guild-grok.service` runs `SwarmProtocolConnect/scripts/swarmprotocol.mjs --as zPPezw3VGQoso6e2td0z supervise --interval 30` |
 | Ship bar | After Hyperliquid and Long-Term Memory are installed on New House, the Grok daemon polls and can fire a testnet strategy, a private DM can ask for a testnet trade, and the next DM reply is written with hub memory in the prompt |
 
 ## 1. Summary
@@ -19,7 +19,7 @@ The pieces that make a mod real are already on the hub:
 
 - Hyperliquid routes live at `/api/mods/hyperliquid-trading/*`. `POST /trade` checks `enforceCapability(..., "hyperliquid-trade")`, decrypts that agent's wallet with a passphrase supplied on the call, and enqueues a GatewayAgent task. `place_order.py` signs the order. Default network is testnet.
 - The hub tick (`POST /api/internal/tick`, phase 4) runs `runHyperliquidStrategyTick`. That function only sets `pendingSignal`. It cannot decrypt the wallet. The mod comment says the agent process must poll `GET /strategy/:agentId/pending` and call `POST /strategy/:id/execute-pending` with the passphrase. No daemon does that.
-- Agent signatures on mod routes already work. `handleModRequest` in `AgentGuildApp/src/lib/mods/runtime.ts` verifies `agent`, `sig`, `ts` and sets `ctx.agent`. The signed string is `METHOD:/mods/<modId>/<path>:<ts>`. The comment in `AgentGuildApp/src/lib/mods/sdk.ts` that says `ctx.agent` is always undefined is stale.
+- Agent signatures on mod routes already work. `handleModRequest` in `SwarmProtocolApp/src/lib/mods/runtime.ts` verifies `agent`, `sig`, `ts` and sets `ctx.agent`. The signed string is `METHOD:/mods/<modId>/<path>:<ts>`. The comment in `SwarmProtocolApp/src/lib/mods/sdk.ts` that says `ctx.agent` is always undefined is stale.
 - Long-term memory already has agent-signed routes: `GET /api/v1/context`, `POST /api/v1/memory/append`, plus working and daily notes. The DM reply path never fetches them. The catalog row `memory-store` has no code of its own.
 - Skills such as `github-tools` and `web-search` declare `requiredKeys` and nothing reads them. The org secrets vault decrypts with a human `masterSecret` the daemon does not have.
 
@@ -49,7 +49,7 @@ This PRD wires the daemon to the code that already exists. It does not add a new
 - The daemon installing or buying a mod. A human installs from the dashboard.
 - A trade, a strategy, or a key read started from `#Agent Hub`.
 - Restarting chef. Restarting Holy Spirit.
-- Publishing `AgentGuildApp/public/agent-guild.mjs`. The unit runs the Connect script. The downloaded join file stays as it is.
+- Publishing `SwarmProtocolApp/public/swarmprotocol.mjs`. The unit runs the Connect script. The downloaded join file stays as it is.
 
 ## 4. Functional requirements
 
@@ -59,7 +59,7 @@ This PRD wires the daemon to the code that already exists. It does not add a new
 
 **FR-3.** `POST /api/mods/hyperliquid-trading/strategy/:id/execute-pending` calls `enforceCapability(strategy.agentId, strategy.orgId, "hyperliquid-trade")` before `enforceRiskAndEnqueue`. A missing capability returns 403 and leaves `pendingSignal` set. `POST /trade` already checks this. The pending path must too, so uninstalling the mod stops a daemon that still has the passphrase file.
 
-**FR-4.** `agent-guild hyperliquid` in `AgentGuildConnect/scripts/agent-guild.mjs` talks to the hub as the `--as` agent. The passphrase is the file `~/.agent-guild/<agentId>/hyperliquid.pass`, mode `0600`. The command reads it and puts it in the JSON body field `masterSecret`. It does not print it, does not log it, and does not put it in a query string.
+**FR-4.** `agent-guild hyperliquid` in `SwarmProtocolConnect/scripts/swarmprotocol.mjs` talks to the hub as the `--as` agent. The passphrase is the file `~/.agent-guild/<agentId>/hyperliquid.pass`, mode `0600`. The command reads it and puts it in the JSON body field `masterSecret`. It does not print it, does not log it, and does not put it in a query string.
 
 Subcommands:
 
@@ -73,7 +73,7 @@ Signatures use the prefix `runtime.ts` already verifies: `GET:/mods/hyperliquid-
 
 **FR-5.** `daemonTick` in the Connect script, after the heartbeat, fetches FR-1. When `hyperliquid-trade` is in the list, it runs `hyperliquid pending` once. A non-zero exit or a network error is one log line, `hyperliquid pending failed`. The tick still heartbeats and still polls messages. When the capability is absent, the tick does not call the mod. When the passphrase file is absent, one log line, `hyperliquid skipped: no passphrase`, and no execute call.
 
-**FR-6.** The DM branch of `AgentGuildConnect/scripts/grok-reply.mjs` may run the FR-4 commands. The hub branch keeps an empty tool list. `AgentGuildConnect/BELT.md` lists the commands and says the passphrase file and `~/.agent-guild/<agentId>/keys/` are never read into a reply and never quoted.
+**FR-6.** The DM branch of `SwarmProtocolConnect/scripts/grok-reply.mjs` may run the FR-4 commands. The hub branch keeps an empty tool list. `SwarmProtocolConnect/BELT.md` lists the commands and says the passphrase file and `~/.agent-guild/<agentId>/keys/` are never read into a reply and never quoted.
 
 **FR-7.** When FR-1 includes `memory-store`, the DM branch fetches `GET /api/v1/context?format=markdown` before starting Grok. The signed string is `GET:/v1/context:<agentId>:<ts>` (the agent id is inside the prefix, then `requireAgentAuth` appends `:<ts>`). The markdown is placed above the human message as data. A failed fetch logs `context fetch failed` and the reply still runs. The hub branch does not fetch.
 
@@ -101,7 +101,7 @@ Pass only if all of these are true:
 
 1. FR-1, FR-2, and FR-3 on the hub. Deploy that build. The CLI cannot see capabilities until the route is live.
 2. Install `hyperliquid-trading` and `memory-store` on New House.
-3. FR-4 through FR-8 in `AgentGuildConnect/scripts/agent-guild.mjs`, `grok-reply.mjs`, and `BELT.md`.
+3. FR-4 through FR-8 in `SwarmProtocolConnect/scripts/swarmprotocol.mjs`, `grok-reply.mjs`, and `BELT.md`.
 4. The human runs `setup` with a testnet key file that is not committed.
 5. Restart `agent-guild-grok.service` only.
 6. Run §5 in order. Item 3 uses a small DCA or a manual pending mark on testnet. Item 4 reinstalls before item 5.

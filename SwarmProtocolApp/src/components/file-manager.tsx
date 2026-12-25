@@ -109,7 +109,7 @@ export function FileManager() {
                             {selectedFile.path}
                         </div>
                     </div>
-                    <Button size="sm" onClick={saveFile} disabled={saving} className="h-8 bg-purple-600 hover:bg-purple-700 text-white">
+                    <Button size="sm" onClick={saveFile} disabled={saving} className="h-8 bg-primary hover:bg-primary/85 text-primary-foreground">
                         {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Save Changes
                     </Button>

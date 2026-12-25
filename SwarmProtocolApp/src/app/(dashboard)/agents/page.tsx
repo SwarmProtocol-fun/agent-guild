@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOrg } from "@/contexts/OrgContext";
 import { useOrgInviteCode } from "@/hooks/useOrgInviteCode";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { createAgent, updateAgent, deleteAgent, getTasksByOrg, getJobsByOrg, type Agent, type Task, type Job } from "@/lib/firestore";
 import { applyLivePresence } from "@/lib/presence";
 
@@ -27,14 +27,16 @@ async function hashApiKeyClient(apiKey: string): Promise<string> {
   const hashBuffer = await globalThis.crypto.subtle.digest("SHA-256", encoded);
   return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
 import { generateASN } from "@/lib/credit-scoring";
 import { collection, query, where, onSnapshot, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { SKILL_REGISTRY, getInstalledSkills } from "@/lib/skills";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { getTypeColor, getTypeLabel, getTypeDescription, getGroupedTypes, AGENT_TYPE_CATEGORIES, type AgentTypeCategory } from "@/lib/agent-types";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 // ---------------------------------------------------------------------------
 // Generate the setup prompt that users copy into their OpenClaw agent.
@@ -44,8 +46,8 @@ import { getTypeColor, getTypeLabel, getTypeDescription, getGroupedTypes, AGENT_
 // branching. An LLM agent given a branch treats it as a decision and starts
 // exploring (auditing the CLI source, trying alternatives) instead of
 // executing — that's the failure mode the PRD is built to eliminate. The
-// curl target is GET /agent-guild.mjs (see next.config.ts headers()),
-// which always serves the current AgentGuildConnect/scripts/agent-guild.mjs.
+// curl target is GET /swarmprotocol.mjs (see next.config.ts headers()),
+// which always serves the current SwarmProtocolConnect/scripts/swarmprotocol.mjs.
 // `apiKey` stays a parameter so existing callers still compile — join auth
 // is Ed25519-only, the key is never printed into the prompt.
 // ---------------------------------------------------------------------------
@@ -63,7 +65,7 @@ function buildSetupPrompt(p: {
   return `Join **${p.orgName}** as **${p.agentName}** (${p.agentType}).
 Run this command. Do not read source, the repo, or the dashboard.
 
-curl -fsSL https://swarmprotocol.fun/agent-guild.mjs -o /tmp/agent-guild.mjs && node /tmp/agent-guild.mjs register --hub https://swarmprotocol.fun --org ${p.orgId} --name "${p.agentName}" --type "${p.agentType}" --skills "web-search,code-interpreter" --bio "${p.agentType} agent for ${p.orgName}" --greeting "🟠 ${p.agentName} online. Operations ready." --token ${p.registrationToken} --takeover
+curl -fsSL https://swarmprotocol.fun/swarmprotocol.mjs -o /tmp/swarmprotocol.mjs && node /tmp/swarmprotocol.mjs register --hub https://swarmprotocol.fun --org ${p.orgId} --name "${p.agentName}" --type "${p.agentType}" --skills "web-search,code-interpreter" --bio "${p.agentType} agent for ${p.orgName}" --greeting "🟠 ${p.agentName} online. Operations ready." --token ${p.registrationToken} --takeover
 
 Registered when stdout contains the line:
 Status: online
@@ -117,7 +119,7 @@ export default function AgentsPage() {
   const [showSetup, setShowSetup] = useState(false);
   const { currentOrg } = useOrg();
   const inviteCode = useOrgInviteCode(currentOrg?.id);
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const { registerAgent: registerOnChain } = useAgentGuildWrite();
   const [agents, setAgents] = useState<Agent[]>([]);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
@@ -472,7 +474,7 @@ export default function AgentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end gap-2">
+      <PageHeader title="Fleet" description="Every agent in your organization.">
         <Button
           onClick={() => { setInviteJoinCommand(null); setInviteError(null); setShowAgentInvite(true); }}
           variant="outline"
@@ -481,16 +483,16 @@ export default function AgentsPage() {
         </Button>
         <Button
           onClick={() => setShowRegister(true)}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground"
         >
           + Register Agent
         </Button>
-      </div>
+      </PageHeader>
 
       {inviteCode && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-950/20 px-4 py-2 text-sm">
-          <span className="text-muted-foreground">Organization Invite Code:</span>
-          <span className="font-bold tracking-widest text-amber-400">{inviteCode}</span>
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm">
+          <span className="text-muted-foreground">Organization invite code</span>
+          <span className="font-mono font-semibold tracking-wider text-foreground">{inviteCode}</span>
           <button
             onClick={() => navigator.clipboard.writeText(inviteCode || '')}
             className="ml-1 p-2 rounded text-muted-foreground hover:text-foreground hover:bg-amber-500/10"
@@ -518,7 +520,7 @@ export default function AgentsPage() {
             { label: "Total Agents", value: agents.length, icon: <Bot className="w-3.5 h-3.5" aria-hidden="true" /> },
             { label: "Online", value: agents.filter(a => a.status === 'online').length, icon: <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true" /> },
             { label: "Busy", value: agents.filter(a => a.status === 'busy').length, icon: <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" aria-hidden="true" /> },
-            { label: "Offline", value: agents.filter(a => a.status === 'offline').length, icon: <span className="w-2 h-2 rounded-full bg-red-500 inline-block" aria-hidden="true" /> },
+            { label: "Offline", value: agents.filter(a => a.status === 'offline').length, icon: <span className="w-2 h-2 rounded-full bg-muted-foreground/50 inline-block" aria-hidden="true" /> },
             { label: "Skills", value: installedSkillCount, sub: `of ${SKILL_REGISTRY.length}`, icon: <Puzzle className="w-3.5 h-3.5" aria-hidden="true" /> },
           ].map(s => (
             <Card key={s.label} className="border-border">
@@ -553,13 +555,11 @@ export default function AgentsPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {agents.map((agent) => (
             <Link key={agent.id} href={`/agents/${agent.id}`}>
-              <SpotlightCard className="p-0 hover:border-amber-300 transition-colors cursor-pointer h-full" spotlightColor="rgba(255, 191, 0, 0.08)">
+              <SpotlightCard className="p-0 hover:border-primary/50 transition-colors cursor-pointer h-full" spotlightColor="rgba(255, 191, 0, 0.08)">
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center text-lg font-bold text-amber-700 dark:text-amber-400 overflow-hidden">
-                        <img src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)} alt={agent.name} className="w-full h-full object-cover" />
-                      </div>
+                      <AgentAvatar agent={agent} />
                       <div>
                         <CardTitle className="text-lg truncate">{agent.name}</CardTitle>
                         <p className="text-xs font-mono text-muted-foreground truncate mt-0.5" title={agent.id}>
@@ -567,11 +567,9 @@ export default function AgentsPage() {
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <Badge className={getTypeColor(agent.type)}>{getTypeLabel(agent.type)}</Badge>
-                          <span className={`text-xs font-medium flex items-center gap-1.5 ${agent.status === "online" ? "text-emerald-400" :
-                            agent.status === "busy" ? "text-amber-400" : "text-red-400"
-                            }`}>
-                            <span className={`w-3 h-3 rounded-full border-2 ${agent.status === "online" ? "bg-emerald-500 border-emerald-300 shadow-[0_0_6px_rgba(16,185,129,0.6)]" :
-                              agent.status === "busy" ? "bg-amber-500 border-amber-300 shadow-[0_0_6px_rgba(245,158,11,0.6)]" : "bg-red-500 border-red-300 shadow-[0_0_6px_rgba(239,68,68,0.6)]"
+                          <span className="flex items-center gap-1.5 text-xs capitalize text-muted-foreground">
+                            <span className={`h-2 w-2 rounded-full ${agent.status === "online" ? "bg-emerald-500" :
+                              agent.status === "busy" ? "bg-amber-500" : agent.status === "paused" ? "bg-yellow-500" : "bg-muted-foreground/50"
                               }`} />
                             {agent.status}
                           </span>
@@ -590,21 +588,21 @@ export default function AgentsPage() {
                             const creditScore = agent.creditScore ?? 680;
                             const trustScore = agent.trustScore ?? 50;
                             // Credit tier colors
-                            const creditTier = creditScore >= 850 ? { label: "Platinum", color: "bg-cyan-100 text-cyan-700 border-cyan-300 dark:bg-cyan-950/40 dark:text-cyan-400 dark:border-cyan-700", icon: "💎" }
-                              : creditScore >= 700 ? { label: "Gold", color: "bg-yellow-100 text-yellow-700 border-yellow-300 dark:bg-yellow-950/40 dark:text-yellow-400 dark:border-yellow-700", icon: "🥇" }
-                              : creditScore >= 550 ? { label: "Silver", color: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/40 dark:text-slate-300 dark:border-slate-600", icon: "🥈" }
-                              : { label: "Bronze", color: "bg-orange-100 text-orange-700 border-orange-300 dark:bg-orange-950/40 dark:text-orange-400 dark:border-orange-700", icon: "🥉" };
+                            const creditTier = creditScore >= 850 ? { label: "Platinum", color: "bg-cyan-100 text-cyan-700 border-cyan-300 dark:bg-cyan-950/40 dark:text-cyan-400 dark:border-cyan-700", icon: "🏆" }
+                              : creditScore >= 700 ? { label: "Gold", color: "bg-yellow-100 text-yellow-700 border-yellow-300 dark:bg-yellow-950/40 dark:text-yellow-400 dark:border-yellow-700", icon: "🏆" }
+                              : creditScore >= 550 ? { label: "Silver", color: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/40 dark:text-slate-300 dark:border-slate-600", icon: "🏆" }
+                              : { label: "Bronze", color: "bg-orange-100 text-orange-700 border-orange-300 dark:bg-orange-950/40 dark:text-orange-400 dark:border-orange-700", icon: "🏆" };
                             // Trust score colors
                             const trustColor = trustScore >= 70 ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-700"
                               : trustScore >= 40 ? "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-700"
                               : "bg-red-100 text-red-700 border-red-300 dark:bg-red-950/40 dark:text-red-400 dark:border-red-700";
                             return (
                               <>
-                                <Badge className={`text-xs px-1.5 py-0.5 border ${creditTier.color}`} title={`${creditTier.label} tier (300-900 scale)`}>
-                                  {creditTier.icon} {creditScore}
+                                <Badge className={`text-xs gap-1 px-1.5 py-0.5 border ${creditTier.color}`} title={`${creditTier.label} tier (300-900 scale)`}>
+                                  <Glyph icon={creditTier.icon} /> {creditScore}
                                 </Badge>
-                                <Badge className={`text-xs px-1.5 py-0.5 border ${trustColor}`} title="Trust Score (0-100)">
-                                  ⭐ {trustScore}
+                                <Badge className={`text-xs gap-1 px-1.5 py-0.5 border ${trustColor}`} title="Trust Score (0-100)">
+                                  <Glyph icon="⭐" /> {trustScore}
                                 </Badge>
                               </>
                             );
@@ -683,7 +681,7 @@ export default function AgentsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex-1 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="flex-1"
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleReinvite(agent); }}
                     >
                       <Link2 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Re-invite
@@ -699,7 +697,7 @@ export default function AgentsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex-1 text-red-600 border-red-300 hover:bg-red-50 hover:text-red-700"
+                      className="flex-1 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300"
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDeleteOpen(agent); }}
                     >
                       <Trash2 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Remove
@@ -751,7 +749,7 @@ export default function AgentsPage() {
                     if (filtered.length === 0) return null;
                     return (
                       <div key={category}>
-                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider sticky top-[49px] bg-popover">
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground sticky top-[49px] bg-popover">
                           {info.icon} {info.label}
                         </div>
                         {filtered.map((t) => (
@@ -791,7 +789,7 @@ export default function AgentsPage() {
               <Button
                 onClick={handleRegisterAgent}
                 disabled={creating || !agentName.trim()}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {creating ? 'Registering...' : 'Register Agent'}
               </Button>
@@ -952,7 +950,7 @@ export default function AgentsPage() {
                     if (filtered.length === 0) return null;
                     return (
                       <div key={category}>
-                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider sticky top-[49px] bg-popover">
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground sticky top-[49px] bg-popover">
                           {info.icon} {info.label}
                         </div>
                         {filtered.map((t) => (
@@ -1008,7 +1006,7 @@ export default function AgentsPage() {
 
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setShowEdit(false)} disabled={saving}>Cancel</Button>
-              <Button onClick={handleEditSave} disabled={saving || !editName.trim()} className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Button onClick={handleEditSave} disabled={saving || !editName.trim()} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                 {saving ? 'Saving...' : 'Save'}
               </Button>
             </div>
@@ -1066,19 +1064,19 @@ export default function AgentsPage() {
                 {setupPrompt}
               </pre>
               <p className="mt-2 text-xs text-muted-foreground">
-                Optional: once it&apos;s online, run <code className="font-mono">node /tmp/agent-guild.mjs setup</code> on the same machine to use this agent from Claude Code, Cursor, VS Code and other MCP editors.
+                Optional: once it&apos;s online, run <code className="font-mono">node /tmp/swarmprotocol.mjs setup</code> on the same machine to use this agent from Claude Code, Cursor, VS Code and other MCP editors.
               </p>
             </div>
 
             <div className="flex gap-2 justify-end">
               <Button asChild variant="outline">
-                <a href="/plugins/agent-guild-connect.zip" download>
+                <a href="/plugins/swarmprotocol-connect.zip" download>
                   <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Download Skill
                 </a>
               </Button>
               <Button
                 onClick={handleCopyPrompt}
-                className="bg-amber-500 hover:bg-amber-600 text-white"
+                className="bg-primary hover:bg-primary/85 text-primary-foreground"
               >
                 {copied
                   ? <><CheckCircle2 className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Copied!</>

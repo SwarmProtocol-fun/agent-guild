@@ -38,7 +38,7 @@ const GO2_CAMERA_HEIGHT = 0.30;
 // body center. Offsetting places the camera origin outside the robot mesh so
 // POV captures don't render the inside of the body.
 const GO2_CAMERA_FORWARD = 0.18;
-// Swarm Protocol embed: the robot is selectable (agentGuildEmbed.js ROBOTS), so its
+// Swarm Protocol embed: the robot is selectable (swarmprotocolEmbed.js ROBOTS), so its
 // POV camera mount and the panel's chase camera are settable (setEmbedView).
 const embedView = { cameraHeight: GO2_CAMERA_HEIGHT, cameraForward: GO2_CAMERA_FORWARD, chaseBack: 1.6, chaseUp: 1.1, chaseLook: 0 };
 
@@ -87,7 +87,7 @@ const dimosMode = _dimosParams.get("dimos") === "1" || window.__dimosMode === tr
 if (dimosMode) document.body.classList.add("dimos-mode");
 const dimosScene = _dimosParams.get("scene") || window.__dimosScene || null;
 // Swarm Protocol: ?embed=1 runs dimos mode without the Deno bridge; the robot is
-// driven by the parent page through window.__agentGuild (src/agentGuildEmbed.js).
+// driven by the parent page through window.__agentGuild (src/swarmprotocolEmbed.js).
 const embedMode = dimosMode && _dimosParams.get("embed") === "1";
 if (embedMode) {
   document.body.classList.add("ag-embed");
@@ -5803,7 +5803,7 @@ if (dimosMode) {
       // Swarm Protocol embed: no bridge. Hand the robot to the parent page and stop here.
       if (embedMode) {
         rapierWorld.step(); // colliders built during scene load must be queryable before the first act()
-        const { installEmbedApi } = await import("./agentGuildEmbed.js");
+        const { installEmbedApi } = await import("./swarmprotocolEmbed.js");
         installEmbedApi({
           RAPIER, rapierWorld, agent,
           ignoreCollider: playerCollider,

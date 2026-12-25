@@ -140,7 +140,7 @@ export function SecretsVault({
 
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition flex items-center gap-1.5"
+          className="px-3 py-1.5 bg-primary hover:bg-primary/85 text-primary-foreground rounded text-sm transition flex items-center gap-1.5"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Secret
@@ -204,7 +204,7 @@ export function SecretsVault({
               <button
                 onClick={handleAddSecret}
                 disabled={saving || !newSecret.key || !newSecret.value}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded text-sm transition"
+                className="px-3 py-1.5 bg-primary hover:bg-primary/85 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground rounded text-sm transition"
               >
                 {saving ? "Saving..." : "Save Secret"}
               </button>
@@ -222,7 +222,7 @@ export function SecretsVault({
           return (
             <div
               key={secret.id}
-              className="bg-muted rounded-lg p-4 border border-border hover:bg-gray-750 transition"
+              className="bg-muted rounded-lg p-4 border border-border hover:bg-muted/70 transition"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -288,7 +288,7 @@ export function SecretsVault({
 
         {secrets.length === 0 && !showAddForm && (
           <div className="text-center p-8 bg-muted rounded-lg border border-border">
-            <Key className="w-12 h-12 mx-auto text-gray-600 mb-3" />
+            <Key className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
             <p className="text-muted-foreground">No secrets stored</p>
             <p className="text-xs text-muted-foreground mt-1">
               Click &quot;Add Secret&quot; to store encrypted credentials

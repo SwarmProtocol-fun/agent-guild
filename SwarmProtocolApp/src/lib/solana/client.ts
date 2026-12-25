@@ -1,6 +1,6 @@
 /**
  * Solana client for the Swarm Protocol on-chain program — replaces the
- * ethers/ABI path (`agent-guild-contracts.ts`) for the "solana" chain.
+ * ethers/ABI path (`swarmprotocol-contracts.ts`) for the "solana" chain.
  *
  * Program source: /solana-program (Anchor workspace, sibling to /contracts).
  */
@@ -9,8 +9,8 @@ import { Connection, PublicKey, Transaction, TransactionInstruction, VersionedTr
 import { MEMO_PROGRAM_ID } from "@solana/spl-memo";
 import bs58 from "bs58";
 
-import idl from "./idl/agent_guild.json";
-import type { AgentGuild } from "./idl/agent_guild";
+import idl from "./idl/swarmprotocol.json";
+import type { AgentGuild } from "./idl/swarmprotocol";
 
 export const AGENT_GUILD_PROGRAM_ID = new PublicKey(
     process.env.NEXT_PUBLIC_SOLANA_PROGRAM_ID || "4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci",

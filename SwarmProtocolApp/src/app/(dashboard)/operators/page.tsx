@@ -14,6 +14,7 @@ import {
     getOperators,
     updateRole,
 } from "@/lib/operators";
+import { PageHeader } from "@/components/page-header";
 
 function timeAgo(d: Date | null): string {
     if (!d) return "—";
@@ -58,25 +59,15 @@ export default function OperatorsPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <UserCog className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to view operators</p>
+                <p>Sign in to view operators</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-[900px] mx-auto px-4 py-8">
+        <div>
             {/* Header */}
-            <div className="mb-6">
-                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-                        <UserCog className="h-6 w-6 text-indigo-500" />
-                    </div>
-                    Operators
-                </h1>
-                <p className="text-sm text-muted-foreground mt-2">
-                    Track who&apos;s interacting with your agents and manage permissions
-                </p>
-            </div>
+            <PageHeader title="Team" description="People working with your agents, and what they can do." />
 
             {loading ? (
                 <div className="flex items-center justify-center py-20">

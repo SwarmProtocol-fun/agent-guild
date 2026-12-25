@@ -4,7 +4,7 @@
  * Mods import from "@agent-guild/sdk". Core owns this file; changing it is an
  * API change (bump AGENT_GUILD_API_VERSION). A mod is a folder in `mods/<id>/`:
  *
- *   agent-guild.mod.json   manifest (id, permissions, panels, entry files)
+ *   swarmprotocol.mod.json   manifest (id, permissions, panels, entry files)
  *   server.ts        default export: defineServerMod({ routes, events, setup })
  *   client.tsx       default export: defineClientMod({ panels })
  *
@@ -14,6 +14,7 @@
  * down core — but this is NOT a security sandbox against hostile code.
  */
 import type { ComponentType } from "react";
+import type { WalletRuntimeProps } from "@/lib/wallet/types";
 import permissions from "./permissions.json";
 
 export const AGENT_GUILD_API_VERSION = 1;
@@ -21,7 +22,7 @@ export const AGENT_GUILD_API_VERSION = 1;
 export type Permission = keyof typeof permissions;
 export const PERMISSIONS = Object.keys(permissions) as Permission[];
 
-// ── Manifest (agent-guild.mod.json) ────────────────────────────────────────────
+// ── Manifest (swarmprotocol.mod.json) ────────────────────────────────────────────
 
 export interface PanelDecl {
   /** Unique within the mod; becomes the route /mods/<modId>/<id>. */
@@ -118,7 +119,7 @@ export function defineServerMod(mod: ServerMod): ServerMod {
 
 export interface PanelProps {
   modId: string;
-  /** Signed-in wallet address. */
+  /** Signed-in account id (not necessarily a wallet address). */
   address: string | null;
   /** Helper for calling this mod's own API routes. */
   api: (path: string, init?: RequestInit) => Promise<Response>;
@@ -127,6 +128,11 @@ export interface PanelProps {
 export interface ClientMod {
   /** panel id (declared in the manifest) → React component. */
   panels?: Record<string, ComponentType<PanelProps>>;
+  /**
+   * Headless wallet runtime, mounted beside the dashboard while the mod is
+   * installed. Core only runs the one from the "crypto-wallet" mod.
+   */
+  wallet?: ComponentType<WalletRuntimeProps>;
 }
 
 export function defineClientMod(mod: ClientMod): ClientMod {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseWalletIds } from "../wallet-ids";
+import { parseWalletIds } from "../../../../mods/crypto-wallet/adapters/wallet-ids";
 
 const A = "a".repeat(64);
 const B = "0123456789abcdef".repeat(4);

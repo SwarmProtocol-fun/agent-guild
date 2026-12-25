@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useWalletAccount } from "@/lib/wallet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,9 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getProfile, setProfile } from "@/lib/firestore";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import { useSession } from "@/contexts/SessionContext";
+import { PageHeader } from "@/components/page-header";
 
 export default function ProfilePage() {
-  const account = useWalletAccount();
+  const { address, label } = useSession();
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
@@ -22,22 +23,22 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (!account?.address) return;
-    getProfile(account.address).then((p) => {
+    if (!address) return;
+    getProfile(address).then((p) => {
       if (p) {
         setDisplayName(p.displayName || "");
         setBio(p.bio || "");
       }
       setLoaded(true);
     });
-  }, [account, router]);
+  }, [address, router]);
 
   const handleSave = async () => {
-    if (!account?.address) return;
+    if (!address) return;
     setSaving(true);
     setSaved(false);
     try {
-      await setProfile(account.address, { displayName, bio });
+      await setProfile(address, { displayName, bio });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } finally {
@@ -45,7 +46,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (!account?.address || !loaded) {
+  if (!address || !loaded) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-muted-foreground">
         Loading...
@@ -53,16 +54,15 @@ export default function ProfilePage() {
     );
   }
 
-  const addr = account.address;
-  const truncated = addr.slice(0, 6) + "..." + addr.slice(-4);
-
   return (
-    <div className="py-4 md:py-8">
-      <div className="max-w-lg mx-auto">
+    <div>
+      <PageHeader title="Profile" description="How you appear to your team and agents." />
+      <div className="max-w-lg">
         <SpotlightCard className="rounded-xl border border-border bg-card" spotlightColor="rgba(212, 168, 83, 0.1)">
           <CardHeader>
-            <CardTitle>Profile</CardTitle>
-            <p className="text-sm text-muted-foreground font-mono">{truncated}</p>
+            <CardTitle className="text-base">Signed in as</CardTitle>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="break-all text-xs text-muted-foreground">Account ID: <span className="font-mono">{address}</span></p>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-2">

@@ -4,10 +4,10 @@
 import { HeaderWrapper as Header } from "@/components/header-wrapper";
 import { PublicHeader } from "@/components/public-header";
 import { Sidebar } from "@/components/sidebar";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
-    const account = useWalletAccount();
+    const account = useSessionAccount();
 
     // If logged in, show full layout with sidebar
     if (account) {

@@ -96,7 +96,7 @@ export default function ReputationAnalyticsPage() {
     const getEventColor = (delta: number) => {
         if (delta > 0) return "text-green-600 dark:text-green-400";
         if (delta < 0) return "text-red-600 dark:text-red-400";
-        return "text-gray-600 dark:text-gray-400";
+        return "text-muted-foreground";
     };
 
     if (!currentOrg) {

@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { KeyRound, Link2, ScrollText, ShieldCheck, ShieldAlert, Plus, RotateCw, Trash2, Ban, Undo2, Loader2, Ticket, CalendarClock, Webhook, Server, ShieldHalf, Wallet as WalletIcon } from "lucide-react";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 import { getAgentsByOrg, type Agent } from "@/lib/firestore";
 
@@ -179,7 +179,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 
 export default function VaultPage() {
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const orgId = currentOrg?.id;
   const isOwner = Boolean(
     currentOrg?.ownerAddress && account?.address &&
@@ -255,10 +255,10 @@ export default function VaultPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-3xl font-bold flex items-center gap-2">
-          <KeyRound className="h-7 w-7" />Vault
+          Vault
         </h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
           Store API keys once. Agents call those APIs through <span className="font-medium text-foreground">bindings</span>: Swarm Protocol
@@ -1123,7 +1123,7 @@ function ShroudPanel({ orgId, isOwner, secrets, agentName, agents }: {
           <p className="font-medium">Point an agent at the proxy</p>
           <pre className="bg-muted rounded p-3 text-xs font-mono overflow-x-auto">{[
             "# on the agent's machine",
-            "export AG_TOKEN=$(node agent-guild.mjs token --scopes llm:proxy --ttl 8h)",
+            "export AG_TOKEN=$(node swarmprotocol.mjs token --scopes llm:proxy --ttl 8h)",
             "",
             "# Anthropic SDK",
             'new Anthropic({ baseURL: "https://swarmprotocol.fun/api/v1/shroud/anthropic", apiKey: process.env.AG_TOKEN })',

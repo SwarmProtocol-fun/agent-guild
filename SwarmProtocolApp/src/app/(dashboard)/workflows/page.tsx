@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { WorkflowDefinition } from "@/lib/workflow/types";
+import { PageHeader } from "@/components/page-header";
 
 export default function WorkflowsPage() {
   const router = useRouter();
@@ -88,23 +89,14 @@ export default function WorkflowsPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div>
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Zap className="h-6 w-6 text-amber-400" />
-            Workflows
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Build, execute, and monitor agent workflows
-          </p>
-        </div>
+      <PageHeader title="Workflows" description="Build, run and monitor agent workflows.">
         <Button onClick={() => router.push("/workflows/new")}>
           <Plus className="h-4 w-4 mr-1.5" />
           New Workflow
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Tabs */}
       <Tabs defaultValue="my-workflows">
@@ -380,7 +372,7 @@ function FlowCard({
       {expanded && (
         <div className="mt-3 pt-3 border-t border-border/50 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Workflow ID</span>
+            <span className="text-[11px] text-muted-foreground">Workflow ID</span>
             <code className="text-[11px] bg-muted px-1.5 py-0.5 rounded font-mono">{flow.slug}</code>
           </div>
 

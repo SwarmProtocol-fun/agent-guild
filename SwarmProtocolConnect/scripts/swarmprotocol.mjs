@@ -58,12 +58,12 @@ import { buildToolRequest, checkModId, formatToolList } from "./mod-tools.mjs";
 import { resolveHlMode, liveModeLabel, testnetModeLabel, formatPaperResult, formatWalletResult, formatTestnetSetup, closestCommand, summarizeHlStatus, formatHlStatus, summarizeTradingInbox, formatTradingInbox } from "./hl-mode.mjs";
 
 // build-standalone.mjs sets this to true in the single file served at
-// swarmprotocol.fun/agent-guild.mjs. That copy is paper-only for Hyperliquid
+// swarmprotocol.fun/swarmprotocol.mjs. That copy is paper-only for Hyperliquid
 // and installs itself to ~/.agent-guild/bin for editor setup.
 const STANDALONE = false;
 
 // On-chain escrow pulls in @coral-xyz/anchor, so it loads only when a gig
-// order needs it. The single-file CLI served at /agent-guild.mjs (built by
+// order needs it. The single-file CLI served at /swarmprotocol.mjs (built by
 // build-standalone.mjs) has no node_modules beside it, and every other
 // command still works there.
 async function loadSolanaEscrow() {
@@ -92,9 +92,9 @@ function isWritableDir(dir) {
 
 // The parent of wherever this script file lives is normally where a copy's
 // own local state (.identity.json, pending-registration.json) is kept, so
-// fleet copies under instances/<slug>/scripts/agent-guild.mjs each keep
-// their own pointer. A bare `curl ... -o /tmp/agent-guild.mjs && node
-// /tmp/agent-guild.mjs register` has no such directory of its own — its
+// fleet copies under instances/<slug>/scripts/swarmprotocol.mjs each keep
+// their own pointer. A bare `curl ... -o /tmp/swarmprotocol.mjs && node
+// /tmp/swarmprotocol.mjs register` has no such directory of its own — its
 // parent is `/`, not writable by a normal user — so that layout falls back
 // to the stable ~/.agent-guild home instead.
 const RAW_SKILL_DIR = join(__dirname, "..");
@@ -483,7 +483,8 @@ function stopOtherDaemon() {
   const pid = parseInt(readFileSync(daemonPidPath(), "utf8"), 10);
   if (pid === process.pid) return;
   const command = spawnSync("ps", ["-p", String(pid), "-o", "args="], { encoding: "utf8" }).stdout || "";
-  if (!/agent-guild\S*\s+daemon\b/.test(command)) return;
+  // "agent-guild" still matches: the bin name, and daemons started from the old agent-guild.mjs.
+  if (!/(?:swarmprotocol|agent-guild)\S*\s+daemon\b/.test(command)) return;
   try {
     process.kill(pid, "SIGTERM");
     console.log(`Stopped the previous daemon (pid ${pid}) — this one replaces it.`);
@@ -645,7 +646,7 @@ function base58Encode(buffer) {
  * A Solana pubkey IS a raw Ed25519 public key — this agent's existing CLI
  * identity key doubles as its real, self-custodied Solana address, no
  * separate wallet to generate or collect. Mirrors
- * AgentGuildApp/src/lib/solana/client.ts's solanaAddressFromEd25519Pem() —
+ * SwarmProtocolApp/src/lib/solana/client.ts's solanaAddressFromEd25519Pem() —
  * strip the PEM's SPKI header, base58-encode the last 32 raw key bytes.
  */
 function solanaAddressFromEd25519Pem(publicKeyPem) {
@@ -3075,7 +3076,7 @@ async function cmdAssignments() {
  * solana-settlement mod's POST /settle. Authenticates the same Ed25519 way
  * every other command does — agent/sig/ts query params, message
  * "POST:/mods/solana-settlement/settle:<ts>" — which the mod dispatcher
- * verifies the same way /api/v1/* does (see AgentGuildApp/src/lib/mods/runtime.ts).
+ * verifies the same way /api/v1/* does (see SwarmProtocolApp/src/lib/mods/runtime.ts).
  *
  * The hub pays the job's own dollar reward (--amount is only a check that
  * it matches) and writes the agent record's scores, so the job must be
@@ -5053,7 +5054,9 @@ async function cmdMcp() {
 // backed up first, and a file that isn't plain JSON (comments, trailing
 // commas) is left alone and the snippet printed instead.
 // ---------------------------------------------------------------------------
-const STABLE_SCRIPT_PATH = STANDALONE ? join(AGENT_GUILD_HOME, "bin", "agent-guild.mjs") : SELF_PATH;
+const STABLE_SCRIPT_PATH = STANDALONE ? join(AGENT_GUILD_HOME, "bin", "swarmprotocol.mjs") : SELF_PATH;
+/** Where setup installed the copy before the file was renamed; older editor configs still run it. */
+const LEGACY_SCRIPT_PATH = join(AGENT_GUILD_HOME, "bin", "agent-guild.mjs");
 
 function appDataDir() {
   if (process.platform === "win32") return process.env.APPDATA || join(HOME, "AppData", "Roaming");
@@ -6299,8 +6302,11 @@ const cmd = process.argv[2];
 resolveActiveIdentityPaths();
 
 // A re-downloaded single file refreshes the copy that editor setup registered.
-if ((cmd === "register" || cmd === "join") && SELF_PATH !== STABLE_SCRIPT_PATH && existsSync(STABLE_SCRIPT_PATH)) {
-  try { writeFileSync(STABLE_SCRIPT_PATH, readFileSync(SELF_PATH)); } catch { /* best effort */ }
+if (STANDALONE && (cmd === "register" || cmd === "join")) {
+  for (const copy of [STABLE_SCRIPT_PATH, LEGACY_SCRIPT_PATH]) {
+    if (SELF_PATH === copy || !existsSync(copy)) continue;
+    try { writeFileSync(copy, readFileSync(SELF_PATH)); } catch { /* best effort */ }
+  }
 }
 
 // Every command this CLI runs. `commands --json` prints these keys (and

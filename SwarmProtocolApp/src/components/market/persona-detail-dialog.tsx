@@ -98,19 +98,19 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                         </h3>
                         <div className="grid grid-cols-2 gap-2">
                             <Card className="p-3 bg-muted/20 border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Communication</p>
+                                <p className="text-[11px] text-muted-foreground mb-1">Communication</p>
                                 <p className="text-sm font-medium capitalize">{soul.personality.communicationStyle}</p>
                             </Card>
                             <Card className="p-3 bg-muted/20 border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Decision Making</p>
+                                <p className="text-[11px] text-muted-foreground mb-1">Decision making</p>
                                 <p className="text-sm font-medium capitalize">{soul.behavior.decisionMaking}</p>
                             </Card>
                             <Card className="p-3 bg-muted/20 border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Risk Tolerance</p>
+                                <p className="text-[11px] text-muted-foreground mb-1">Risk tolerance</p>
                                 <p className="text-sm font-medium capitalize">{soul.behavior.riskTolerance}</p>
                             </Card>
                             <Card className="p-3 bg-muted/20 border-border">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Humor</p>
+                                <p className="text-[11px] text-muted-foreground mb-1">Humor</p>
                                 <p className="text-sm font-medium capitalize">{soul.personality.humor}</p>
                             </Card>
                         </div>
@@ -140,7 +140,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                         {showTraits && (
                             <div className="mt-2 space-y-2 pl-6">
                                 <div>
-                                    <p className="text-[10px] text-muted-foreground uppercase mb-1">Personality Traits</p>
+                                    <p className="text-[11px] text-muted-foreground mb-1">Personality traits</p>
                                     <div className="flex flex-wrap gap-1">
                                         {soul.personality.traits.map((trait) => (
                                             <Badge key={trait} variant="outline" className="text-[10px] border-purple-500/20 text-purple-400">
@@ -150,7 +150,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                                     </div>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] text-muted-foreground uppercase mb-1">Principles</p>
+                                    <p className="text-[11px] text-muted-foreground mb-1">Principles</p>
                                     <ul className="text-xs text-muted-foreground space-y-0.5">
                                         {soul.ethics.principles.map((p) => (
                                             <li key={p} className="flex items-start gap-1.5">
@@ -160,7 +160,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                                     </ul>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] text-muted-foreground uppercase mb-1">Boundaries</p>
+                                    <p className="text-[11px] text-muted-foreground mb-1">Boundaries</p>
                                     <ul className="text-xs text-muted-foreground space-y-0.5">
                                         {soul.ethics.boundaries.map((b) => (
                                             <li key={b} className="flex items-start gap-1.5">
@@ -185,7 +185,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                         {showEthics && (
                             <div className="mt-2 space-y-2 pl-6">
                                 <div>
-                                    <p className="text-[10px] text-muted-foreground uppercase mb-1">Skills</p>
+                                    <p className="text-[11px] text-muted-foreground mb-1">Skills</p>
                                     <div className="flex flex-wrap gap-1">
                                         {(soul.capabilities.skills || []).map((skill) => (
                                             <Badge key={skill} variant="outline" className="text-[10px] border-cyan-500/20 text-cyan-400">
@@ -195,7 +195,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
                                     </div>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] text-muted-foreground uppercase mb-1">Domains</p>
+                                    <p className="text-[11px] text-muted-foreground mb-1">Domains</p>
                                     <div className="flex flex-wrap gap-1">
                                         {(soul.capabilities.domains || []).map((domain) => (
                                             <Badge key={domain} variant="outline" className="text-[10px]">
@@ -289,7 +289,7 @@ export function PersonaDetailDialog({ open, onOpenChange, persona, onApply }: Pe
 
                     {/* Apply Button */}
                     <Button
-                        className="w-full bg-purple-600 hover:bg-purple-700 text-white gap-2 h-10"
+                        className="w-full bg-primary hover:bg-primary/85 text-primary-foreground gap-2 h-10"
                         onClick={() => onApply(persona)}
                     >
                         <Bot className="h-4 w-4" />

@@ -5,7 +5,7 @@ import { Map as MapIcon } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useChainCurrency } from "@/hooks/useChainCurrency";
 import { motion } from "motion/react";
 import type { DispatchPayload } from "@/components/agent-map/agent-map";
@@ -35,11 +35,13 @@ import { dispatchJob, assignJob } from "@/lib/jobs-client";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 export default function AgentMapPage() {
     const { currentOrg } = useOrg();
     const { symbol: currencySymbol } = useChainCurrency();
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const [agents, setAgents] = useState<Agent[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
     const [jobs, setJobs] = useState<Job[]>([]);
@@ -159,7 +161,7 @@ export default function AgentMapPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-end">
+            <PageHeader title="Agent Map" description="See who is working on what, and connect agents to jobs.">
                 <Select value={selectedProject} onValueChange={setSelectedProject}>
                     <SelectTrigger className="w-[220px]">
                         <SelectValue placeholder="All Projects" />
@@ -171,7 +173,7 @@ export default function AgentMapPage() {
                         ))}
                     </SelectContent>
                 </Select>
-            </div>
+            </PageHeader>
 
             {/* Stats */}
             <motion.div
@@ -190,7 +192,7 @@ export default function AgentMapPage() {
                         key={stat.label}
                         className="flex items-center gap-2 px-4 py-2 rounded-lg border bg-card text-sm"
                     >
-                        <span>{stat.icon}</span>
+                        <span><Glyph icon={stat.icon} /></span>
                         <span className="font-semibold">{stat.value}</span>
                         <span className="text-muted-foreground">{stat.label}</span>
                     </div>

@@ -59,7 +59,7 @@ export function MarkdownEditor({
                 onClick={() => setMode(mode === "edit" ? "preview" : "edit")}
                 className={`flex items-center space-x-2 px-3 py-1.5 rounded transition ${
                   mode === "edit"
-                    ? "bg-blue-600 text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted/80 text-foreground/85 hover:bg-muted"
                 }`}
               >
@@ -81,7 +81,7 @@ export function MarkdownEditor({
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex items-center space-x-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 text-white rounded transition"
+                    className="flex items-center space-x-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded transition"
                   >
                     <Save className="w-4 h-4" />
                     <span>{saving ? "Saving..." : "Save"}</span>
@@ -154,10 +154,10 @@ function renderMarkdown(markdown: string): string {
   html = html.replace(/_(.*?)_/g, '<em class="italic">$1</em>');
 
   // Code blocks
-  html = html.replace(/```([\s\S]*?)```/g, '<pre class="bg-gray-900 p-4 rounded my-2 overflow-x-auto"><code>$1</code></pre>');
+  html = html.replace(/```([\s\S]*?)```/g, '<pre class="bg-muted p-4 rounded my-2 overflow-x-auto"><code>$1</code></pre>');
 
   // Inline code
-  html = html.replace(/`([^`]+)`/g, '<code class="bg-gray-700 px-1.5 py-0.5 rounded text-sm">$1</code>');
+  html = html.replace(/`([^`]+)`/g, '<code class="bg-muted px-1.5 py-0.5 rounded text-sm">$1</code>');
 
   // Links — only allow safe protocols (no javascript:, data:, vbscript:)
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text: string, href: string) => {
@@ -177,7 +177,7 @@ function renderMarkdown(markdown: string): string {
   html = html.replace(/- \[x\]/gi, '<input type="checkbox" checked disabled class="mr-2">');
 
   // Horizontal rule
-  html = html.replace(/^---$/gim, '<hr class="border-gray-700 my-4">');
+  html = html.replace(/^---$/gim, '<hr class="border-border my-4">');
 
   // Line breaks
   html = html.replace(/\n/g, '<br>');

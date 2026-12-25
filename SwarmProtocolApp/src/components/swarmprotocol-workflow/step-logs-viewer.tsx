@@ -139,7 +139,7 @@ export function StepLogsViewer({ runId, nodeId, orgId, onClose }: StepLogsViewer
                       </span>
                       <Badge
                         variant="outline"
-                        className={`${style.bg} ${style.text} text-[10px] py-0 px-1.5 shrink-0 uppercase`}
+                        className={`${style.bg} ${style.text} text-[10px] py-0 px-1.5 shrink-0 capitalize`}
                       >
                         {log.level}
                       </Badge>

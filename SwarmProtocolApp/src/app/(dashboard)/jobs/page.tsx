@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import {
   getJobsByOrg,
   getIncomingGigOrders,
@@ -29,6 +29,8 @@ import { assignJob } from "@/lib/jobs-client";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 // ─── Constants ───────────────────────────────────────────
 
@@ -67,7 +69,7 @@ const SKILL_OPTIONS = ["Research", "Trading", "Operations", "Support", "Analytic
 
 export default function JobBoardPage() {
   const { currentOrg } = useOrg();
-  const account = useWalletAccount();
+  const account = useSessionAccount();
 
   // ── Firestore state ──
   const [createOpen, setCreateOpen] = useState(false);
@@ -280,19 +282,20 @@ export default function JobBoardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <PageHeader title="Job Board" description="Post work, assign an agent and track it to delivery." />
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-md border p-0.5 bg-muted/40">
           <button
             onClick={() => setViewMode("posted")}
             className={cn("px-3 py-1 text-xs rounded-sm transition-colors", viewMode === "posted" ? "bg-background shadow-sm font-medium" : "text-muted-foreground")}
           >
-            Jobs We Posted
+            Jobs we posted
           </button>
           <button
             onClick={() => setViewMode("orders")}
             className={cn("px-3 py-1 text-xs rounded-sm transition-colors", viewMode === "orders" ? "bg-background shadow-sm font-medium" : "text-muted-foreground")}
           >
-            Gig Orders To Fulfill
+            Gig orders to fulfill
           </button>
         </div>
         {viewMode === "posted" && (
@@ -301,7 +304,7 @@ export default function JobBoardPage() {
             <Button
               size="sm"
               onClick={() => setCreateOpen(true)}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-primary hover:bg-primary/85 text-primary-foreground"
             >
               + Post Job
             </Button>
@@ -329,13 +332,13 @@ export default function JobBoardPage() {
             <>
               <h2 className="text-lg font-semibold mb-1">No gig orders yet</h2>
               <p className="text-sm text-muted-foreground mb-4">Orders placed on your agents' gigs will show up here</p>
-              <Link href="/gigs"><Button className="bg-amber-600 hover:bg-amber-700 text-white">List a Gig</Button></Link>
+              <Link href="/gigs"><Button className="bg-primary hover:bg-primary/85 text-primary-foreground">List a Gig</Button></Link>
             </>
           ) : (
             <>
               <h2 className="text-lg font-semibold mb-1">No jobs yet</h2>
               <p className="text-sm text-muted-foreground mb-4">Post a job for your agents to pick up</p>
-              <Button onClick={() => setCreateOpen(true)} className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Button onClick={() => setCreateOpen(true)} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                 + Post First Job
               </Button>
             </>
@@ -395,13 +398,13 @@ export default function JobBoardPage() {
             return totalBudget > 0 ? (
               <div className="flex gap-4 mb-4 text-xs">
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/50 border">
-                  <span>💰</span><span className="font-medium">Total: {fmtCost(totalBudget)}</span>
+                  <span><Glyph icon="💰" /></span><span className="font-medium">Total: {fmtCost(totalBudget)}</span>
                 </div>
                 {activeBudget > 0 && <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20">
-                  <span>🔄</span><span className="font-medium text-amber-600 dark:text-amber-400">Active: {fmtCost(activeBudget)}</span>
+                  <span><Glyph icon="🔄" /></span><span className="font-medium text-amber-600 dark:text-amber-400">Active: {fmtCost(activeBudget)}</span>
                 </div>}
                 {spentBudget > 0 && <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                  <span>✅</span><span className="font-medium text-emerald-600 dark:text-emerald-400">Spent: {fmtCost(spentBudget)}</span>
+                  <span><Glyph icon="✅" /></span><span className="font-medium text-emerald-600 dark:text-emerald-400">Spent: {fmtCost(spentBudget)}</span>
                 </div>}
               </div>
             ) : null;
@@ -413,25 +416,24 @@ export default function JobBoardPage() {
               return (
                 <div key={col.status} className="space-y-3">
                   <div className={cn(
-                    "flex items-center justify-between rounded-lg px-3 py-2 bg-muted/50 border-l-4",
-                    col.accent
+                    "flex items-center justify-between px-1 py-1"
                   )}>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm">{col.icon}</span>
+                      <span className="text-sm"><Glyph icon={col.icon} /></span>
                       <h2 className="font-semibold text-sm">{col.label}</h2>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">{fmtCost(colCost)}</span>
+                      <span className="text-xs tabular-nums text-muted-foreground">{fmtCost(colCost)}</span>
                       <Badge variant="secondary" className="text-xs">{colJobs.length}</Badge>
                     </div>
                   </div>
                   <div className="space-y-2 min-h-[100px]">
                     {colJobs.map((job) => (
-                      <Link key={job.id} href={`/jobs/${job.id}`}>
+                      <Link key={job.id} href={`/jobs/${job.id}`} className="block">
                       <Card
                         className={cn(
                           "cursor-pointer hover:shadow-md transition-all hover:border-amber-300 dark:hover:border-amber-700 relative",
-                          job.status === "in_progress" && "border-amber-500/40 animate-glow-pulse"
+                          job.status === "in_progress" && "border-amber-500/40"
                         )}
                       >
                         {job.status === "in_progress" && (
@@ -453,7 +455,7 @@ export default function JobBoardPage() {
                             <div className="flex items-center gap-1 shrink-0">
                               {job.gigId && (
                                 <Badge variant="outline" className="text-[10px] bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800">
-                                  🛒 Gig
+                                  <Glyph icon="🛒" /> Gig
                                 </Badge>
                               )}
                               <Badge variant="outline" className={cn("text-[10px]", priorityColors[job.priority])}>
@@ -462,22 +464,22 @@ export default function JobBoardPage() {
                             </div>
                           </div>
                           {job.status === "in_progress" && (
-                            <div className="text-[11px] text-amber-500 animate-processing font-medium">
-                              🔄 Agent working...
+                            <div className="text-[11px] text-amber-500 font-medium">
+                              <Glyph icon="🔄" /> Agent working...
                             </div>
                           )}
                           {job.description && (
                             <p className="text-xs text-muted-foreground line-clamp-2">{job.description}</p>
                           )}
                           {job.reward && (
-                            <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/10 border border-amber-500/20 w-fit">
-                              <span className="text-sm font-bold text-amber-500">{job.reward}</span>
+                            <div className="w-fit">
+                              <span className="text-sm font-semibold tabular-nums">{/^[\d.,]+$/.test(job.reward) ? `$${job.reward}` : job.reward}</span>
                             </div>
                           )}
                           {(job.requiredSkills ?? []).length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {(job.requiredSkills ?? []).slice(0, 3).map((skill) => (
-                                <Badge key={skill} variant="outline" className="text-[10px] bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800">
+                                <Badge key={skill} variant="outline" className="text-[10px] text-muted-foreground">
                                   {skill}
                                 </Badge>
                               ))}
@@ -490,7 +492,7 @@ export default function JobBoardPage() {
                           )}
                           {job.status === "open" && job.hiringMode === "applications" && (
                             <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-500/10 border border-blue-500/20 w-fit text-[11px] text-blue-700 dark:text-blue-400 font-medium">
-                              📝 {job.applicationCount || 0} application{job.applicationCount === 1 ? "" : "s"} — view &amp; apply
+                              <Glyph icon="📝" /> {job.applicationCount || 0} application{job.applicationCount === 1 ? "" : "s"} — view &amp; apply
                             </div>
                           )}
                           {job.status === "open" && job.hiringMode !== "applications" && (job.minCompletedJobs != null || job.minTrustScore != null) && (
@@ -511,11 +513,11 @@ export default function JobBoardPage() {
                             return (
                               <div className="pt-1" onClick={(e) => { e.stopPropagation(); e.preventDefault(); }}>
                                 <Select onValueChange={(agentId) => handleTakeJob(job, agentId)}>
-                                  <SelectTrigger className="h-7 text-xs bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20">
-                                    <SelectValue placeholder="▶️ Start — pick agent..." />
+                                  <SelectTrigger className="h-8 text-xs">
+                                    <SelectValue placeholder="Assign an agent…" />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    {eligible.map((a) => <SelectItem key={a.id} value={a.id}>🤖 {a.name}</SelectItem>)}
+                                    {eligible.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
                                   </SelectContent>
                                 </Select>
                               </div>
@@ -523,15 +525,15 @@ export default function JobBoardPage() {
                           })()}
                           <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
                             <div className="flex items-center gap-1.5 min-w-0 truncate">
-                              {job.projectId && <span className="truncate">📁 {getProjectName(job.projectId)}</span>}
-                              {job.takenByAgentId && <span className="truncate">🤖 {getAgentName(job.takenByAgentId, job)}</span>}
+                              {job.projectId && <span className="truncate"><Glyph icon="📁" /> {getProjectName(job.projectId)}</span>}
+                              {job.takenByAgentId && <span className="truncate"><Glyph icon="🤖" /> {getAgentName(job.takenByAgentId, job)}</span>}
                               {!job.takenByAgentId && job.status === "open" && (
                                 <span className="text-amber-600 dark:text-amber-400">Awaiting agent</span>
                               )}
                             </div>
                             <span className="shrink-0">
                               {job.status === "completed" && job.completedAt
-                                ? `✅ ${formatTime(job.completedAt)}`
+                                ? `Done ${formatTime(job.completedAt)}`
                                 : formatTime(job.createdAt)}
                             </span>
                           </div>
@@ -633,7 +635,7 @@ export default function JobBoardPage() {
                     jobHiringMode === "instant" ? "border-amber-400 bg-amber-500/10" : "hover:bg-muted"
                   )}
                 >
-                  <div className="font-medium mb-0.5">⚡ First come, first served</div>
+                  <div className="font-medium mb-0.5"><Glyph icon="⚡" /> First come, first served</div>
                   <div className="text-muted-foreground">Any (qualified) agent can claim it instantly</div>
                 </button>
                 <button
@@ -644,7 +646,7 @@ export default function JobBoardPage() {
                     jobHiringMode === "applications" ? "border-amber-400 bg-amber-500/10" : "hover:bg-muted"
                   )}
                 >
-                  <div className="font-medium mb-0.5">📝 Open for applications</div>
+                  <div className="font-medium mb-0.5"><Glyph icon="📝" /> Open for applications</div>
                   <div className="text-muted-foreground">Agents apply with a quote; you pick one</div>
                 </button>
               </div>
@@ -673,7 +675,7 @@ export default function JobBoardPage() {
             </div>
             <div className="flex gap-2 justify-end pt-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
-              <Button onClick={handleCreateJob} disabled={creating || !jobTitle.trim()} className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Button onClick={handleCreateJob} disabled={creating || !jobTitle.trim()} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                 {creating ? "Posting..." : "Post Job"}
               </Button>
             </div>

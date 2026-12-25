@@ -105,7 +105,7 @@ export default function SummariesPage() {
     : summaries;
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -119,7 +119,7 @@ export default function SummariesPage() {
           <button
             onClick={fetchSummaries}
             disabled={loading}
-            className="flex items-center space-x-2 px-4 py-2 bg-muted/80 hover:bg-muted disabled:bg-gray-800 text-foreground rounded-lg transition"
+            className="flex items-center space-x-2 px-4 py-2 bg-muted/80 hover:bg-muted disabled:opacity-50 text-foreground rounded-lg transition"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -128,7 +128,7 @@ export default function SummariesPage() {
           <button
             onClick={generateAllSummaries}
             disabled={generating || agents.length === 0}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-lg transition"
+            className="flex items-center space-x-2 px-4 py-2 bg-primary hover:bg-primary/85 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground rounded-lg transition"
           >
             <Calendar className="w-4 h-4" />
             <span>{generating ? "Generating..." : "Generate All"}</span>
@@ -193,7 +193,7 @@ export default function SummariesPage() {
         </div>
       ) : filteredSummaries.length === 0 ? (
         <div className="bg-muted rounded-lg p-12 border border-border text-center">
-          <Calendar className="w-12 h-12 text-gray-600 mx-auto mb-4" />
+          <Calendar className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-foreground mb-2">No Summaries Yet</h3>
           <p className="text-muted-foreground mb-4">
             {filterAgent
@@ -204,7 +204,7 @@ export default function SummariesPage() {
             <button
               onClick={generateAllSummaries}
               disabled={generating}
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white rounded-lg transition"
+              className="px-6 py-2 bg-primary hover:bg-primary/85 disabled:opacity-50 text-primary-foreground rounded-lg transition"
             >
               {generating ? "Generating..." : "Generate Now"}
             </button>

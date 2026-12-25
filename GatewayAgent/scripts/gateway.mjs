@@ -7,7 +7,7 @@
  * Swarm Protocol hub, pulls jobs from the task queue, executes them locally
  * (shell / Docker / Node), streams logs back, and reports results.
  *
- * Uses Ed25519 keypair for authentication — same pattern as AgentGuildConnect.
+ * Uses Ed25519 keypair for authentication — same pattern as SwarmProtocolConnect.
  * Zero external dependencies — Node.js built-ins only.
  *
  * Commands:

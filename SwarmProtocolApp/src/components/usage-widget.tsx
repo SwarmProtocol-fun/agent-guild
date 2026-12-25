@@ -96,13 +96,13 @@ export function UsageWidget() {
             <CardContent className="space-y-4 pt-2">
                 <div className="grid grid-cols-2 gap-4">
                     <div className="bg-background/20 dark:bg-black/20 p-3 rounded-lg border border-border/60">
-                        <div className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Total Cost</div>
+                        <div className="text-xs text-muted-foreground mb-1 font-semibold">Total cost</div>
                         <div className="text-2xl font-bold font-mono text-emerald-400">
                             ${data.current.totalCost.toFixed(2)}
                         </div>
                     </div>
                     <div className="bg-background/20 dark:bg-black/20 p-3 rounded-lg border border-border/60">
-                        <div className="text-xs text-muted-foreground mb-1 uppercase tracking-wider font-semibold">Burn Rate</div>
+                        <div className="text-xs text-muted-foreground mb-1 font-semibold">Burn rate</div>
                         <div className="text-lg font-bold font-mono text-amber-400">
                             ${data.burnRate.costPerMinute.toFixed(4)}<span className="text-xs text-muted-foreground">/min</span>
                         </div>

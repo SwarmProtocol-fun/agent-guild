@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-from agentguild_dimos import hub, identity, media
-from agentguild_dimos.cli import main
+from swarmprotocol_dimos import hub, identity, media
+from swarmprotocol_dimos.cli import main
 
-from test_agentguild_dimos import make_identity, make_run
+from test_swarmprotocol_dimos import make_identity, make_run
 
 JPEG = b"\xff\xd8\xff\xe0fake"
 

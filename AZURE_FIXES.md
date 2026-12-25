@@ -61,7 +61,7 @@ networkProfile: {
    }
    ```
 
-**File:** `AgentGuildApp/src/lib/compute/providers/azure.ts:44-152`
+**File:** `SwarmProtocolApp/src/lib/compute/providers/azure.ts:44-152`
 
 ---
 
@@ -108,7 +108,7 @@ tags: {
 }
 ```
 
-**File:** `AgentGuildApp/src/lib/compute/providers/azure.ts:284-409`
+**File:** `SwarmProtocolApp/src/lib/compute/providers/azure.ts:284-409`
 
 ---
 
@@ -154,7 +154,7 @@ if (ip.publicIPAllocationMethod === "Dynamic" || ip.tags?.["agent-guild:delete-w
 
 **Fallback:** If VM is already gone, uses naming convention (`${vmName}-nic`, etc.)
 
-**File:** `AgentGuildApp/src/lib/compute/providers/azure.ts:180-239`
+**File:** `SwarmProtocolApp/src/lib/compute/providers/azure.ts:180-239`
 
 ---
 
@@ -323,7 +323,7 @@ for (const azureVm of azureVms) {
 
 | File | Lines Changed | Description |
 |------|---------------|-------------|
-| `AgentGuildApp/src/lib/compute/providers/azure.ts` | ~200 | Complete networking, clone, cleanup rewrite |
+| `SwarmProtocolApp/src/lib/compute/providers/azure.ts` | ~200 | Complete networking, clone, cleanup rewrite |
 
 ---
 

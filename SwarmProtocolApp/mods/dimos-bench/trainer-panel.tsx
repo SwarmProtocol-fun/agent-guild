@@ -21,7 +21,7 @@ import {
   type DriveMove, type Episode, type EpisodeStatus, type EpisodeStep, type LearningPoint, type SimAction, type SimPose, type SimRobot, type SimTask,
 } from "./training";
 
-/** window.__agentGuild inside the sim iframe (mods/dimos-bench/dimsim/src/agentGuildEmbed.js). */
+/** window.__agentGuild inside the sim iframe (mods/dimos-bench/dimsim/src/swarmprotocolEmbed.js). */
 interface SimApi {
   ready: Promise<unknown>;
   observe(): { jpeg: string; width: number; height: number; pose: SimPose };

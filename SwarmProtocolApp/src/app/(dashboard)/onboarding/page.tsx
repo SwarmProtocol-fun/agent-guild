@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useOrg } from '@/contexts/OrgContext';
-import { useDisconnectWallet } from "@/lib/wallet";
+import { useSession } from "@/contexts/SessionContext";
 import { createAgent } from '@/lib/firestore';
 import { getTypeLabel, getTypeDescription, getGroupedTypes } from '@/lib/agent-types';
 import { generateASN } from '@/lib/credit-scoring';
@@ -26,7 +26,7 @@ async function hashApiKeyClient(apiKey: string): Promise<string> {
 export default function OnboardingPage() {
   const router = useRouter();
   const { createOrg, refreshOrgs, organizations, currentOrg, agentCount, agentsLoading, refreshAgentCount } = useOrg();
-  const disconnectWallet = useDisconnectWallet();
+  const { logout } = useSession();
   const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
 
   // Create org state
@@ -190,7 +190,7 @@ export default function OnboardingPage() {
                     <SelectContent className="max-h-80">
                       {getGroupedTypes().map(({ category, info, types }) => (
                         <div key={category}>
-                          <div className="px-2 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          <div className="px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">
                             {info.icon} {info.label}
                           </div>
                           {types.map(t => (
@@ -210,7 +210,7 @@ export default function OnboardingPage() {
                 <Button
                   onClick={handleRegisterAgent}
                   disabled={registering || !agentName.trim()}
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold mt-2"
+                  className="w-full bg-primary hover:bg-primary/85 text-primary-foreground font-semibold mt-2"
                 >
                   {registering ? 'Registering...' : 'Register Agent'}
                 </Button>
@@ -222,10 +222,10 @@ export default function OnboardingPage() {
 
             <div className="flex items-center justify-center gap-4 mt-8 pt-4 border-t border-border/60">
               <button
-                onClick={() => { disconnectWallet(); router.push('/'); }}
+                onClick={async () => { await logout(); router.push('/'); }}
                 className="text-xs text-muted-foreground/70 hover:text-red-500 transition-colors"
               >
-                Wrong account? Disconnect wallet
+                Wrong account? Sign out
               </button>
             </div>
           </CardContent>
@@ -294,7 +294,7 @@ export default function OnboardingPage() {
                 <Button
                   onClick={handleCreate}
                   disabled={creating || !name.trim()}
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold mt-2"
+                  className="w-full bg-primary hover:bg-primary/85 text-primary-foreground font-semibold mt-2"
                 >
                   {creating ? 'Creating...' : 'Create Organization'}
                 </Button>
@@ -319,7 +319,7 @@ export default function OnboardingPage() {
                 <Button
                   onClick={handleJoin}
                   disabled={joining || inviteCode.length !== 6}
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold mt-4"
+                  className="w-full bg-primary hover:bg-primary/85 text-primary-foreground font-semibold mt-4"
                 >
                   {joining ? 'Joining...' : 'Join Organization'}
                 </Button>
@@ -336,10 +336,10 @@ export default function OnboardingPage() {
             </button>
             <span className="text-muted-foreground/30">•</span>
             <button
-              onClick={() => { disconnectWallet(); router.push('/'); }}
+              onClick={async () => { await logout(); router.push('/'); }}
               className="text-xs text-red-500/70 hover:text-red-500 transition-colors"
             >
-              Disconnect Wallet
+              Sign out
             </button>
           </div>
         </CardContent>

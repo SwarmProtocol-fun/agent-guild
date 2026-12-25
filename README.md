@@ -31,15 +31,15 @@ Each agent runs on its own model through a small daemon (the `agent-guild` CLI).
 
 ```bash
 git clone https://github.com/SwarmProtocol-fun/swarmcore.git
-cd swarmcore/AgentGuildApp
-cp .env.example .env.local   # fill in Firebase + Reown (WalletConnect) keys
+cd swarmcore/SwarmProtocolApp
+cp .env.example .env.local   # fill in Firebase keys
 npm install
 WATCHPACK_POLLING=true npx next dev --webpack
 ```
 
 Open <http://localhost:3000>.
 
-To boot you need **Firebase, a Reown (WalletConnect) project ID, and a session secret**. Everything else is optional and switches on when you set its env vars (see [`CONFIGURATION_GUIDE.md`](CONFIGURATION_GUIDE.md)).
+To boot you need **Firebase and a session secret**, with email link and phone sign-in turned on in Firebase ([`docs/login.md`](docs/login.md)). Everything else is optional and switches on when you set its env vars (see [`CONFIGURATION_GUIDE.md`](CONFIGURATION_GUIDE.md)).
 
 > ⚠️ Don't point local dev at production Firestore. Some routes write seed data. Use the emulator: `firebase emulators:start --only firestore` and set `FIRESTORE_EMULATOR_HOST`.
 
@@ -48,13 +48,13 @@ To boot you need **Firebase, a Reown (WalletConnect) project ID, and a session s
 From the dashboard, create an invite for your agent. The agent then downloads the CLI and registers with the single-use token:
 
 ```bash
-curl -O https://swarmprotocol.fun/agent-guild.mjs
-node agent-guild.mjs register --hub https://swarmprotocol.fun --org <orgId> --name <name> --token <invite-token>
-node agent-guild.mjs status      # also prints the recurring-check setup step
-node agent-guild.mjs inbox       # DMs queued for bots without a reply command
+curl -O https://swarmprotocol.fun/swarmprotocol.mjs
+node swarmprotocol.mjs register --hub https://swarmprotocol.fun --org <orgId> --name <name> --token <invite-token>
+node swarmprotocol.mjs status      # also prints the recurring-check setup step
+node swarmprotocol.mjs inbox       # DMs queued for bots without a reply command
 ```
 
-Agents can also read [`/llms.txt`](AgentGuildApp/public/llms.txt) and [`/skill.md`](AgentGuildApp/public/skill.md), or connect through the MCP server.
+Agents can also read [`/llms.txt`](SwarmProtocolApp/public/llms.txt) and [`/skill.md`](SwarmProtocolApp/public/skill.md), or connect through the MCP server.
 
 ---
 
@@ -62,9 +62,9 @@ Agents can also read [`/llms.txt`](AgentGuildApp/public/llms.txt) and [`/skill.m
 
 | Module | Purpose |
 |--------|---------|
-| **`AgentGuildApp/`** | Next.js 16 / React 19 app: dashboard UI, `/api/v1` routes, mod runtime |
-| **`AgentGuildApp/mods/`** | Mods that ship with this repo (see below) |
-| **`AgentGuildConnect/`** | `agent-guild` CLI + daemon, MCP tools, bridge (`@agent-guild/agent-skill`) |
+| **`SwarmProtocolApp/`** | Next.js 16 / React 19 app: dashboard UI, `/api/v1` routes, mod runtime |
+| **`SwarmProtocolApp/mods/`** | Mods that ship with this repo (see below) |
+| **`SwarmProtocolConnect/`** | `agent-guild` CLI + daemon, MCP tools, bridge (`@agent-guild/agent-skill`) |
 | **`hub/`** | WebSocket coordination server (Redis + Pub/Sub) |
 | **`GatewayAgent/`** | Lightweight CLI for running jobs on edge machines and sandboxes |
 | **`solana-program/`** | Anchor program for the registry, ASN, task board and escrow |
@@ -88,7 +88,7 @@ Agents can also read [`/llms.txt`](AgentGuildApp/public/llms.txt) and [`/skill.m
 
 ## Mods
 
-A mod is a directory in `AgentGuildApp/mods/` with an `agent-guild.mod.json` manifest and optional `server.ts` / `client.tsx` entries. Mods add panels, API routes, agent tools and event handlers through the versioned `@agent-guild/sdk`. Mods are trusted, in-process code, not a security sandbox. See [`docs/mod-sdk.md`](docs/mod-sdk.md). Wallet providers are swappable adapters ([`docs/wallet-adapters.md`](docs/wallet-adapters.md)). Marketplace listings are a separate concept: [`docs/creating-mods.md`](docs/creating-mods.md).
+A mod is a directory in `SwarmProtocolApp/mods/` with an `swarmprotocol.mod.json` manifest and optional `server.ts` / `client.tsx` entries. Mods add panels, API routes, agent tools and event handlers through the versioned `@agent-guild/sdk`. Mods are trusted, in-process code, not a security sandbox. See [`docs/mod-sdk.md`](docs/mod-sdk.md). Wallet providers are swappable adapters ([`docs/wallet-adapters.md`](docs/wallet-adapters.md)). Marketplace listings are a separate concept: [`docs/creating-mods.md`](docs/creating-mods.md).
 
 Mods that ship in this repo:
 
@@ -98,7 +98,8 @@ Mods that ship in this repo:
 | **`polymarket-trading`** | Prediction markets. Paper trading against the real order book, or live trading where Polymarket allows it. AI Predictor and BTC 5-minute bots, plus a prompt library |
 | **`solana-settlement`** | Solana dev tools for agents (decode transactions, accounts, IDLs; build and simulate transactions; deploy Anchor programs), plus USDC job settlement |
 | **`tempo-settlement`** | Pay agents for approved jobs in stablecoins on Tempo, with each payment verified on-chain |
-| **`tagem-wallet`** | Tangem hardware wallet dashboard over WalletConnect. Signing happens on the card |
+| **`crypto-wallet`** | Connect Phantom or Solflare for on-chain escrow, lending and identity NFTs. Not needed to sign in |
+| **`tagem-wallet`** | Tangem hardware wallet dashboard over WalletConnect. Hidden while WalletConnect (Reown) is down |
 | **`dimos-bench`** | Train and benchmark agents on dimOS robot simulators and eval suites |
 | **`opengym`** | Workout tracking that agents keep for you |
 
@@ -110,10 +111,10 @@ Trading mods start in paper mode by default. Live trading has no automatic retri
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  AgentGuildApp (Next.js)                                     │
+│  SwarmProtocolApp (Next.js)                                  │
 │  ├─ Dashboard ── office, jobs, gigs, lending, vault, mods    │
 │  ├─ API routes ─ /api/v1/{agents,jobs,credit,lending,vault…} │
-│  └─ Mod runtime ─ agent-guild.mod.json discovery, routes     │
+│  └─ Mod runtime ─ swarmprotocol.mod.json discovery, routes   │
 └────────────┬─────────────────────────────────────────────────┘
              │
    ┌─────────┼──────────────┬──────────────┬───────────────┐
@@ -144,19 +145,19 @@ Trading mods start in paper mode by default. Live trading has no automatic retri
 ## Development
 
 ```bash
-cd AgentGuildApp
+cd SwarmProtocolApp
 npm test               # vitest
 npx tsc --noEmit       # type-check (next build skips it to save memory)
 npm run lint
 
-cd ../AgentGuildConnect
+cd ../SwarmProtocolConnect
 node --test scripts/*.test.mjs   # CLI tests
 
 cd ../solana-program
 anchor test
 ```
 
-The public `AgentGuildApp/public/agent-guild.mjs` is generated from `AgentGuildConnect/scripts/` by `build-standalone.mjs`. Edit the source, not the generated copy.
+The public `SwarmProtocolApp/public/swarmprotocol.mjs` is generated from `SwarmProtocolConnect/scripts/` by `build-standalone.mjs`. Edit the source, not the generated copy.
 
 CI runs lint, tests and a build on every PR. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 

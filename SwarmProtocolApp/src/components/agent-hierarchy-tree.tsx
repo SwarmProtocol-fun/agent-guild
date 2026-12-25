@@ -123,16 +123,16 @@ function AgentTreeNode({
       case "paused":
         return "bg-orange-500";
       case "offline":
-        return "bg-gray-500";
+        return "bg-muted-foreground/50";
       default:
-        return "bg-gray-500";
+        return "bg-muted-foreground/50";
     }
   };
 
   return (
     <div className="select-none">
       {/* Node header */}
-      <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border hover:bg-gray-750 transition">
+      <div className="flex items-center gap-2 p-3 bg-muted rounded-lg border border-border hover:bg-muted/70 transition">
         {/* Expand/collapse button */}
         {hasChildren && (
           <button
@@ -201,7 +201,7 @@ function AgentTreeNode({
             <button
               onClick={handleAddChild}
               disabled={!selectedChildId || loading}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded text-sm transition"
+              className="px-4 py-2 bg-primary hover:bg-primary/85 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground rounded text-sm transition"
             >
               {loading ? "Adding..." : "Add"}
             </button>

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { BN, BorshInstructionCoder, type Idl } from "@coral-xyz/anchor";
-import idlJson from "@/lib/solana/idl/agent_guild.json";
+import idlJson from "@/lib/solana/idl/swarmprotocol.json";
 import { buildInstructions, coerceArg, feePayerError, resolveAddress, type AddressContext } from "../../../../mods/solana-settlement/txbuilder";
 import { DevtoolsInputError } from "../../../../mods/solana-settlement/devtools";
 

@@ -4,6 +4,7 @@
 import { useState, memo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import { NODE_CATALOG_MAP } from "./agent-map-node-catalog";
+import { Glyph } from "@/components/glyph";
 
 /* ── Color mappings ── */
 
@@ -139,10 +140,10 @@ function MapWorkflowNodeInner({
 
       {/* Header */}
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-base">{icon}</span>
+        <span className="text-base"><Glyph icon={icon} /></span>
         <span className="text-xs font-semibold truncate flex-1">{data.label}</span>
         <span
-          className={`text-[9px] font-bold uppercase tracking-wider ${
+          className={`text-[11px] font-bold ${
             TAG_COLORS[color] || ""
           }`}
         >

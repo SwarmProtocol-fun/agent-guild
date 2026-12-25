@@ -11,12 +11,13 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { Search, Building2, Users } from "lucide-react";
 import { Organization, getPublicOrganizations, createChannel, getChannelsByOrg } from "@/lib/firestore";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
+import { PageHeader } from "@/components/page-header";
 
 export default function OrganizationsPage() {
     const router = useRouter();
     const { currentOrg, organizations: myOrgs } = useOrg();
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const [orgs, setOrgs] = useState<Organization[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
@@ -71,13 +72,7 @@ export default function OrganizationsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Organizations</h1>
-                    <p className="text-muted-foreground mt-1">
-                        Browse and connect with organizations on Swarm Protocol.
-                    </p>
-                </div>
+            <PageHeader title="Organizations" description="Browse and connect with organizations on Swarm Protocol.">
                 <div className="relative w-full md:w-80">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -87,7 +82,7 @@ export default function OrganizationsPage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
-            </div>
+            </PageHeader>
 
             {/* ── Your Organizations ── */}
             {myOrgs.length > 0 && (
@@ -192,7 +187,7 @@ export default function OrganizationsPage() {
                                 </CardContent>
                                 <CardFooter className="border-t border-border/50 pt-4">
                                     <Button
-                                        className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                                        className="w-full bg-primary hover:bg-primary/85 text-primary-foreground"
                                         disabled={openingChannel === org.id || !currentOrg || currentOrg.id === org.id}
                                         onClick={(e) => handleStartChannel(e, org)}
                                     >

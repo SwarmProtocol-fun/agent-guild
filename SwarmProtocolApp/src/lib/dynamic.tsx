@@ -1,14 +1,10 @@
-/** Dynamic Import Wrapper — Lazy-loads heavy components to reduce initial bundle size. */
+/** Client-only boundary for the app shell: sessions, orgs and skins all live in the browser, so nothing under it renders on the server. */
 'use client';
 
 import dynamic from 'next/dynamic';
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-const Web3ProviderInner = dynamic(
-  () => import('./dynamic-inner').then(mod => ({ default: mod.Web3ProviderInner })),
-  { ssr: false }
-);
+// A real component, not Fragment: next/dynamic crashes on Fragment's symbol.
+const Children = ({ children }: { children?: ReactNode }) => <>{children}</>;
 
-export function Web3Provider({ children }: { children: ReactNode }) {
-  return <Web3ProviderInner>{children}</Web3ProviderInner>;
-}
+export const ClientOnly = dynamic(() => Promise.resolve(Children), { ssr: false });

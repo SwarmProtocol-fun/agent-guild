@@ -36,19 +36,18 @@ export default function ClearSessionPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-black to-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="max-w-md w-full p-8 bg-muted/50 rounded-lg border border-amber-500/20 text-center">
         <h1 className="text-2xl font-bold text-amber-500 mb-4">
           Clear Session
         </h1>
         <p className="text-foreground/85 mb-6">
-          Click the button below to clear your current session and test the new
-          SIWE authentication flow.
+          Click the button below to sign out and clear your current session.
         </p>
         <Button
           onClick={handleClearSession}
           disabled={clearing}
-          className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+          className="w-full bg-primary hover:bg-primary/85 text-primary-foreground font-semibold"
         >
           {clearing ? "Clearing..." : "Clear Session & Logout"}
         </Button>

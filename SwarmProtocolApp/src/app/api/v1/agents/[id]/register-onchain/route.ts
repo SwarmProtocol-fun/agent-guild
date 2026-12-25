@@ -2,7 +2,7 @@
  * POST /api/v1/agents/:id/register-onchain
  *      Body: { orgId, name, skills?, feeRateBps? }
  *
- * Registers the agent on the Solana AgentGuild program under the agent's OWN
+ * Registers the agent on the Solana Swarm Protocol program under the agent's OWN
  * identity wallet (its `solanaAddress`, i.e. the address of its Ed25519
  * identity key) — never the dashboard user's connected wallet. The agent
  * holds that key, not the server, so the platform keypair sponsors the

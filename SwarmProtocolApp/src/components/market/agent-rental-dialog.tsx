@@ -246,7 +246,7 @@ export function AgentRentalDialog({
                                 <Button
                                     size="sm"
                                     onClick={() => setPage("confirm")}
-                                    className="flex-1 h-8 text-xs bg-purple-600 hover:bg-purple-700 text-white"
+                                    className="flex-1 h-8 text-xs bg-primary hover:bg-primary/85 text-primary-foreground"
                                 >
                                     Continue
                                 </Button>
@@ -305,7 +305,7 @@ export function AgentRentalDialog({
                                     size="sm"
                                     onClick={handleConfirm}
                                     disabled={loading}
-                                    className="flex-1 h-8 text-xs bg-purple-600 hover:bg-purple-700 text-white gap-1"
+                                    className="flex-1 h-8 text-xs bg-primary hover:bg-primary/85 text-primary-foreground gap-1"
                                 >
                                     {loading ? (
                                         <Loader2 className="h-3 w-3 animate-spin" />

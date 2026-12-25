@@ -330,7 +330,7 @@ export async function resolvePayerWallet(account: string, asset: LendingAsset = 
         if (isAddress(account, { strict: false })) return account.toLowerCase();
         throw new Error("The ETH pool needs an Ethereum wallet — sign in with one to use it");
     }
-    if (!account.startsWith("0x")) return account;
+    if (isSolanaAddress(account)) return account;
     const link = await adminDb().collection(SOLANA_WALLET_LINKS_COLLECTION).doc(account).get();
     const linked = link.data()?.solanaAddress;
     if (typeof linked === "string" && isSolanaAddress(linked)) return linked;

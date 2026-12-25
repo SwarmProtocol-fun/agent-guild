@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useOrg } from '@/contexts/OrgContext';
 import { useOrgInviteCode } from "@/hooks/useOrgInviteCode";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { updateOrganization, getProfile, setProfile, removeMemberFromOrganization } from '@/lib/firestore';
 
 import { Badge } from '@/components/ui/badge';
@@ -19,11 +19,13 @@ import { Switch } from '@/components/ui/switch';
 import { useSkin } from '@/contexts/SkinContext';
 import { getOwnedItems } from '@/lib/skills';
 import Link from 'next/link';
+import { PageHeader } from "@/components/page-header";
+import { Glyph } from "@/components/glyph";
 
 export default function SettingsPage() {
   const { currentOrg, refreshOrgs } = useOrg();
   const inviteCode = useOrgInviteCode(currentOrg?.id);
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const address = account?.address;
   const { skin, setSkin, skins, availableSkins, refreshInstalled, scanLines, setScanLines } = useSkin();
 
@@ -236,7 +238,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div>
+      <PageHeader title="Settings" description="Appearance, your profile and your organization." />
       <div className="max-w-2xl space-y-6">
 
         {/* ── Appearance ── */}
@@ -394,7 +397,7 @@ export default function SettingsPage() {
                 <Button
                   type="submit"
                   disabled={savingProfile || !profileLoaded}
-                  className="bg-amber-600 hover:bg-amber-700 text-white"
+                  className="bg-primary hover:bg-primary/85 text-primary-foreground"
                 >
                   {savingProfile ? 'Saving...' : 'Save Profile'}
                 </Button>
@@ -431,7 +434,7 @@ export default function SettingsPage() {
                       <span className="text-2xl font-bold text-amber-600 dark:text-amber-400">{currentOrg.name.charAt(0).toUpperCase()}</span>
                     )}
                   </button>
-                  <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[10px] text-muted-foreground hover:text-foreground">📷 Change Logo</button>
+                  <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[10px] text-muted-foreground hover:text-foreground"><Glyph icon="📷" /> Change Logo</button>
                 </div>
                 <div className="text-sm text-muted-foreground">
                   <p className="font-medium text-foreground">{currentOrg.name}</p>
@@ -477,7 +480,7 @@ export default function SettingsPage() {
                         navigator.clipboard.writeText(inviteCode || '');
                       }}
                     >
-                      📋 Copy
+                      <Glyph icon="📋" /> Copy
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">Share this code to invite agents to your organization</p>
@@ -497,7 +500,7 @@ export default function SettingsPage() {
                 <Button
                   type="submit"
                   disabled={saving || !name.trim() || (name === currentOrg.name && description === (currentOrg.description || ''))}
-                  className="bg-amber-600 hover:bg-amber-700 text-white"
+                  className="bg-primary hover:bg-primary/85 text-primary-foreground"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </Button>
@@ -514,7 +517,7 @@ export default function SettingsPage() {
           <CardContent>
             <form onSubmit={handleSaveSocials} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1.5">🌐 Website</label>
+                <label className="block text-sm font-medium mb-1.5"><Glyph icon="🌐" /> Website</label>
                 <Input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://yoursite.com" />
               </div>
               <div>
@@ -522,15 +525,15 @@ export default function SettingsPage() {
                 <Input value={twitter} onChange={(e) => setTwitter(e.target.value)} placeholder="@yourhandle" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">💬 Discord</label>
+                <label className="block text-sm font-medium mb-1.5"><Glyph icon="💬" /> Discord</label>
                 <Input value={discord} onChange={(e) => setDiscord(e.target.value)} placeholder="https://discord.gg/invite" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1.5">✈️ Telegram</label>
+                <label className="block text-sm font-medium mb-1.5"><Glyph icon="✈️" /> Telegram</label>
                 <Input value={telegram} onChange={(e) => setTelegram(e.target.value)} placeholder="https://t.me/yourchannel" />
               </div>
               <div className="flex justify-end">
-                <Button type="submit" disabled={savingSocials} className="bg-amber-600 hover:bg-amber-700 text-white">
+                <Button type="submit" disabled={savingSocials} className="bg-primary hover:bg-primary/85 text-primary-foreground">
                   {savingSocials ? 'Saving...' : 'Save Social Links'}
                 </Button>
               </div>
@@ -611,7 +614,7 @@ export default function SettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    className="text-red-600 dark:text-red-400 hover:bg-red-500/10"
                     disabled={disconnectingGH}
                     onClick={async () => {
                       setDisconnectingGH(true);
@@ -720,8 +723,8 @@ export default function SettingsPage() {
           <CardContent>
             {message && message.text.includes('Member') && (
               <div className={`mb-4 text-sm rounded-md p-3 ${message.type === 'success'
-                ? 'bg-emerald-50 text-emerald-600 border border-green-200'
-                : 'bg-red-50 text-red-600 border border-red-200'
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-green-500/40'
+                : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/40'
                 }`}>
                 {message.text}
               </div>
@@ -796,13 +799,13 @@ export default function SettingsPage() {
                    </code>
                    <Button
                      type="button"
-                     className="bg-amber-600 hover:bg-amber-700 text-white"
+                     className="bg-primary hover:bg-primary/85 text-primary-foreground"
                      onClick={() => {
                        navigator.clipboard.writeText(inviteCode || '');
                        setMessage({ type: 'success', text: 'Invite code copied to clipboard!' });
                      }}
                    >
-                     📋 Copy Code
+                     <Glyph icon="📋" /> Copy Code
                    </Button>
                  </div>
                </div>
@@ -850,7 +853,7 @@ export default function SettingsPage() {
                 Once you delete an organization, there is no going back. All projects, agents,
                 tasks, and chat history will be permanently removed.
               </p>
-              <Button variant="outline" size="sm" className="text-red-600 border-red-200 hover:bg-red-50" disabled>
+              <Button variant="outline" size="sm" className="text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10" disabled>
                 Delete Organization (coming soon)
               </Button>
             </div>

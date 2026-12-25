@@ -79,7 +79,7 @@ GET https://swarmprotocol.fun/logs 404 (Not Found)
 
 #### Create logs API route:
 ```bash
-# See AgentGuildApp/src/app/api/logs/route.ts
+# See SwarmProtocolApp/src/app/api/logs/route.ts
 ```
 
 #### Or use /api/logs:

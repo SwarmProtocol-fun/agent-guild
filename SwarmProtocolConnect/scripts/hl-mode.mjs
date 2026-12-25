@@ -4,7 +4,7 @@
 // LIVE is mainnet, real funds: --live and --mainnet from the caller, and the
 // hub still refuses unless the org owner turned on live trading for the agent
 // (instant trading) or the agent holds a wallet passphrase. Pure helpers
-// only; agent-guild.mjs does the signed fetch and prints MODE first.
+// only; swarmprotocol.mjs does the signed fetch and prints MODE first.
 
 export const HL_MOD = "hyperliquid-trading";
 

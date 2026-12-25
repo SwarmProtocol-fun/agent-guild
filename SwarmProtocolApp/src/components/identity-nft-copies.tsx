@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shortAddress } from "@/lib/chains";
-import { useSolanaMessageSigner } from "@/lib/wallet";
+import { ConnectWalletButton, useSolanaMessageSigner } from "@/lib/wallet";
 import { walletLinkMessage } from "@/lib/solana/wallet-link";
 import { canonicalizeWalletAddress } from "@/lib/wallet-address";
 import type { Agent } from "@/lib/firestore";
@@ -106,7 +106,7 @@ export function IdentityNftCopies({
                         </a>
                     </p>
                 )}
-                <Button onClick={onMint} disabled={loading} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs h-7">
+                <Button onClick={onMint} disabled={loading} size="sm" className="bg-primary hover:bg-primary/85 text-primary-foreground text-xs h-7">
                     {loading ? "Minting..." : "Mint Identity NFTs"}
                 </Button>
             </div>
@@ -128,11 +128,11 @@ export function IdentityNftCopies({
 
             {ownerCopyMissing && isOrgOwner && linkedSolana === null && (
                 signer ? (
-                    <Button onClick={handleLink} disabled={linking || loading} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs h-7">
+                    <Button onClick={handleLink} disabled={linking || loading} size="sm" className="bg-primary hover:bg-primary/85 text-primary-foreground text-xs h-7">
                         {linking ? "Linking..." : `Link Solana wallet ${shortAddress(signer.address)} to receive copy #2`}
                     </Button>
                 ) : (
-                    <p className="text-xs text-muted-foreground">Connect your Solana wallet to receive copy #2.</p>
+                    <ConnectWalletButton label="Connect a Solana wallet to receive copy #2" className="h-7 text-xs" />
                 )
             )}
             {ownerCopyMissing && !isOrgOwner && (

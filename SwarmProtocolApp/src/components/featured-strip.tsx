@@ -6,6 +6,7 @@ import { Sparkles, Star, Clock } from "lucide-react";
 import { useFeatured } from "@/hooks/useFeatured";
 import type { FeaturedItem, FeaturedSlotId } from "@/lib/featured";
 import { cn } from "@/lib/utils";
+import { Glyph } from "@/components/glyph";
 
 const STATUS_DOT: Record<string, string> = {
   online: "bg-emerald-500",
@@ -75,7 +76,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
       {item.kind === "gig" && (
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span className="flex items-center gap-2">
-            <span>🤖 {item.byline}</span>
+            <span><Glyph icon="🤖" /> {item.byline}</span>
             {!!item.ratingCount && (
               <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{item.rating?.toFixed(1)}</span>
             )}

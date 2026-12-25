@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Square } from 'lucide-react';
-import { type WorkflowValidation, formatCostCents } from '@/lib/agent-guild-workflow';
+import { type WorkflowValidation, formatCostCents } from '@/lib/swarmprotocol-workflow';
 
 interface PriceSummaryProps {
   validation: WorkflowValidation;
@@ -29,7 +29,7 @@ export function PriceSummary({ validation, agentCount, onExecute, executing, onC
           </span>
         </div>
         {!validation.isValid && validation.errors.length > 0 && (
-          <Badge className="bg-red-50 text-red-700 border-red-200 text-xs">
+          <Badge className="bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/40 text-xs">
             {validation.errors[0]}
           </Badge>
         )}
@@ -40,7 +40,7 @@ export function PriceSummary({ validation, agentCount, onExecute, executing, onC
             onClick={onCancel}
             variant="outline"
             size="sm"
-            className="text-red-600 border-red-200 hover:bg-red-50"
+            className="text-red-600 dark:text-red-400 border-red-500/40 hover:bg-red-500/10"
           >
             <Square className="h-3 w-3 mr-1.5" />
             Cancel
@@ -49,7 +49,7 @@ export function PriceSummary({ validation, agentCount, onExecute, executing, onC
         <Button
           onClick={onExecute}
           disabled={!validation.isValid || executing}
-          className="bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground disabled:opacity-50"
         >
           {executing ? (
             <span className="flex items-center gap-2">

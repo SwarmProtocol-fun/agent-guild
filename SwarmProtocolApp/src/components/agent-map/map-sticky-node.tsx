@@ -78,7 +78,7 @@ export const MapStickyNode = memo(function MapStickyNode({ data, id }: { data: M
       >
         {/* Header with color picker */}
         <div className="flex items-center justify-between px-2.5 pt-2 pb-1">
-          <span className={`text-[10px] font-semibold uppercase tracking-wider ${colors.text} opacity-60`}>
+          <span className={`text-[11px] font-semibold ${colors.text} opacity-60`}>
             Note
           </span>
           <div className="flex items-center gap-1">

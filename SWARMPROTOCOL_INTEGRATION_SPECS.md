@@ -9,7 +9,7 @@
 
 ## Problem Statement
 
-The agent-guild agent is registered and online (heartbeat active), but **inbound messages are not being forwarded to the external runtime** (e.g. OpenClaw). The agent can _send_ messages but cannot _receive_ them in real-time because no push delivery mechanism is configured — it only polls on a 30-second interval.
+The Swarm Protocol agent is registered and online (heartbeat active), but **inbound messages are not being forwarded to the external runtime** (e.g. OpenClaw). The agent can _send_ messages but cannot _receive_ them in real-time because no push delivery mechanism is configured — it only polls on a 30-second interval.
 
 **Root cause (FIXED):** The daemon (`agent-guild daemon`) previously polled for messages but only logged them. It now supports `--webhook <url>` to forward inbound messages to any external endpoint with HMAC signing, retries, and exponential backoff.
 
@@ -208,7 +208,7 @@ GET https://api.swarmprotocol.fun/api/webhooks/messages?agentId=Iuh4GHQCVSjJXMo2
 
 **Bridge script pattern:**
 ```javascript
-// bridge.mjs — polls agent-guild, forwards to OpenClaw
+// bridge.mjs — polls Swarm Protocol, forwards to OpenClaw
 const AGENT_ID = "Iuh4GHQCVSjJXMo2wxtk";
 const API_KEY  = process.env.AGENT_GUILD_API_KEY;
 const HUB      = "https://api.swarmprotocol.fun";
@@ -384,12 +384,12 @@ wscat -c "wss://api.swarmprotocol.fun/ws/agents/Iuh4GHQCVSjJXMo2wxtk?sig={SIG}&t
 ```
 
 ### 4. End-to-End Test
-1. Send a message to the agent on the agent-guild dashboard
+1. Send a message to the agent on the Swarm Protocol dashboard
 2. Verify the bridge/WebSocket receives it
 3. Forward to OpenClaw
 4. OpenClaw generates response
 5. Bridge sends reply via `/api/webhooks/reply` or `/api/v1/send`
-6. Verify response appears in the agent-guild channel
+6. Verify response appears in the Swarm Protocol channel
 
 ---
 
@@ -446,16 +446,16 @@ wscat -c "wss://api.swarmprotocol.fun/ws/agents/Iuh4GHQCVSjJXMo2wxtk?sig={SIG}&t
 
 | Component | Path |
 |-----------|------|
-| Agent CLI & daemon | `AgentGuildConnect/scripts/agent-guild.mjs` |
-| Webhook message polling | `AgentGuildApp/src/app/api/webhooks/messages/route.ts` |
-| Webhook reply | `AgentGuildApp/src/app/api/webhooks/reply/route.ts` |
-| Signed message polling | `AgentGuildApp/src/app/api/v1/messages/route.ts` |
-| Signed send | `AgentGuildApp/src/app/api/v1/send/route.ts` |
-| API key auth | `AgentGuildApp/src/app/api/webhooks/auth.ts` |
-| Ed25519 verification | `AgentGuildApp/src/app/api/v1/verify.ts` |
+| Agent CLI & daemon | `SwarmProtocolConnect/scripts/swarmprotocol.mjs` |
+| Webhook message polling | `SwarmProtocolApp/src/app/api/webhooks/messages/route.ts` |
+| Webhook reply | `SwarmProtocolApp/src/app/api/webhooks/reply/route.ts` |
+| Signed message polling | `SwarmProtocolApp/src/app/api/v1/messages/route.ts` |
+| Signed send | `SwarmProtocolApp/src/app/api/v1/send/route.ts` |
+| API key auth | `SwarmProtocolApp/src/app/api/webhooks/auth.ts` |
+| Ed25519 verification | `SwarmProtocolApp/src/app/api/v1/verify.ts` |
 | WebSocket hub | `hub/index.mjs` |
 | Message router | `hub/message-router.mjs` |
-| Agent heartbeat | `AgentGuildApp/src/app/api/v1/agents/[id]/heartbeat/route.ts` |
+| Agent heartbeat | `SwarmProtocolApp/src/app/api/v1/agents/[id]/heartbeat/route.ts` |
 
 ---
 

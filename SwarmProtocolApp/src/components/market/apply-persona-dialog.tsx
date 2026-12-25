@@ -190,7 +190,7 @@ export function ApplyPersonaDialog({
 
                         {/* Apply button */}
                         <Button
-                            className="w-full bg-purple-600 hover:bg-purple-700 text-white gap-2"
+                            className="w-full bg-primary hover:bg-primary/85 text-primary-foreground gap-2"
                             onClick={handleApply}
                             disabled={!selectedAgentId || loading}
                         >

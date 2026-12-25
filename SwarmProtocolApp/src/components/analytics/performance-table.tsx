@@ -56,7 +56,7 @@ export function PerformanceTable<T>({
               <th
                 key={col.key}
                 className={cn(
-                  "text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider",
+                  "text-left py-3 px-4 text-xs font-semibold text-muted-foreground",
                   col.sortable && "cursor-pointer hover:text-muted-foreground select-none"
                 )}
                 onClick={() => col.sortable && handleSort(col.key)}

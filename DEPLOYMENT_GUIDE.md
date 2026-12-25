@@ -67,7 +67,7 @@ Railway auto-deploys `hub/` from GitHub, provisions Redis, and terminates HTTPS 
 | `HUB_REGION` | No | Defaults to `us-east` |
 | `GCP_PROJECT_ID`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION`, `GOOGLE_APPLICATION_CREDENTIALS` | Only for multi-instance | Enables cross-instance broadcast via [Cloud Pub/Sub](#cloud-pubsub-setup-optional) — a single Railway instance doesn't need these |
 
-5. **Custom domain**: add one under the service's Settings → Networking (e.g. `api.swarmprotocol.fun`), then point `AgentGuildApp`'s hub URL env var at it.
+5. **Custom domain**: add one under the service's Settings → Networking (e.g. `api.swarmprotocol.fun`), then point `SwarmProtocolApp`'s hub URL env var at it.
 
 ### Scaling beyond one instance
 
@@ -75,9 +75,9 @@ Bumping `numReplicas` in `hub/railway.json` isn't enough by itself: this hub kee
 
 ### The Next.js app on Railway
 
-`AgentGuildApp/railway.json` lets the main app run as a second service in the same Railway project, instead of on Netlify:
+`SwarmProtocolApp/railway.json` lets the main app run as a second service in the same Railway project, instead of on Netlify:
 
-1. "+ New" → "GitHub Repo" → same repo, then set the service's **Root Directory** to `AgentGuildApp`. Railway reads `AgentGuildApp/railway.json` (default build, health check on `/api/health` — Firestore down fails a deploy; memory pressure alone does not).
+1. "+ New" → "GitHub Repo" → same repo, then set the service's **Root Directory** to `SwarmProtocolApp`. Railway reads `SwarmProtocolApp/railway.json` (default build, health check on `/api/health` — Firestore down fails a deploy; memory pressure alone does not).
 2. Copy the app's env vars from `.env.example` — at minimum Firebase (client + `FIREBASE_CLIENT_EMAIL`/`FIREBASE_PRIVATE_KEY`), Reown project ID and the session secret. Point the hub URL var at the hub service's domain.
 3. Keep `numReplicas: 1` unless `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are set. Without Upstash, API rate limits (including the org-invite brute-force limit) and the gateway signature replay cache are in-memory — effective on one long-running instance, but split across replicas or serverless invocations. That's the main reason to prefer this over Netlify's serverless functions.
 
@@ -423,10 +423,7 @@ FIREBASE_STORAGE_BUCKET=your-project.appspot.com
 FIREBASE_MESSAGING_SENDER_ID=123456789
 FIREBASE_APP_ID=1:123456789:web:abc123
 
-# WalletConnect / Reown
-NEXT_PUBLIC_REOWN_PROJECT_ID=your-reown-project-id
-
-# Platform admin wallets (comma-separated)
+# Platform admin account ids (comma-separated; yours is on /profile)
 PLATFORM_ADMIN_WALLETS=0x1234...abcd,0x5678...efgh
 
 # Production

@@ -9,16 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogHeader, DialogTitle, DialogContent } from "@/components/ui/dialog";
 import { useOrg } from "@/contexts/OrgContext";
 import { getAgentsByOrg, getOrganization, updateOrganization, ensureAgentGroupChat, sendMessage, type Agent } from "@/lib/firestore";
-import { getAgentAvatarUrl } from "@/lib/agent-avatar";
 import { cn } from "@/lib/utils";
 // [agent-guild-core] ReactBits extracted to mods; slot automations (policy builder,
 // execution history) were a paid mod removed in the open-core split and have no
 // backing API anymore — don't reintroduce UI for them without the mod's /api/v1/slots routes.
-const SpotlightCard = ({ children, className, ...props }: { children: React.ReactNode; className?: string; spotlightColor?: string; [k: string]: unknown }) => <div className={className} {...props}>{children}</div>;
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import {
   FileText, Shield, GitBranch, BarChart3, MessageSquare, Wrench,
   Zap, X, Search,
 } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 // ═══════════════════════════════════════════════════════════════
 // Protocol Slot Definitions
@@ -55,7 +56,7 @@ const SLOT_STYLES: Record<string, { border: string; bg: string; text: string; ba
 const STATUS_DOT: Record<string, string> = {
   online: "bg-emerald-400",
   busy: "bg-amber-400",
-  offline: "bg-gray-400",
+  offline: "bg-muted-foreground/50",
 };
 
 // Grid positions: 3x3, center is emblem
@@ -154,7 +155,7 @@ export default function AgentGuildPage() {
             senderId: "system",
             senderName: "Swarm Protocol",
             senderType: "agent",
-            content: `⚡ **@${agent.name}** has been assigned to **all ${PROTOCOL_SLOTS.length} protocol roles**.\n\nThis agent is now responsible for: ${PROTOCOL_SLOTS.map(s => s.name).join(", ")}.\n\nFull agent-guild operations active.`,
+            content: `⚡ **@${agent.name}** has been assigned to **all ${PROTOCOL_SLOTS.length} protocol roles**.\n\nThis agent is now responsible for: ${PROTOCOL_SLOTS.map(s => s.name).join(", ")}.\n\nFull Swarm Protocol operations active.`,
             orgId: currentOrg.id,
             createdAt: new Date(),
           });
@@ -209,37 +210,26 @@ export default function AgentGuildPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Zap className={cn("h-6 w-6", allEquipped ? "text-amber-400" : "text-muted-foreground")} />
-            Swarm Protocol
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Equip agents to protocol roles. Fill all slots to fully activate the agent-guild.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Badge variant="outline" className={cn(
-            "text-xs",
-            allEquipped ? "bg-amber-500/10 text-amber-400 border-amber-500/20" : ""
-          )}>
-            {filledCount}/{PROTOCOL_SLOTS.length} Equipped
+      <PageHeader title="Swarm Protocol" description="Give an agent each protocol role. Fill every slot to activate it.">
+        <Badge variant="outline" className={cn(
+          "text-xs",
+          allEquipped ? "bg-amber-500/10 text-amber-400 border-amber-500/20" : ""
+        )}>
+          {filledCount}/{PROTOCOL_SLOTS.length} Equipped
+        </Badge>
+        {allEquipped && (
+          <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse">
+            Fully Operational
           </Badge>
-          {allEquipped && (
-            <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse">
-              Fully Operational
-            </Badge>
-          )}
-        </div>
-      </div>
+        )}
+      </PageHeader>
 
       {/* Main layout: Grid + Agent panel */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
         {/* Inventory Grid */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {GRID_ORDER.map((slotIdx, gridIdx) => {
             // Center emblem
             if (slotIdx === -2) {
@@ -247,27 +237,24 @@ export default function AgentGuildPage() {
                 <div
                   key="emblem"
                   className={cn(
-                    "flex flex-col items-center justify-center rounded-2xl border-2 p-6 transition-all duration-700",
+                    "order-first col-span-full md:order-none md:col-span-1 flex flex-col items-center justify-center rounded-2xl border p-6 transition-all duration-700",
                     allEquipped
-                      ? "border-amber-500/50 bg-amber-500/5 shadow-[0_0_60px_rgba(245,158,11,0.15)]"
+                      ? "border-amber-500/50 bg-amber-500/5"
                       : "border-border bg-card/50"
                   )}
                 >
                   <Zap className={cn(
                     "h-12 w-12 mb-2 transition-all duration-700",
-                    allEquipped ? "text-amber-400 drop-shadow-[0_0_12px_rgba(245,158,11,0.6)]" : "text-muted-foreground/30"
+                    allEquipped ? "text-amber-400" : "text-muted-foreground"
                   )} />
                   <span className={cn(
-                    "text-[10px] font-bold uppercase tracking-[0.2em] transition-colors",
-                    allEquipped ? "text-amber-400" : "text-muted-foreground/30"
+                    "text-sm font-semibold transition-colors",
+                    allEquipped ? "text-amber-400" : "text-muted-foreground"
                   )}>
                     Swarm Protocol
                   </span>
-                  <span className={cn(
-                    "text-[10px] uppercase tracking-widest transition-colors mt-0.5",
-                    allEquipped ? "text-amber-400/60" : "text-muted-foreground/20"
-                  )}>
-                    Protocol
+                  <span className="mt-0.5 text-xs text-muted-foreground">
+                    {filledCount} of {PROTOCOL_SLOTS.length} roles filled
                   </span>
                 </div>
               );
@@ -275,7 +262,7 @@ export default function AgentGuildPage() {
 
             // Empty spacer cells
             if (slotIdx === -1) {
-              return <div key={`spacer-${gridIdx}`} />;
+              return <div key={`spacer-${gridIdx}`} className="hidden md:block" />;
             }
 
             // Slot card
@@ -288,7 +275,7 @@ export default function AgentGuildPage() {
               return (
                 <SpotlightCard
                   key={slot.id}
-                  className="p-0 group cursor-pointer"
+                  className="border-0 p-0 group cursor-pointer"
                   spotlightColor={`rgba(${slot.rgb}, 0.1)`}
                 >
                   <div
@@ -321,11 +308,7 @@ export default function AgentGuildPage() {
 
                       {/* Agent info */}
                       <div className="flex items-center gap-3 mt-auto">
-                        <img
-                          src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)}
-                          alt={agent.name}
-                          className={cn("w-10 h-10 rounded-full border-2 shadow-lg", styles.ring)}
-                        />
+                        <AgentAvatar agent={agent} className={cn("w-10 h-10 rounded-full border-2 shadow-lg", styles.ring)} />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold truncate">{agent.name}</p>
                           <div className="flex items-center gap-1.5 mt-0.5">
@@ -349,17 +332,17 @@ export default function AgentGuildPage() {
             return (
               <SpotlightCard
                 key={slot.id}
-                className="p-0 cursor-pointer"
+                className="border-dashed p-0 cursor-pointer hover:border-primary/50 transition-colors"
                 spotlightColor={`rgba(${slot.rgb}, 0.06)`}
               >
                 <button
-                  className="w-full p-4 border-2 border-dashed border-muted-foreground/15 rounded-xl hover:border-muted-foreground/30 transition-all min-h-[160px] flex flex-col items-center justify-center gap-2 text-center"
+                  className="w-full p-4 rounded-xl hover:bg-muted/50 transition-all min-h-[160px] flex flex-col items-center justify-center gap-2 text-center"
                   onClick={() => openSlot(slot.id)}
                 >
-                  <slot.icon className={cn("h-7 w-7", `text-muted-foreground/25`)} />
-                  <span className="text-xs font-semibold text-muted-foreground/40">{slot.name}</span>
-                  <span className="text-[10px] text-muted-foreground/25">{slot.description}</span>
-                  <span className="text-[10px] text-muted-foreground/20 mt-1">Click to assign</span>
+                  <slot.icon className={cn("h-7 w-7", "text-muted-foreground")} />
+                  <span className="text-sm font-semibold text-foreground">{slot.name}</span>
+                  <span className="text-xs text-muted-foreground">{slot.description}</span>
+                  <span className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300">Assign agent</span>
                 </button>
               </SpotlightCard>
             );
@@ -399,11 +382,7 @@ export default function AgentGuildPage() {
                   }}
                   className="w-full flex items-center gap-2.5 p-2.5 rounded-lg border border-border hover:border-muted-foreground/30 hover:bg-muted/30 cursor-pointer transition-all text-left"
                 >
-                  <img
-                    src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)}
-                    alt={agent.name}
-                    className="w-7 h-7 rounded-full shrink-0"
-                  />
+                  <AgentAvatar agent={agent} className="w-7 h-7 rounded-full shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate">{agent.name}</p>
                     <p className="text-[10px] text-muted-foreground">{agent.type}</p>
@@ -453,11 +432,7 @@ export default function AgentGuildPage() {
                     onClick={() => !currentlyInSlot && assignAgent(selectedSlot!, agent.id)}
                     disabled={saving || !!currentlyInSlot}
                   >
-                    <img
-                      src={agent.avatarUrl || getAgentAvatarUrl(agent.name, agent.type)}
-                      alt={agent.name}
-                      className="w-9 h-9 rounded-full"
-                    />
+                    <AgentAvatar agent={agent} className="w-9 h-9 rounded-full" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{agent.name}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">

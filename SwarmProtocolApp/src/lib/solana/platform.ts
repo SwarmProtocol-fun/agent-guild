@@ -72,7 +72,7 @@ export async function registerAgentForOnChain(args: {
         });
         return { txSignature };
     } catch (err) {
-        console.error("registerAgentFor on Solana AgentGuild program failed:", err);
+        console.error("registerAgentFor on Solana Swarm Protocol program failed:", err);
         return {};
     }
 }
@@ -92,7 +92,7 @@ export async function updateCreditOnChain(
         const txSignature = await updateCredit(wallet, agentWallet, creditScore, trustScore);
         return { txSignature };
     } catch (err) {
-        console.error("updateCredit on Solana AgentGuild program failed:", err);
+        console.error("updateCredit on Solana Swarm Protocol program failed:", err);
         return {};
     }
 }

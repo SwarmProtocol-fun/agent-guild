@@ -1,6 +1,6 @@
-# Build context must be AgentGuildConnect/ (the parent of this fleet/ dir) so this
+# Build context must be SwarmProtocolConnect/ (the parent of this fleet/ dir) so this
 # Dockerfile can see both scripts/ and fleet/ — set Railway's service Root Directory
-# to "AgentGuildConnect" and dockerfilePath to "fleet/Dockerfile" (see railway.json).
+# to "SwarmProtocolConnect" and dockerfilePath to "fleet/Dockerfile" (see railway.json).
 FROM node:20-alpine
 
 WORKDIR /app

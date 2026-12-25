@@ -16,6 +16,7 @@ import {
     getProjectsByOrg, getAgentsByOrg, getTasksByOrg, getJobsByOrg,
     type Project, type Agent, type Task, type Job,
 } from "@/lib/firestore";
+import { PageHeader } from "@/components/page-header";
 
 // ═══════════════════════════════════════════════════════════════
 // KPI Card
@@ -192,27 +193,15 @@ export default function MetricsPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-muted-foreground">
                 <BarChart3 className="h-12 w-12 opacity-30" />
-                <p>Connect your wallet to view metrics</p>
+                <p>Sign in to view metrics</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-6xl mx-auto px-6 py-8">
+        <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                            <BarChart3 className="h-6 w-6 text-amber-500" />
-                        </div>
-                        Metrics
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Performance analytics across your organization, agents, and projects
-                    </p>
-                </div>
-            </div>
+            <PageHeader title="Metrics" description="Performance across your organization, agents and projects." />
 
             {/* Tab switcher */}
             <div className="flex items-center gap-1 bg-muted/30 rounded-lg p-1 mb-8 w-fit">
@@ -466,7 +455,7 @@ export default function MetricsPage() {
                                                 {/* Rank */}
                                                 <span className="w-6 text-center shrink-0">
                                                     {index < 3 ? (
-                                                        <span className="text-lg">{["🥇", "🥈", "🥉"][index]}</span>
+                                                        <span className="text-sm font-medium tabular-nums text-muted-foreground">{index + 1}</span>
                                                     ) : (
                                                         <span className="text-xs text-muted-foreground font-medium">#{index + 1}</span>
                                                     )}

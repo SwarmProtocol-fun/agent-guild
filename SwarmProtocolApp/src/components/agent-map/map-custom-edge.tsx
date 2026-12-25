@@ -36,10 +36,10 @@ export const MapCustomEdge = memo(function MapCustomEdge({
   // Status-based coloring
   const status = (data as Record<string, unknown>)?.status as string | undefined;
   const animated = (data as Record<string, unknown>)?.animated as boolean | undefined;
-  let strokeColor = "#d97706"; // default amber
+  let strokeColor = "#7c5cff"; // brand violet
   if (status === "success") strokeColor = "#10b981";
   else if (status === "error") strokeColor = "#ef4444";
-  else if (status === "active") strokeColor = "#fbbf24";
+  else if (status === "active") strokeColor = "#a78bfa";
 
   const handleDelete = useCallback(() => {
     // Dispatch a custom event that agent-map.tsx listens for

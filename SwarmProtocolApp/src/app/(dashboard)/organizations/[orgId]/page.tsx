@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogContent } from "@/components/ui/dialog";
 import { Building2, Users, Globe, ExternalLink, ArrowLeft } from "lucide-react";
 import { useOrg } from "@/contexts/OrgContext";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import {
     getOrganization,
     updateOrganization,
@@ -26,7 +26,7 @@ export default function OrgProfilePage() {
     const params = useParams();
     const router = useRouter();
     const orgId = params.orgId as string;
-    const account = useWalletAccount();
+    const account = useSessionAccount();
     const address = account?.address;
     const { currentOrg, refreshOrgs } = useOrg();
 
@@ -202,7 +202,7 @@ export default function OrgProfilePage() {
                 <div className="flex gap-2 shrink-0">
                     {canMessage && (
                         <Button
-                            className="bg-amber-600 hover:bg-amber-700 text-white"
+                            className="bg-primary hover:bg-primary/85 text-primary-foreground"
                             onClick={() => setShowMessageDialog(true)}
                         >
                             Send Message
@@ -404,7 +404,7 @@ export default function OrgProfilePage() {
                                 <Button
                                     onClick={handleSendMessage}
                                     disabled={sendingMessage || !messageContent.trim()}
-                                    className="bg-amber-600 hover:bg-amber-700 text-white"
+                                    className="bg-primary hover:bg-primary/85 text-primary-foreground"
                                 >
                                     {sendingMessage ? "Sending..." : "Send Message"}
                                 </Button>

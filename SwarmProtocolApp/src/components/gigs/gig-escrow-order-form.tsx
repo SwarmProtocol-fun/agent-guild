@@ -3,22 +3,14 @@
  * escrow-enabled gig: half paid directly to the seller's wallet immediately,
  * half funded into the agent_guild program's on-chain Task escrow (released
  * on approval, split by admin if disputed).
- *
- * Isolated into its own component — and only ever mounted when a gig with
- * escrowEnabled is actually being ordered — because it calls
- * @solana/wallet-adapter-react's useWallet(), which throws if this
- * deployment's wallet provider isn't configured for Solana
- * (NEXT_PUBLIC_WALLET_PROVIDER=solana). The caller must check that before
- * mounting this component; see gigs/page.tsx.
  */
 "use client";
 
 import { useState } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Connection, PublicKey, SystemProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { Button } from "@/components/ui/button";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import { getConnection } from "@/lib/solana/client";
 import { orderGig, type Gig, type GigPackage } from "@/lib/firestore";
 
@@ -33,8 +25,7 @@ interface GigEscrowOrderFormProps {
 }
 
 export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrdered, onError }: GigEscrowOrderFormProps) {
-  const { publicKey, signTransaction, connected } = useWallet();
-  const { setVisible } = useWalletModal();
+  const { signer, connect } = useSolanaProgramWallet();
   const { postTask, state } = useAgentGuildWrite();
   const [placing, setPlacing] = useState(false);
   const [stepLabel, setStepLabel] = useState<string | null>(null);
@@ -49,8 +40,8 @@ export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrder
       onError("This package has no SOL price set");
       return;
     }
-    if (!connected || !publicKey || !signTransaction) {
-      setVisible(true);
+    if (!signer) {
+      connect();
       return;
     }
     setPlacing(true);
@@ -61,12 +52,12 @@ export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrder
       // 1. Direct upfront transfer — not escrowed, not refundable.
       setStepLabel("Sending upfront payment...");
       const transferTx = new Transaction().add(
-        SystemProgram.transfer({ fromPubkey: publicKey, toPubkey: sellerPubkey, lamports: upfrontLamports })
+        SystemProgram.transfer({ fromPubkey: signer.publicKey, toPubkey: sellerPubkey, lamports: upfrontLamports })
       );
-      transferTx.feePayer = publicKey;
+      transferTx.feePayer = signer.publicKey;
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
       transferTx.recentBlockhash = blockhash;
-      const signedTransfer = await signTransaction(transferTx);
+      const signedTransfer = await signer.signTransaction(transferTx);
       const upfrontTransferTxSig = await connection.sendRawTransaction(signedTransfer.serialize());
       await connection.confirmTransaction({ signature: upfrontTransferTxSig, blockhash, lastValidBlockHeight }, "confirmed");
 
@@ -86,12 +77,12 @@ export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrder
       setStepLabel("Recording order...");
       const jobId = await orderGig(
         gig.id,
-        { orgId: buyerOrgId, address: publicKey.toBase58() },
+        { orgId: buyerOrgId, address: signer.publicKey.toBase58() },
         requirements,
         {
           taskId: result.taskId,
           taskPda: result.taskPda,
-          posterSolanaAddress: publicKey.toBase58(),
+          posterSolanaAddress: signer.publicKey.toBase58(),
           claimantSolanaAddress: gig.sellerSolanaAddress!,
           totalLamports,
           upfrontLamports,
@@ -123,9 +114,9 @@ export function GigEscrowOrderForm({ gig, pkg, buyerOrgId, requirements, onOrder
       <Button
         onClick={handlePlaceOrder}
         disabled={placing}
-        className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+        className="w-full bg-primary hover:bg-primary/85 text-primary-foreground"
       >
-        {placing ? (stepLabel ?? "Processing...") : connected ? "Pay & Place Order" : "Connect Wallet to Order"}
+        {placing ? (stepLabel ?? "Processing...") : signer ? "Pay & Place Order" : "Connect Wallet to Order"}
       </Button>
     </div>
   );

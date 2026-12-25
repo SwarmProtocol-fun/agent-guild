@@ -1,9 +1,9 @@
-"""The agent's Swarm Protocol identity, as AgentGuildConnect stores it.
+"""The agent's Swarm Protocol identity, as SwarmProtocolConnect stores it.
 
 ``~/.agent-guild/<agentId>/`` holds ``private.pem`` (Ed25519, PKCS#8) and
 ``config.json`` (agentId, orgId, hubUrl, agentName); ``index.json`` maps
 ``"<orgId>:<agentName>"`` to an agentId. Requests are signed exactly like
-AgentGuildConnect's: base64 Ed25519 over ``"<METHOD>:<path>:<ts ms>"``.
+SwarmProtocolConnect's: base64 Ed25519 over ``"<METHOD>:<path>:<ts ms>"``.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def resolve(who: str | None = None, home: Path = AGENT_GUILD_HOME) -> Identity:
         return load(found[0])
     if not found:
         raise LookupError(
-            f"no Swarm Protocol identity under {home}; register the agent with AgentGuildConnect first"
+            f"no Swarm Protocol identity under {home}; register the agent with SwarmProtocolConnect first"
         )
     names = ", ".join(d.name for d in found)
     raise LookupError(f"several identities under {home} ({names}); pick one with --as")

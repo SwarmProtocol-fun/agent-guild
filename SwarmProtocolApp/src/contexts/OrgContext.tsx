@@ -2,14 +2,13 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { useWalletAccount, useWalletConnectionStatus } from "@/lib/wallet";
+import { useAuthAddress } from "@/hooks/useAuthAddress";
 import {
   createOrganization,
   getOrganizationsByWallet,
   getAgentsByOrg,
   type Organization
 } from '@/lib/firestore';
-import { useSession } from './SessionContext';
 
 interface OrgContextValue {
   /** Currently selected organization */
@@ -58,17 +57,11 @@ export function useOrg() {
 
 const ORG_STORAGE_KEY = 'agent_guild_selected_org_id';
 
-/** Grace period (ms) before clearing state on wallet disconnect.
- *  Must be longer than ProtectedRoute's AUTH_GRACE_MS (3s) to avoid
- *  the redirect seeing empty orgs before reconnection completes. */
-const DISCONNECT_GRACE_MS = 6_000;
+/** Must be longer than ProtectedRoute's AUTH_GRACE_MS, or it would redirect on empty orgs. */
+const SIGNED_OUT_GRACE_MS = 6_000;
 
 export function OrgProvider({ children }: { children: ReactNode }) {
-  const account = useWalletAccount();
-  const connectionStatus = useWalletConnectionStatus();
-  const { address: sessionAddress, authenticated } = useSession();
-  // Use wallet address if connected, otherwise fall back to session address
-  const address = account?.address || (authenticated ? sessionAddress : null) || undefined;
+  const address = useAuthAddress();
 
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
@@ -77,11 +70,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
   const [agentCount, setAgentCount] = useState(0);
   const [agentsLoading, setAgentsLoading] = useState(true);
 
-  // Track the grace-period timer so we can cancel if wallet reconnects
-  const disconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Track which address we last fetched for — prevents duplicate fetches
-  // when connectionStatus changes but address stays the same.
+  // Which address we last fetched for, to avoid duplicate fetches.
   const lastFetchedAddress = useRef<string | null>(null);
 
   const fetchOrgs = useCallback(async (walletAddress: string) => {
@@ -138,7 +127,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   const createOrg = useCallback(async (name: string, description?: string) => {
     if (!address) {
-      throw new Error('Wallet not connected');
+      throw new Error('Sign in first');
     }
 
     try {
@@ -200,58 +189,25 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     refreshAgentCount();
   }, [currentOrg?.id, refreshAgentCount]);
 
-  // Load orgs when address is available (from wallet or session).
-  // Only re-fetch when the address actually changes.
+  // Load orgs once signed in; only re-fetch when the account changes.
   useEffect(() => {
-    if (address && authenticated) {
-      // Address available and Firebase Auth is signed in (via the SIWE ->
-      // custom-token exchange in useAutoSiwe) — Firestore rules require
-      // request.auth != null, so only fetch once that's true. Cancel any
-      // pending disconnect timer.
-      if (disconnectTimer.current) {
-        clearTimeout(disconnectTimer.current);
-        disconnectTimer.current = null;
-      }
-      // Only fetch if this is a new address
+    if (address) {
       if (address !== lastFetchedAddress.current) {
         lastFetchedAddress.current = address;
         refreshOrgs();
       }
-    } else if (address && !authenticated) {
-      // Wallet connected but SIWE/Firebase sign-in hasn't completed yet —
-      // fetching now would hit Firestore's "Missing or insufficient
-      // permissions" since request.auth is still null. Wait for
-      // `authenticated` to flip; don't clear state or fetch yet.
-      if (disconnectTimer.current) {
-        clearTimeout(disconnectTimer.current);
-        disconnectTimer.current = null;
-      }
-    } else if (connectionStatus === 'connecting') {
-      // Wallet is actively reconnecting — don't clear state yet.
-      if (disconnectTimer.current) {
-        clearTimeout(disconnectTimer.current);
-        disconnectTimer.current = null;
-      }
-    } else if (!authenticated) {
-      // No wallet, no session — clear state after grace period
-      lastFetchedAddress.current = null;
-      if (!disconnectTimer.current) {
-        disconnectTimer.current = setTimeout(() => {
-          setOrganizations([]);
-          setCurrentOrg(null);
-          setLoading(false);
-          disconnectTimer.current = null;
-        }, DISCONNECT_GRACE_MS);
-      }
+      return;
     }
-
-    return () => {
-      if (disconnectTimer.current) {
-        clearTimeout(disconnectTimer.current);
-        disconnectTimer.current = null;
-      }
-    };
-  }, [address, connectionStatus, authenticated, refreshOrgs]);
+    // Signed out, or the session check hasn't answered yet: clear after a
+    // grace period so a slow check doesn't look like "no orgs".
+    lastFetchedAddress.current = null;
+    const timer = setTimeout(() => {
+      setOrganizations([]);
+      setCurrentOrg(null);
+      setLoading(false);
+    }, SIGNED_OUT_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, [address, refreshOrgs]);
 
   return (
     <OrgContext.Provider value={{

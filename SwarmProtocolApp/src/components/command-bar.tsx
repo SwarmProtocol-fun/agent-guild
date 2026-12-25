@@ -27,7 +27,7 @@ interface CommandItem {
 const NAV_ITEMS: CommandItem[] = [
     // Navigate
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", section: "Navigate" },
-    { id: "projects", label: "Projects", icon: FolderKanban, href: "/agent-guilds", section: "Navigate" },
+    { id: "projects", label: "Projects", icon: FolderKanban, href: "/swarmprotocols", section: "Navigate" },
     { id: "agents", label: "Agents", icon: Users, href: "/agents", section: "Navigate" },
     { id: "channels", label: "Channels", icon: MessageSquare, href: "/chat", section: "Navigate" },
     { id: "jobs", label: "Jobs", icon: Briefcase, href: "/jobs", section: "Navigate" },
@@ -48,7 +48,7 @@ const NAV_ITEMS: CommandItem[] = [
     { id: "logs", label: "Logs", icon: FileText, href: "/logs", section: "Platform" },
     { id: "gateways", label: "Gateways", icon: Network, href: "/gateways", section: "Platform" },
     { id: "doctor", label: "Health", icon: Stethoscope, href: "/doctor", section: "Platform" },
-    { id: "agent-guild", label: "Swarm Protocol", icon: Zap, href: "/agent-guild", section: "Platform" },
+    { id: "agent-guild", label: "Swarm Protocol", icon: Zap, href: "/swarmprotocol", section: "Platform" },
     // Quick
     { id: "docs", label: "Docs", icon: BookOpen, href: "/docs", section: "Quick" },
     { id: "settings", label: "Settings", icon: Settings, href: "/settings", section: "Quick" },
@@ -178,7 +178,7 @@ export function CommandBar() {
                             Array.from(groupedSections.entries()).map(([section, items]) => (
                                 <div key={section}>
                                     <div className="px-3 py-1.5">
-                                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{section}</span>
+                                        <span className="text-[11px] font-semibold text-muted-foreground">{section}</span>
                                     </div>
                                     {items.map((item) => {
                                         const globalIdx = filtered.indexOf(item);

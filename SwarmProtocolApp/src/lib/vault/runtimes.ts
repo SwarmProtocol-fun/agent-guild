@@ -183,14 +183,14 @@ export function installCommand(hub: string, enrollCode: string): string {
   const cliWrapper = [
     "#!/bin/sh",
     ". /etc/agent-guild/runtime.env",
-    'AGENT_GUILD_TOKEN="$(agent-guild-token)" AGENT_GUILD_HUB="$AGENT_GUILD_HUB" exec node /usr/local/lib/agent-guild/agent-guild.mjs "$@"',
+    'AGENT_GUILD_TOKEN="$(agent-guild-token)" AGENT_GUILD_HUB="$AGENT_GUILD_HUB" exec node /usr/local/lib/agent-guild/swarmprotocol.mjs "$@"',
   ].join("\n");
 
   return [
     "set -e",
     `HUB=${q(hub)}`,
     "sudo mkdir -p /etc/agent-guild /usr/local/lib/agent-guild /usr/local/bin",
-    'sudo curl -fsSL "$HUB/agent-guild.mjs" -o /usr/local/lib/agent-guild/agent-guild.mjs',
+    'sudo curl -fsSL "$HUB/swarmprotocol.mjs" -o /usr/local/lib/agent-guild/swarmprotocol.mjs',
     `R=$(curl -fsS -X POST "$HUB/api/v1/runtime/enroll" -H 'content-type: application/json' -d ${q(JSON.stringify({ code: enrollCode }))})`,
     `ID=$(printf %s "$R" | sed -n 's/.*"runtimeId":"\\([^"]*\\)".*/\\1/p')`,
     `CRED=$(printf %s "$R" | sed -n 's/.*"credential":"\\([^"]*\\)".*/\\1/p')`,

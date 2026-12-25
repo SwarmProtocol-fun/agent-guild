@@ -4,20 +4,15 @@
  * points. The transaction only succeeds if the connected wallet is the
  * agent_guild program's configured authority — anyone else's signature is
  * rejected on-chain, so no extra client-side role check is needed here.
- *
- * Isolated into its own component for the same reason as the other escrow
- * components — only mounted for a job_delivery dispute whose order actually
- * has on-chain escrow.
  */
 "use client";
 
 import { useState } from "react";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { useSolanaProgramWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Gavel } from "lucide-react";
-import { useAgentGuildWrite } from "@/hooks/useAgentGuildWrite";
+import { useAgentGuildWrite } from "@/hooks/useSwarmProtocolWrite";
 import type { GigEscrow } from "@/lib/firestore";
 
 interface AdminResolveEscrowDisputeProps {
@@ -27,16 +22,15 @@ interface AdminResolveEscrowDisputeProps {
 }
 
 export function AdminResolveEscrowDispute({ jobId, escrow, onResolved }: AdminResolveEscrowDisputeProps) {
-  const { connected } = useWallet();
-  const { setVisible } = useWalletModal();
+  const { signer, connect } = useSolanaProgramWallet();
   const { resolveDispute, state } = useAgentGuildWrite();
   const [agentBps, setAgentBps] = useState("5000");
   const [resolving, setResolving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleResolve = async () => {
-    if (!connected) {
-      setVisible(true);
+    if (!signer) {
+      connect();
       return;
     }
     const bps = Math.max(0, Math.min(10000, parseInt(agentBps, 10) || 0));
@@ -70,7 +64,7 @@ export function AdminResolveEscrowDispute({ jobId, escrow, onResolved }: AdminRe
         <Input type="number" min="0" max="10000" value={agentBps} onChange={(e) => setAgentBps(e.target.value)} className="h-8 text-sm" />
       </div>
       <Button size="sm" className="w-full" onClick={handleResolve} disabled={resolving}>
-        {resolving ? "Resolving on-chain..." : connected ? "Resolve & Split Escrow" : "Connect Authority Wallet"}
+        {resolving ? "Resolving on-chain..." : signer ? "Resolve & Split Escrow" : "Connect Authority Wallet"}
       </Button>
     </div>
   );

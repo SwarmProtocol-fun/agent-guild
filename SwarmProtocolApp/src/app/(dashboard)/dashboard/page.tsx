@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useOrg } from "@/contexts/OrgContext";
 import { VitalsWidget } from "@/components/vitals-widget";
-import { useWalletAccount } from "@/lib/wallet";
+import { useSessionAccount } from "@/hooks/useAuthAddress";
 import { useSession } from "@/contexts/SessionContext";
 import { RotateCcw, X } from "lucide-react";
 import {
@@ -83,6 +83,15 @@ const AgentMap = dynamic(
 /* ------------------------------------------------------------------ */
 
 /** Section group label — establishes visual hierarchy between curated rows. */
+function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="h-full rounded-xl border border-border bg-card p-4">
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-2.5 px-0.5 pt-1">
@@ -130,7 +139,7 @@ function RegisterAgentCard({ icon, title, what }: { icon: string; title: string;
 export default function DashboardPage() {
   const { currentOrg } = useOrg();
   const currencySymbol = "$";
-  const account = useWalletAccount();
+  const account = useSessionAccount();
   const { address: sessionAddress, authenticated } = useSession();
   const userAddress = account?.address || sessionAddress || "";
   const [recentTasks, setRecentTasks] = useState<(Task & { agentName?: string; projectName?: string })[]>([]);
@@ -434,7 +443,7 @@ export default function DashboardPage() {
         readouts={[
           { label: "Agents online", value: `${onlineCount}/${agents.length}`, href: "/agents" },
           { label: "Jobs active", value: String(activeJobs), href: "/jobs" },
-          { label: "Pending you", value: String(pendingCount), href: awaitingReview || !pendingApprovals ? "/jobs" : "/approvals", alert: pendingCount > 0 },
+          { label: "Waiting on you", value: String(pendingCount), href: awaitingReview || !pendingApprovals ? "/jobs" : "/approvals", alert: pendingCount > 0 },
           { label: "Spend (14d)", value: `$${spend14d.toFixed(2)}`, href: "/usage" },
         ]}
       />
@@ -509,13 +518,13 @@ export default function DashboardPage() {
           <div className="space-y-3">
             <SectionLabel>Trends</SectionLabel>
             <div className="grid gap-3 grid-cols-1 lg:grid-cols-3">
-              <Reveal delay={0.1}><TaskVelocityChart data={taskVelocity} /></Reveal>
-              <Reveal delay={0.13}><CostTrendChart data={dailyCosts} /></Reveal>
-              <Reveal delay={0.16}><AgentWorkloadChart data={agentWorkload} /></Reveal>
+              <Reveal delay={0.1}><ChartCard title="Tasks created and completed"><TaskVelocityChart data={taskVelocity} /></ChartCard></Reveal>
+              <Reveal delay={0.13}><ChartCard title="Daily spend"><CostTrendChart data={dailyCosts} /></ChartCard></Reveal>
+              <Reveal delay={0.16}><ChartCard title="Tasks by agent"><AgentWorkloadChart data={agentWorkload} /></ChartCard></Reveal>
             </div>
             <div className="grid gap-3 grid-cols-1 lg:grid-cols-3">
               <Reveal delay={0.1} className="lg:col-span-2">
-                <ActivityHeatmapChart data={activityHeatmap} />
+                <ChartCard title="Activity by hour"><ActivityHeatmapChart data={activityHeatmap} /></ChartCard>
               </Reveal>
               <Reveal delay={0.13}><TopPerformersCard agents={agents} /></Reveal>
             </div>
@@ -567,12 +576,12 @@ export default function DashboardPage() {
               {userAgent ? (
                 <AgentMessagesWidget agentId={userAgent.id} orgId={currentOrg.id} />
               ) : (
-                <RegisterAgentCard icon="💬" title="Agent Messages" what="messages" />
+                <RegisterAgentCard icon="💬" title="Agent messages" what="messages" />
               )}
               {userAgent ? (
                 <AgentSessionsWidget agentId={userAgent.id} orgId={currentOrg.id} />
               ) : (
-                <RegisterAgentCard icon="🔄" title="Agent Sessions" what="sessions" />
+                <RegisterAgentCard icon="🔄" title="Agent sessions" what="sessions" />
               )}
             </div>
             <LiveFeedWidget />
