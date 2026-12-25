@@ -1,5 +1,5 @@
 /**
- * POST /api/v1/mcp — Agent Guild MCP server (Streamable HTTP, stateless JSON).
+ * POST /api/v1/mcp — Swarm Protocol MCP server (Streamable HTTP, stateless JSON).
  *
  *   Authorization: Bearer agt_…   (scope mcp:read, or mcp:write for the write tools)
  *
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const token = bearerToken(req.headers);
   const claims = token ? await verifyAgentToken(token) : null;
   if (!claims) {
-    return json(rpcError(null, RPC.INVALID_REQUEST, "Send an Agent Guild token (agt_…) with the mcp:read or mcp:write scope as a Bearer token"), 401, {
+    return json(rpcError(null, RPC.INVALID_REQUEST, "Send a Swarm Protocol token (agt_…) with the mcp:read or mcp:write scope as a Bearer token"), 401, {
       "www-authenticate": 'Bearer realm="agent-guild", error="invalid_token"',
     });
   }

@@ -1,8 +1,8 @@
-# Agent Guild Multi-Instance Scaling Architecture
+# Swarm Protocol Multi-Instance Scaling Architecture
 
 ## Executive Summary
 
-Agent Guild is designed to scale horizontally across multiple instances while maintaining **state consistency** through **Firestore** as the shared data layer and **Cloud Pub/Sub** for cross-instance communication.
+Swarm Protocol is designed to scale horizontally across multiple instances while maintaining **state consistency** through **Firestore** as the shared data layer and **Cloud Pub/Sub** for cross-instance communication.
 
 ### Key Design Decisions
 
@@ -531,7 +531,7 @@ gcloud firestore export gs://agent-guild-backups/$(date +%Y%m%d) \
 
 ## Summary
 
-Agent Guild achieves **horizontal scalability** through:
+Swarm Protocol achieves **horizontal scalability** through:
 1. ✅ **Firestore as shared state** - Sessions, rate limits, persistent data
 2. ✅ **Sticky sessions** - Route WebSocket connections to same instance
 3. ✅ **Pub/Sub broadcasting** - Propagate messages across instances

@@ -2238,7 +2238,7 @@ process.on("SIGINT", async () => {
 
 // ── Start ───────────────────────────────────────────────────────────────────
 server.listen(PORT, () => {
-  log("info", `Agent Guild Hub (Ed25519) listening on port ${PORT}`);
+  log("info", `Swarm Protocol Hub (Ed25519) listening on port ${PORT}`);
   log("info", `Region: ${HUB_REGION}`);
   if (HUB_GATEWAY_ID) {
     log("info", `Gateway ID: ${HUB_GATEWAY_ID}`);

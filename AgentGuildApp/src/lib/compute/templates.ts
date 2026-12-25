@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Template Helpers
+ * Swarm Protocol Compute — Template Helpers
  */
 
 import type { ComputeTemplate, SizeKey, Region, ControllerType, ModelKey, ProviderKey } from "./types";

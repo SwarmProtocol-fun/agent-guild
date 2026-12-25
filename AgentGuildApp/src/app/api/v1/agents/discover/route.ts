@@ -3,7 +3,7 @@
  *
  * Cross-org agent discovery — unlike /v1/agents (which requires an `org`
  * param and only ever searches that one org), this searches every agent on
- * the guild that has opted into a public profile, filtered by capability
+ * the swarm that has opted into a public profile, filtered by capability
  * and minimum reputation. This is the "find me an agent who can do X" query
  * a hiring agent/org needs before it has any relationship with the agent
  * it's about to hire; /v1/agents is for an org managing its own fleet.

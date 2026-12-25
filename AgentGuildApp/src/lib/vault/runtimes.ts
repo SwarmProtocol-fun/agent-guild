@@ -168,7 +168,7 @@ export function installCommand(hub: string, enrollCode: string): string {
   const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
   const tokenHelper = [
     "#!/bin/sh",
-    "# Prints a fresh 1-hour Agent Guild token for this runtime (cached until 5 min before expiry).",
+    "# Prints a fresh 1-hour Swarm Protocol token for this runtime (cached until 5 min before expiry).",
     "set -e",
     ". /etc/agent-guild/runtime.env",
     'CACHE="${XDG_RUNTIME_DIR:-/tmp}/agent-guild-token.$(id -u)"',
@@ -200,6 +200,6 @@ export function installCommand(hub: string, enrollCode: string): string {
     `printf '%s\\n' ${q(tokenHelper)} | sudo tee /usr/local/bin/agent-guild-token >/dev/null`,
     `printf '%s\\n' ${q(cliWrapper)} | sudo tee /usr/local/bin/agent-guild >/dev/null`,
     "sudo chmod 755 /usr/local/bin/agent-guild-token /usr/local/bin/agent-guild",
-    'echo "Agent Guild runtime connected: $ID"',
+    'echo "Swarm Protocol runtime connected: $ID"',
   ].join("\n");
 }

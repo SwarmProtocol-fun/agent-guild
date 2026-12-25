@@ -1,4 +1,4 @@
-"""Signed calls to the Agent Guild hub, as the agent itself.
+"""Signed calls to the Swarm Protocol hub, as the agent itself.
 
 A path is what gets signed (``/v1/...`` or ``/mods/<id>/...``, no ``/api``);
 the request goes to ``<hub>/api<path>`` with ``agent``/``sig``/``ts`` params.

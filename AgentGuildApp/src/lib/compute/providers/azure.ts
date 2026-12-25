@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Azure Virtual Machines Provider
+ * Swarm Protocol Compute — Azure Virtual Machines Provider
  *
  * Uses Azure VMs for lifecycle, Run Command for script execution,
  * and Boot Diagnostics as a fallback screenshot source.

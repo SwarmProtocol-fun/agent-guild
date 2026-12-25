@@ -108,7 +108,7 @@ describe("request inspection", () => {
     const text = (body.messages[0] as { content: string }).content;
     expect(text).not.toContain("sk-ant-api03");
     expect(text).not.toContain("agt_eyJ");
-    expect(r.redactions).toEqual(expect.arrayContaining(["Anthropic Key", "Agent Guild Token"]));
+    expect(r.redactions).toEqual(expect.arrayContaining(["Anthropic Key", "Swarm Protocol Token"]));
   });
 });
 
@@ -165,7 +165,7 @@ describe("proxy", () => {
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.type).toBe("error");
-    expect(body.error.message).toMatch(/Blocked by Agent Guild Shroud/);
+    expect(body.error.message).toMatch(/Blocked by Swarm Protocol Shroud/);
     expect(state.upstreamCalls).toHaveLength(0);
     expect(state.audits[0]).toMatchObject({ action: "shroud.blocked" });
   });
@@ -204,7 +204,7 @@ describe("proxy", () => {
     });
     const res = await handleShroud("openai", req("openai", userMsg("hi")));
     const body = await res.json();
-    expect(body.choices[0].message.content).toContain("[image removed by Agent Guild Shroud");
+    expect(body.choices[0].message.content).toContain("[image removed by Swarm Protocol Shroud");
     expect(state.upstreamCalls[0].headers.authorization).toMatch(/^Bearer sk-ant-ORG/);
   });
 

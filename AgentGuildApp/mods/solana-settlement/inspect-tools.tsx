@@ -280,7 +280,7 @@ export function AccountTool({ env, seed }: { env: Env; seed?: Seed }) {
     ...(agentWallets.length
       ? agentWallets.map((w) => ({ label: w.label ?? `Wallet ${w.address.slice(0, 4)}…`, value: w.address }))
       : env.agent?.devWallet ? [{ label: `${env.agent.name}'s wallet`, value: env.agent.devWallet }] : []),
-    { label: "Agent Guild program", value: AGENT_GUILD_PROGRAM },
+    { label: "Swarm Protocol program", value: AGENT_GUILD_PROGRAM },
     { label: "SPL Token program", value: TOKEN_PROGRAM },
   ];
 
@@ -366,7 +366,7 @@ export function IdlTool({ env, seed }: { env: Env; seed?: Seed }) {
     <div className="space-y-4">
       <PageHeader icon={FileCode} title="Program IDL" description="The Anchor IDL a program published on-chain: instructions, accounts, types and error codes." />
       <ToolForm label="Program ID" value={value} onChange={setValue} onSubmit={lookup} placeholder="Program address" loading={r.loading} action="Fetch IDL"
-        examples={[{ label: "Agent Guild program", value: AGENT_GUILD_PROGRAM }]} />
+        examples={[{ label: "Swarm Protocol program", value: AGENT_GUILD_PROGRAM }]} />
       {r.error && <ErrorNote message={r.error} onRetry={() => lookup(value)} />}
       {r.loading && !idl && <ResultSkeleton />}
       {r.data && !idl && (
@@ -492,7 +492,7 @@ export function PdaTool({ env }: { env: Env }) {
             ))}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <Button icon={Plus} variant="ghost" onClick={() => setSeeds((s) => [...s, { type: "string", value: "" }])} disabled={seeds.length >= 15}>Add seed</Button>
-              <Examples items={[{ label: "Agent Guild agent PDA", value: "x" }]} onPick={example} />
+              <Examples items={[{ label: "Swarm Protocol agent PDA", value: "x" }]} onPick={example} />
             </div>
           </div>
         </div>
@@ -546,7 +546,7 @@ export function ErrorTool({ env, seed }: { env: Env; seed?: Seed }) {
   const examples: { label: string; code: string; program?: string }[] = [
     { label: "0x7d6 · ConstraintSeeds", code: "0x7d6" },
     { label: "0x1 · Token InsufficientFunds", code: "0x1", program: TOKEN_PROGRAM },
-    { label: "6020 · Agent Guild", code: "6020", program: AGENT_GUILD_PROGRAM },
+    { label: "6020 · Swarm Protocol", code: "6020", program: AGENT_GUILD_PROGRAM },
   ];
 
   return (

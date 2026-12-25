@@ -240,7 +240,7 @@ if (key === "azure" && !process.env.AZURE_SUBSCRIPTION_ID) {
 4. [ ] **Payout logic:**
    ```typescript
    // After successful transfer:
-   - Platform fee: 10% (to Agent Guild treasury)
+   - Platform fee: 10% (to Swarm Protocol treasury)
    - Seller payout: 90%
    - Record in billingLedger
    ```
@@ -296,7 +296,7 @@ if (key === "azure" && !process.env.AZURE_SUBSCRIPTION_ID) {
    - Rate limit (10 URLs/min per user)
 
    // NSG rules:
-   - Only allow VNC from Agent Guild IP ranges
+   - Only allow VNC from Swarm Protocol IP ranges
    - Block SSH from internet (use Azure Bastion or SSM)
    - No RDP (unless Windows)
    ```

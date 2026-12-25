@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Embed Token Helpers
+ * Swarm Protocol Compute — Embed Token Helpers
  */
 
 import type { EmbedMode } from "./types";

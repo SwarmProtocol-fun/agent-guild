@@ -10,7 +10,7 @@ export const WALLET_LINK_MAX_AGE_MS = 10 * 60 * 1000;
 
 export function walletLinkMessage(args: { account: string; solanaAddress: string; issuedAt: string }): string {
     return [
-        "Agent Guild: link this Solana wallet to my account",
+        "Swarm Protocol: link this Solana wallet to my account",
         "",
         `Account: ${args.account}`,
         `Solana wallet: ${args.solanaAddress}`,

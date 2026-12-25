@@ -90,7 +90,7 @@ function LandingPageContent() {
     if (loading || !authenticated) return;
 
     const target = safeRedirectPath(redirectParam);
-    debug.log("[Agent Guild:Landing] Authenticated, navigating to:", target);
+    debug.log("[Swarm Protocol:Landing] Authenticated, navigating to:", target);
     router.replace(target);
   }, [authenticated, loading, router, redirectParam]);
 
@@ -113,8 +113,8 @@ function LandingPageContent() {
       <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl">
         <div className="flex h-20 items-center justify-between px-6 max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Agent Guild Logo" width={44} height={44} className="drop-shadow-[0_0_10px_hsl(var(--primary)/0.3)]" />
-            <span className="text-2xl font-bold text-amber-500 tracking-tight">Agent Guild</span>
+            <Image src="/logo.png" alt="Swarm Protocol Logo" width={44} height={44} className="drop-shadow-[0_0_10px_hsl(var(--primary)/0.3)]" />
+            <span className="text-2xl font-bold text-amber-500 tracking-tight">Swarm Protocol</span>
           </div>
           <div className="flex items-center gap-4">
             {mounted && (
@@ -288,8 +288,8 @@ function LandingPageContent() {
 
       <footer className="border-t border-border/60 py-12 text-center bg-muted/40 dark:bg-black/40">
         <div className="mb-4 flex items-center justify-center gap-2">
-          <Image src="/logo.png" alt="Agent Guild Logo" width={24} height={24} />
-          <span className="text-sm font-bold text-foreground">Agent Guild Protocol</span>
+          <Image src="/logo.png" alt="Swarm Protocol Logo" width={24} height={24} />
+          <span className="text-sm font-bold text-foreground">Swarm Protocol</span>
         </div>
         <nav className="mb-4 flex items-center justify-center gap-6 text-xs text-muted-foreground">
           <Link href="/docs" className="hover:text-foreground">Docs</Link>
@@ -330,7 +330,7 @@ function AuthenticatingOverlay() {
     try {
       await disconnect();
     } catch (err) {
-      debug.error("[Agent Guild:Landing] Disconnect failed:", err);
+      debug.error("[Swarm Protocol:Landing] Disconnect failed:", err);
     }
     clearWalletStorage();
   };

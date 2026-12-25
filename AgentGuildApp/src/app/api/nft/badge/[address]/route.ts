@@ -3,7 +3,7 @@
  *
  * Generates a card-shaped SVG with dynamic agent status for AgentGuildAgentIdentityNFT.
  * Card displays credit score, trust score, tier badge, status indicator,
- * skills, and Agent Guild branding with animated glow effects.
+ * skills, and Swarm Protocol branding with animated glow effects.
  *
  * Endpoint: GET /api/nft/badge/{agentAddress}
  * Returns: SVG image (card aspect ratio)
@@ -147,8 +147,8 @@ export async function GET(
     <circle cx="340" cy="60" r="50" fill="${t.color}" opacity="0.06"/>
     <circle cx="340" cy="60" r="25" fill="${t.color}" opacity="0.08"/>
 
-    <!-- AGENT GUILD header -->
-    <text x="24" y="38" font-family="monospace" font-size="10" fill="white" opacity="0.35" letter-spacing="3">AGENT GUILD</text>
+    <!-- SWARM PROTOCOL header -->
+    <text x="24" y="38" font-family="monospace" font-size="10" fill="white" opacity="0.35" letter-spacing="3">SWARM PROTOCOL</text>
 
     <!-- Tier badge (top right) -->
     <g transform="translate(340, 34)" filter="url(#glow)">
@@ -259,7 +259,7 @@ export async function GET(
     </g>
 
     <!-- Bottom branding -->
-    <text x="200" y="542" font-family="monospace" font-size="9" text-anchor="middle" fill="white" opacity="0.15" letter-spacing="4">AGENT GUILD AGENT IDENTITY</text>
+    <text x="200" y="542" font-family="monospace" font-size="9" text-anchor="middle" fill="white" opacity="0.15" letter-spacing="4">SWARM PROTOCOL AGENT IDENTITY</text>
 
     <!-- Card border -->
     <rect x="1" y="1" width="398" height="558" rx="20" fill="none" stroke="${t.color}" stroke-width="1" opacity="0.15"/>
@@ -276,7 +276,7 @@ export async function GET(
     console.error("NFT badge API error:", error);
     const fallbackSvg = `<svg width="400" height="560" viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg">
   <rect width="400" height="560" rx="20" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="200" y="270" font-size="18" text-anchor="middle" fill="white" opacity="0.5">Agent Guild Agent Card</text>
+  <text x="200" y="270" font-size="18" text-anchor="middle" fill="white" opacity="0.5">Swarm Protocol Agent Card</text>
   <text x="200" y="295" font-size="12" text-anchor="middle" fill="white" opacity="0.3">Loading...</text>
 </svg>`;
     return new NextResponse(fallbackSvg, {

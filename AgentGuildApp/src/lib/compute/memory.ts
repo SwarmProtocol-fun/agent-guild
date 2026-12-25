@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Memory Service Helpers
+ * Swarm Protocol Compute — Memory Service Helpers
  */
 
 import type { MemoryScopeType, MemoryEntry } from "./types";

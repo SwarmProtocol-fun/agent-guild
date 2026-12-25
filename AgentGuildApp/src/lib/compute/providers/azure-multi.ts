@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Azure Multi-Product Provider
+ * Swarm Protocol Compute — Azure Multi-Product Provider
  *
  * Supports multiple Azure compute products:
  * - Virtual Machines (VMs)

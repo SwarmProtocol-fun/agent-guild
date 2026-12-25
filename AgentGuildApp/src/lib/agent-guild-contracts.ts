@@ -1,5 +1,5 @@
 /**
- * Agent Guild Protocol Contracts — Multi-Chain
+ * Swarm Protocol Contracts — Multi-Chain
  *
  * Contract addresses, ABIs, types, and helpers for interacting
  * with the AgentGuildTaskBoard and AgentGuildAgentRegistry.

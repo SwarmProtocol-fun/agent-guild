@@ -1,5 +1,5 @@
 /**
- * Agent Guild Submission Protocol v1
+ * Swarm Protocol Submission Protocol v1
  *
  * Core protocol for marketplace submissions: publisher profiles, trust tiers,
  * intake validation, security scanning, ranking scores, and pipeline management.

@@ -168,7 +168,7 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-2 \
 
 # 3. Create service account
 gcloud iam service-accounts create agent-guild-hub \
-  --display-name="Agent Guild Hub Service Account"
+  --display-name="Swarm Protocol Hub Service Account"
 
 # 4. Grant Pub/Sub permissions
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \

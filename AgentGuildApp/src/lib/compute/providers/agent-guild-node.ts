@@ -11,7 +11,7 @@ export class AgentGuildNodeProvider implements ComputeProvider {
     const nodeId = config.providerRegion; // We hijack region picker to select the specific node id
 
     if (!orgId || !nodeId) {
-      throw new Error("Agent Guild Node provider requires orgId and nodeId in config.");
+      throw new Error("Swarm Protocol Node provider requires orgId and nodeId in config.");
     }
 
     // Create a new lease for the node to pick up

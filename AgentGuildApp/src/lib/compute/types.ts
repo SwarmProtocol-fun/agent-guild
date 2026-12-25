@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Core Types
+ * Swarm Protocol Compute — Core Types
  *
  * All interfaces, enums, and constants for the compute module.
  * Every other compute file depends on this.
@@ -123,7 +123,7 @@ export const PROVIDER_LABELS: Record<ProviderKey, { label: string; description: 
   e2b:   { label: "E2B Desktop",        description: "Managed cloud sandbox — fastest setup, built-in VNC" },
   aws:   { label: "AWS EC2",            description: "Amazon EC2 — widest region coverage, SSM integration", comingSoon: true },
   gcp:   { label: "GCP Compute Engine", description: "Google Compute Engine — strong ML/data tooling", comingSoon: true },
-  "agent-guild-node": { label: "Agent Guild Node",    description: "Decentralized worker nodes from the Agent Guild network" },
+  "agent-guild-node": { label: "Swarm Protocol Node",    description: "Decentralized worker nodes from the Swarm Protocol network" },
   stub:  { label: "Development",         description: "Local stub provider for development" },
 };
 
@@ -181,7 +181,7 @@ export const AZURE_PRODUCTS: Record<AzureProductType, {
   },
 };
 
-/** Maps Agent Guild regions to provider-native region identifiers */
+/** Maps Swarm Protocol regions to provider-native region identifiers */
 export const PROVIDER_REGION_MAP: Record<ProviderKey, Record<Region, string>> = {
   e2b:   { "us-east": "us-east-1", "us-west": "us-west-1", "eu-west": "eu-west-1", "ap-southeast": "ap-southeast-1" },
   aws:   { "us-east": "us-east-1", "us-west": "us-west-2", "eu-west": "eu-west-1", "ap-southeast": "ap-southeast-1" },
@@ -191,7 +191,7 @@ export const PROVIDER_REGION_MAP: Record<ProviderKey, Record<Region, string>> = 
   stub:  { "us-east": "stub",      "us-west": "stub",      "eu-west": "stub",          "ap-southeast": "stub" },
 };
 
-/** Maps Agent Guild sizes to provider-native instance types */
+/** Maps Swarm Protocol sizes to provider-native instance types */
 export const PROVIDER_SIZE_MAP: Record<ProviderKey, Record<SizeKey, string>> = {
   e2b:   { small: "default", medium: "default", large: "default", xl: "default" },
   aws:   { small: "t3.medium", medium: "t3.xlarge", large: "m5.2xlarge", xl: "m5.4xlarge" },

@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Provider Health Checks
+ * Swarm Protocol Compute — Provider Health Checks
  *
  * Polls cloud provider APIs until an instance reaches a healthy state,
  * then probes VNC/SSH connectivity. Times out after a configurable

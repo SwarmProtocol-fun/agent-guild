@@ -73,7 +73,7 @@ describe("runtime install command", () => {
     // A quote in the code checks the shell quoting.
     const res = await sh(sandboxed(installCommand(hub, "agen_good'code")));
     expect(res.stderr).toBe("");
-    expect(res.stdout).toContain("Agent Guild runtime connected: comp1");
+    expect(res.stdout).toContain("Swarm Protocol runtime connected: comp1");
 
     const env = fs.readFileSync(`${dir}/etc/agent-guild/runtime.env`, "utf8");
     expect(env).toContain(`AGENT_GUILD_RUNTIME_CREDENTIAL=${CREDENTIAL}`);

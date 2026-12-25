@@ -10,7 +10,7 @@
  *   plaintext) — so events are gated on `isAgentPublic()` below and only
  *   ever forwarded on-chain for agents whose privacy level is public.
  *   Private/organization-level agents' events stay in Firestore only,
- *   same as every other private Agent Guild document.
+ *   same as every other private Swarm Protocol document.
  * - Governance/slashing (createPenaltyProposal/getAgentSlashingHistory) use
  *   the Anchor program's PenaltyProposal accounts — single-authority
  *   approval, not a multi-sig vote (matches the app's existing

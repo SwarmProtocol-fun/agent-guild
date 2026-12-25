@@ -614,7 +614,7 @@ async function postProjectNotice(job: Pick<Job, "orgId" | "projectId">, content:
     await adminDb().collection("messages").add({
       channelId: channels.docs[0].id,
       senderId: "system",
-      senderName: "Agent Guild",
+      senderName: "Swarm Protocol",
       senderType: "system",
       content,
       orgId: job.orgId,

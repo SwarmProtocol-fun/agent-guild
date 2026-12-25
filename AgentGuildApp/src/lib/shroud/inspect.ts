@@ -28,8 +28,8 @@ export interface Signal {
 const EXTRA_SECRET_PATTERNS: [string, RegExp][] = [
   ["OpenAI Project Key", /sk-proj-[A-Za-z0-9_-]{20,}/g],
   ["Anthropic Key", /sk-ant-[A-Za-z0-9_-]{20,}/g],
-  ["Agent Guild Token", /agt_[A-Za-z0-9._-]{20,}/g],
-  ["Agent Guild Runtime Credential", /agrt_[A-Za-z0-9_-]{20,}/g],
+  ["Swarm Protocol Token", /agt_[A-Za-z0-9._-]{20,}/g],
+  ["Swarm Protocol Runtime Credential", /agrt_[A-Za-z0-9_-]{20,}/g],
   ["GitHub Fine-grained Token", /github_pat_[A-Za-z0-9_]{40,}/g],
   ["Stripe Restricted Key", /rk_live_[A-Za-z0-9]{20,}/g],
 ];
@@ -315,7 +315,7 @@ export function inspectResponseText(text: string, blockedDomains: string[]): Res
     const host = hostOf(url) || "?";
     if (domainMatches(host, blockedDomains) || looksLikeExfil(url)) {
       signals.push({ kind: "exfil_link", detail: `image -> ${host}`, weight: 50 });
-      return `[image removed by Agent Guild Shroud: ${host}]`;
+      return `[image removed by Swarm Protocol Shroud: ${host}]`;
     }
     return whole;
   });
@@ -323,7 +323,7 @@ export function inspectResponseText(text: string, blockedDomains: string[]): Res
     const host = hostOf(url) || "?";
     if (domainMatches(host, blockedDomains) || looksLikeExfil(url)) {
       signals.push({ kind: "exfil_link", detail: `link -> ${host}`, weight: 40 });
-      return `[link removed by Agent Guild Shroud: ${host}]`;
+      return `[link removed by Swarm Protocol Shroud: ${host}]`;
     }
     return whole;
   });

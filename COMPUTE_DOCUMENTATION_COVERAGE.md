@@ -20,7 +20,7 @@
 **File Header:**
 ```typescript
 /**
- * Agent Guild Compute — Azure Virtual Machines Provider
+ * Swarm Protocol Compute — Azure Virtual Machines Provider
  *
  * Uses Azure VMs for lifecycle, Run Command for script execution,
  * and Boot Diagnostics as a fallback screenshot source.
@@ -353,7 +353,7 @@ if (computer.status === "starting") {
 
 **Sections:**
 - Common Errors (ERR_BLOCKED_BY_CLIENT, 409 Conflict, 404, CSS warnings)
-- Provider-Specific Issues (Azure credentials, Agent Guild Node availability)
+- Provider-Specific Issues (Azure credentials, Swarm Protocol Node availability)
 - Performance Issues (Firestore queries, memory usage)
 - State Recovery (stuck instances)
 - Debugging Tools (status endpoint, browser DevTools, server logs)
@@ -532,7 +532,7 @@ return Response.json({
 ### Provider Files
 - Azure: ~50 inline comments across 690 lines (1 comment per 14 lines)
 - E2B: Similar density
-- Agent Guild Node: Well-commented
+- Swarm Protocol Node: Well-commented
 
 ### API Routes
 - Clone: ~10 section comments + validation explanations

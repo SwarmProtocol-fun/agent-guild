@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Usage Metering & Billing
+ * Swarm Protocol Compute — Usage Metering & Billing
  *
  * Cost estimation, usage recording, summary aggregation,
  * and markup-aware pricing with ledger tracking.

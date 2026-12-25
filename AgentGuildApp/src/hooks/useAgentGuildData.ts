@@ -1,5 +1,5 @@
 /**
- * React hook that polls the Agent Guild Solana program (registry, task
+ * React hook that polls the Swarm Protocol Solana program (registry, task
  * board, treasury PDAs) every 30 seconds.
  *
  * Usage:
@@ -117,7 +117,7 @@ export function useAgentGuildData(): AgentGuildData {
       setError(null);
       setLastRefresh(new Date());
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch Agent Guild data");
+      setError(err instanceof Error ? err.message : "Failed to fetch Swarm Protocol data");
     } finally {
       setIsLoading(false);
       isFetchingRef.current = false;

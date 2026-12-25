@@ -52,7 +52,7 @@ async function postJson(url: string, body: unknown): Promise<Record<string, unkn
 /** Registers this deployment as an OAuth client for one redirect URI. The caller caches the client_id. */
 export async function registerClient(redirectUri: string): Promise<string> {
   const data = await postJson(REGISTER_URL, {
-    client_name: "Agent Guild",
+    client_name: "Swarm Protocol",
     redirect_uris: [redirectUri],
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],

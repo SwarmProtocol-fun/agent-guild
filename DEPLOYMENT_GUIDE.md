@@ -1,4 +1,4 @@
-# Agent Guild Production Deployment Guide
+# Swarm Protocol Production Deployment Guide
 
 ## Table of Contents
 1. [Architecture Overview](#architecture-overview)
@@ -537,7 +537,7 @@ gcloud pubsub subscriptions create agent-guild-broadcast-hub-2 \
 
 # 3. Create service account
 gcloud iam service-accounts create agent-guild-hub \
-  --display-name="Agent Guild Hub Service Account"
+  --display-name="Swarm Protocol Hub Service Account"
 
 # 4. Grant permissions
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
@@ -570,7 +570,7 @@ resource "google_pubsub_subscription" "agent_guild_hub_1" {
 
 resource "google_service_account" "agent_guild_hub" {
   account_id   = "agent-guild-hub"
-  display_name = "Agent Guild Hub Service Account"
+  display_name = "Swarm Protocol Hub Service Account"
 }
 
 resource "google_project_iam_member" "agent_guild_hub_pubsub_publisher" {

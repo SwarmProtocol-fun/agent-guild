@@ -1,6 +1,6 @@
-"""Evaluate an agent that lives on Agent Guild, not on this machine.
+"""Evaluate an agent that lives on Swarm Protocol, not on this machine.
 
-Each eval case is handed to the target agent as an Agent Guild assignment
+Each eval case is handed to the target agent as a Swarm Protocol assignment
 (``POST /v1/assignments``) issued by the local identity. The target answers by
 completing it — ``agent-guild complete <assignmentId> --notes "<answer>"`` —
 and the completion notes become the case's final answer. Poll and cancel go
@@ -49,7 +49,7 @@ Do not ask questions back; no one will reply before the deadline ({deadline}).
 
 
 class RemoteAgentConfig(AgentConfig):
-    target: str  # agentId of the Agent Guild agent under test
+    target: str  # agentId of the Swarm Protocol agent under test
     as_agent: str | None = None  # issuing identity in ~/.agent-guild (default: the only one)
     hub: str | None = None  # default: the issuer's hubUrl
     mcp_url: str = ""  # a URL the remote agent can reach for this robot's MCP server

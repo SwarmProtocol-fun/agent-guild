@@ -1,4 +1,4 @@
-"""The agent's Agent Guild identity, as AgentGuildConnect stores it.
+"""The agent's Swarm Protocol identity, as AgentGuildConnect stores it.
 
 ``~/.agent-guild/<agentId>/`` holds ``private.pem`` (Ed25519, PKCS#8) and
 ``config.json`` (agentId, orgId, hubUrl, agentName); ``index.json`` maps
@@ -76,12 +76,12 @@ def resolve(who: str | None = None, home: Path = AGENT_GUILD_HOME) -> Identity:
             return load(home / ids.pop())
         if len(ids) > 1:
             raise LookupError(f"agent name {who!r} matches several identities; pass the agentId")
-        raise LookupError(f"no Agent Guild identity {who!r} under {home}")
+        raise LookupError(f"no Swarm Protocol identity {who!r} under {home}")
     if len(found) == 1:
         return load(found[0])
     if not found:
         raise LookupError(
-            f"no Agent Guild identity under {home}; register the agent with AgentGuildConnect first"
+            f"no Swarm Protocol identity under {home}; register the agent with AgentGuildConnect first"
         )
     names = ", ".join(d.name for d in found)
     raise LookupError(f"several identities under {home} ({names}); pick one with --as")

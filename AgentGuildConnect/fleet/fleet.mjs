@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Agent Guild Fleet Runner — hosts any number of registered agents in one process.
+ * Swarm Protocol Fleet Runner — hosts any number of registered agents in one process.
  *
  * Each entry in the agent list gets its own private copy of the agent-guild CLI
  * (its own keys/, config.json, state.json), so identities never share key material,
@@ -181,7 +181,7 @@ async function startAgent(agentConfig, index) {
 
 async function main() {
   const agents = loadAgents();
-  console.log(`Agent Guild Fleet`);
+  console.log(`Swarm Protocol Fleet`);
   console.log(`─────────────────────────────`);
   console.log(`  Hub:    ${HUB_URL}`);
   console.log(`  Agents: ${agents.length}`);

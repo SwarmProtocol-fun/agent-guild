@@ -69,9 +69,9 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   const started = Date.now();
 
   const token = tokenFrom(req);
-  if (!token) return providerError(provider, 401, "Use an Agent Guild token (agt_…) with the llm:proxy scope as the API key", "authentication_error");
+  if (!token) return providerError(provider, 401, "Use a Swarm Protocol token (agt_…) with the llm:proxy scope as the API key", "authentication_error");
   const claims = await verifyAgentToken(token);
-  if (!claims) return providerError(provider, 401, "Invalid, expired or revoked Agent Guild token", "authentication_error");
+  if (!claims) return providerError(provider, 401, "Invalid, expired or revoked Swarm Protocol token", "authentication_error");
   if (!claims.scopes.includes("llm:proxy")) return providerError(provider, 403, "This token lacks the llm:proxy scope", "permission_error");
 
   span.setAttributes({ "agent_guild.org_id": claims.orgId, "agent_guild.agent_id": claims.agentId });
@@ -117,7 +117,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
     return providerError(provider, status, message, type);
   };
   if (halt) {
-    return refuse(403, "halted", `This agent is halted by the Agent Guild kill switch (${halt.reason}). An org admin can resume it in Vault → LLM proxy.`, "permission_error");
+    return refuse(403, "halted", `This agent is halted by the Swarm Protocol kill switch (${halt.reason}). An org admin can resume it in Vault → LLM proxy.`, "permission_error");
   }
   if (config.dailyTokenBudgetPerAgent && used >= config.dailyTokenBudgetPerAgent) {
     return refuse(429, "token_budget", `Daily token budget of ${config.dailyTokenBudgetPerAgent} reached for this agent`, "rate_limit_error");
@@ -135,7 +135,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
   if (loop) {
     await haltAgent(claims.orgId, claims.agentId, loop, "loop-guard");
     auditQuietly({ orgId: claims.orgId, action: "shroud.halted", actorType: "user", actorId: "loop-guard", target: claims.agentId, detail: { reason: loop } });
-    return refuse(429, "loop_guard", `Agent halted by the Agent Guild loop guard: ${loop}. An org admin can resume it in Vault → LLM proxy.`, "rate_limit_error");
+    return refuse(429, "loop_guard", `Agent halted by the Swarm Protocol loop guard: ${loop}. An org admin can resume it in Vault → LLM proxy.`, "rate_limit_error");
   }
 
   const stream = body.stream === true;
@@ -177,7 +177,7 @@ async function proxy(provider: Provider, req: Request, span: Span): Promise<Resp
       orgId: claims.orgId, action: "shroud.blocked", actorType: "agent", actorId: claims.agentId, target: provider,
       detail: { score: inspection.score, signals: event.signals.join(" | ").slice(0, 300) },
     });
-    return providerError(provider, 400, `Blocked by Agent Guild Shroud (risk score ${inspection.score}): ${inspection.signals.map((s) => s.detail).join("; ")}`);
+    return providerError(provider, 400, `Blocked by Swarm Protocol Shroud (risk score ${inspection.score}): ${inspection.signals.map((s) => s.detail).join("; ")}`);
   }
 
   const apiKey = await useSecretValue(claims.orgId, secretId);

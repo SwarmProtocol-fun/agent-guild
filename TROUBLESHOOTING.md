@@ -1,4 +1,4 @@
-# Agent Guild Troubleshooting Guide
+# Swarm Protocol Troubleshooting Guide
 
 ## Common Errors
 
@@ -19,13 +19,13 @@ Add these to your ad blocker whitelist:
 - `*.firebaseio.com`
 - `firestore.googleapis.com`
 
-#### Option B: Disable ad blocker for Agent Guild domain
+#### Option B: Disable ad blocker for Swarm Protocol domain
 Add exception for:
 - `swarmprotocol.fun`
 - `agent-guild-protocol.xyz`
 
 #### Option C: Use different browser profile
-Open Agent Guild in:
+Open Swarm Protocol in:
 - Chrome Incognito (with extensions disabled)
 - Firefox Private Window
 - Brave (disable shields for this site)
@@ -135,7 +135,7 @@ export AZURE_CLIENT_SECRET="your-client-secret"
 
 ---
 
-### Agent Guild Node: No Nodes Available
+### Swarm Protocol Node: No Nodes Available
 
 **Error:**
 ```
@@ -303,7 +303,7 @@ pm2 logs agent-guild-app
 docker logs agent-guild-app -f --tail 100
 ```
 
-**Agent Guild Node logs:**
+**Swarm Protocol Node logs:**
 ```bash
 # Development
 cd packages/agent-guild-node && npm run dev

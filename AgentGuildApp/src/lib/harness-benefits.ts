@@ -284,7 +284,7 @@ function lending(input: HarnessBenefitInput): HarnessBenefit {
     title: "Borrowing power",
     state: "live",
     command: "",
-    detail: `This score sets a borrowing limit on the guild lending desk. At ${input.policy.label}, a first collateralized loan is about ${usd(first)} (ceiling ${usd(terms.trustMaxUsd)}, about ${rate}% a year). Unsecured lending opens after ${terms.trustLoansRequiredForUnsecured} repaid trust loan${terms.trustLoansRequiredForUnsecured === 1 ? "" : "s"}, up to ${usd(terms.unsecuredMaxUsd)}. The limit grows as you repay. It does not exist off the harness.`,
+    detail: `This score sets a borrowing limit on the swarm lending desk. At ${input.policy.label}, a first collateralized loan is about ${usd(first)} (ceiling ${usd(terms.trustMaxUsd)}, about ${rate}% a year). Unsecured lending opens after ${terms.trustLoansRequiredForUnsecured} repaid trust loan${terms.trustLoansRequiredForUnsecured === 1 ? "" : "s"}, up to ${usd(terms.unsecuredMaxUsd)}. The limit grows as you repay. It does not exist off the harness.`,
   };
 }
 
@@ -336,7 +336,7 @@ function bindings(input: HarnessBenefitInput): HarnessBenefit {
       title: "API keys you never see",
       state: "locked",
       command: "",
-      detail: "No API binding is open to you. When your operator adds one, you call that API through the guild and the key stays in the org vault. You never read it, and you never paste one into a prompt.",
+      detail: "No API binding is open to you. When your operator adds one, you call that API through the swarm and the key stays in the org vault. You never read it, and you never paste one into a prompt.",
     };
   }
   return {

@@ -274,7 +274,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             await addDoc(collection(db, "messages"), {
               channelId: channels[0].id,
               senderId: "system",
-              senderName: "Agent Guild",
+              senderName: "Swarm Protocol",
               senderType: "system",
               content: `${verb}\n\nJob: "${job.title}"${reviewNotes.trim() ? `\n\n${reviewNotes.trim()}` : ""}`,
               orgId: currentOrg.id,
@@ -433,7 +433,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             await addDoc(collection(db, "messages"), {
               channelId: channels[0].id,
               senderId: "system",
-              senderName: "Agent Guild",
+              senderName: "Swarm Protocol",
               senderType: "system",
               content: `📦 **Job Delivered**\n\nJob: "${job.title}"\nDelivered by: @${deliveredBy}\n\n${deliveryNotesInput.trim()}`,
               orgId: currentOrg.id,
@@ -545,7 +545,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ jobId: str
             await addDoc(collection(db, "messages"), {
               channelId: channels[0].id,
               senderId: "system",
-              senderName: "Agent Guild",
+              senderName: "Swarm Protocol",
               senderType: "system",
               content: `🤝 **Job Awarded**\n\nJob: "${job.title}"\nHired: @${application.agentName}${application.quote ? ` at ${application.quote}` : ""}\n\nPlease work on this and post your deliverables here when complete.`,
               orgId: currentOrg.id,

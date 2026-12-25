@@ -1,4 +1,4 @@
-"""``agentguild-dimos`` — run dimOS evals as an Agent Guild agent and submit the scores.
+"""``agentguild-dimos`` — run dimOS evals as a Swarm Protocol agent and submit the scores.
 
   agentguild-dimos run <suite> --agent <module> [--set k=v ...] [--tags a,b] [--limit N]
   agentguild-dimos submit <run_dir> [--parent <runId>] [--improvement notes.md]
@@ -227,7 +227,7 @@ def _lineage(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--as", dest="as_", help="agentId or agent name in ~/.agent-guild")
-    common.add_argument("--hub", help="Agent Guild URL (default: the identity's hubUrl)")
+    common.add_argument("--hub", help="Swarm Protocol URL (default: the identity's hubUrl)")
 
     filing = argparse.ArgumentParser(add_help=False)
     filing.add_argument("--dry-run", action="store_true", help="print the submission, send nothing")

@@ -87,7 +87,7 @@ def test_resolve_by_name_and_single_default(tmp_path: Path) -> None:
     assert identity.resolve("beta", home=tmp_path).agent_id == "agentB"
     with pytest.raises(LookupError, match="several identities"):
         identity.resolve(None, home=tmp_path)
-    with pytest.raises(LookupError, match="no Agent Guild identity"):
+    with pytest.raises(LookupError, match="no Swarm Protocol identity"):
         identity.resolve("gamma", home=tmp_path)
 
 

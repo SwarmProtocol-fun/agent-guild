@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — GCP Compute Engine Provider
+ * Swarm Protocol Compute — GCP Compute Engine Provider
  *
  * Uses Compute Engine for VM lifecycle, OS Login for IAM-based SSH,
  * and the instances.getScreenshot API for provider-side screenshots.

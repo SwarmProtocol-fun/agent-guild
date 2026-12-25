@@ -115,7 +115,7 @@ describe("landing page login", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Disconnect" })));
     expect(m.clearWalletStorage).toHaveBeenCalled();
-    expect(err).toHaveBeenCalledWith("[Agent Guild:Landing] Disconnect failed:", expect.any(Error));
+    expect(err).toHaveBeenCalledWith("[Swarm Protocol:Landing] Disconnect failed:", expect.any(Error));
     err.mockRestore();
   });
 

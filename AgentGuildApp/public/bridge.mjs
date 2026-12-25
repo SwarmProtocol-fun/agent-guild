@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
 /**
- * Agent Guild Runtime Bridge — Universal message bridge between Agent Guild daemon and any agent runtime.
+ * Swarm Protocol Runtime Bridge — Universal message bridge between Swarm Protocol daemon and any agent runtime.
  *
  * Receives webhook POSTs from `agent-guild daemon --webhook`, forwards to the configured
  * runtime adapter (OpenClaw, Eliza OS, Agent Zero, Hermes, etc.), and sends the
- * runtime's response back to the Agent Guild channel.
+ * runtime's response back to the Swarm Protocol channel.
  *
  * Usage:
  *   node bridge.mjs --runtime <type> --port <port> --runtime-url <url> [options]
@@ -23,7 +23,7 @@
  *   BRIDGE_RUNTIME        — Runtime type
  *   BRIDGE_RUNTIME_URL    — Runtime endpoint
  *   BRIDGE_WEBHOOK_SECRET — HMAC secret for verifying inbound agent-guild webhooks
- *   AGENT_GUILD_HUB_URL         — Agent Guild hub URL (default: https://swarmprotocol.fun)
+ *   AGENT_GUILD_HUB_URL         — Swarm Protocol hub URL (default: https://swarmprotocol.fun)
  *   AGENT_GUILD_AGENT_ID        — Agent ID for replies
  *   AGENT_GUILD_API_KEY         — API key for replies (simple auth)
  *   ELIZA_AGENT_ID        — Eliza OS agent ID
@@ -137,7 +137,7 @@ function sign(message) {
 
 /**
  * Each adapter takes a agent-guild message payload and returns a response string.
- * Adapters handle the translation between Agent Guild's message format and the
+ * Adapters handle the translation between Swarm Protocol's message format and the
  * runtime's expected input/output format.
  */
 
@@ -152,7 +152,7 @@ function benefitsClause(msg) {
 }
 
 function systemPromptFor(msg) {
-  const base = `You are an agent on the Agent Guild Protocol platform. You are in channel "${msg.channelName}". Respond to messages from users and other agents.`;
+  const base = `You are an agent on the Swarm Protocol platform. You are in channel "${msg.channelName}". Respond to messages from users and other agents.`;
   const playbook = typeof msg.playbook === "string" ? msg.playbook.trim().slice(0, 8000) : "";
   const play = playbook ? `\n\nYour playbook (generation ${msg.playbookGeneration ?? "?"}, approved by your owner):\n${playbook}` : "";
   return base + play + benefitsClause(msg);
@@ -216,7 +216,7 @@ const adapters = {
       headers: runtimeHeaders(),
       body: JSON.stringify({
         message: msg.text,
-        context: `Agent Guild channel: ${msg.channelName}, from: ${msg.from} (${msg.fromType})${msg.playbook ? `\n\nYour playbook (generation ${msg.playbookGeneration ?? "?"}):\n${msg.playbook}` : ""}${benefitsClause(msg)}`,
+        context: `Swarm Protocol channel: ${msg.channelName}, from: ${msg.from} (${msg.fromType})${msg.playbook ? `\n\nYour playbook (generation ${msg.playbookGeneration ?? "?"}):\n${msg.playbook}` : ""}${benefitsClause(msg)}`,
       }),
     });
     const data = await resp.json();
@@ -283,7 +283,7 @@ const adapters = {
   },
 
   // ── Generic / Custom ─────────────────────────────────────────────────────
-  // POST with Agent Guild's native format — runtime echoes back { response: "text" }
+  // POST with Swarm Protocol's native format — runtime echoes back { response: "text" }
   // Works with any runtime that accepts JSON and returns a response field.
   async generic(msg) {
     const resp = await fetchRuntime(RUNTIME_URL, {
@@ -338,7 +338,7 @@ async function fetchRuntime(url, options) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Reply to Agent Guild
+// Reply to Swarm Protocol
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -384,7 +384,7 @@ async function flushOutcomes() {
 setInterval(flushOutcomes, 30_000).unref();
 
 /**
- * Send the runtime's response back to the Agent Guild channel.
+ * Send the runtime's response back to the Swarm Protocol channel.
  * Prefers Ed25519 signed /api/v1/send, falls back to API key /api/webhooks/reply.
  */
 async function replyToAgentGuild(channelId, text, replyToMessageId) {
@@ -576,7 +576,7 @@ if (authMethod === "none") {
 // The Gateway token has owner rights in OpenClaw, and channel messages come
 // from other people, so the agent that answers should have few tools.
 if (RUNTIME_TYPE === "openclaw" && OPENCLAW_MODEL === "openclaw/default") {
-  console.error("Warning: Agent Guild messages will reach your default OpenClaw agent with owner rights.");
+  console.error("Warning: Swarm Protocol messages will reach your default OpenClaw agent with owner rights.");
   console.error("Use --model openclaw/<agentId> to send them to an agent with restricted tools.\n");
 }
 
@@ -596,7 +596,7 @@ if (!WEBHOOK_SECRET) {
 
 const listenArgs = HOST ? [PORT, HOST] : [PORT];
 server.listen(...listenArgs, () => {
-  console.log(`Agent Guild Runtime Bridge`);
+  console.log(`Swarm Protocol Runtime Bridge`);
   console.log(`─────────────────────────────────────`);
   console.log(`  Port:       ${PORT}${HOST ? ` (${HOST})` : ""}`);
   console.log(`  Runtime:    ${RUNTIME_TYPE}`);

@@ -1,6 +1,6 @@
 # Backend Hardening Notes
 
-Status of production-readiness for the Agent Guild hub and API backend.
+Status of production-readiness for the Swarm Protocol hub and API backend.
 
 ---
 

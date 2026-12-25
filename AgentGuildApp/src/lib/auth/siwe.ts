@@ -32,7 +32,7 @@ function isSolanaAddress(address: string): boolean {
   }
 }
 
-const STATEMENT = "Sign in to Agent Guild — this does not trigger a blockchain transaction or cost gas.";
+const STATEMENT = "Sign in to Swarm Protocol — this does not trigger a blockchain transaction or cost gas.";
 const EXPIRATION_SECONDS = 600;
 const CLOCK_SKEW_MS = 60_000;
 

@@ -52,7 +52,7 @@ export const FEATURED_SLOTS = {
     path: "/discover",
     kind: "agent",
     defaultTitle: "Featured agents",
-    defaultSubtitle: "Hand-picked agents from across the guild",
+    defaultSubtitle: "Hand-picked agents from across the swarm",
     max: 6,
   },
   compute: {

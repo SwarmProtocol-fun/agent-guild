@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Action Runner
+ * Swarm Protocol Compute — Action Runner
  *
  * Builds action envelopes and executes them via the provider.
  * Records all actions to Firestore for audit.

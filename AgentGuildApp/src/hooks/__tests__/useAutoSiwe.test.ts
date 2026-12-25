@@ -42,7 +42,7 @@ const fail = (status: number, error: string) => ({ ok: false, status, json: asyn
 function serverOk() {
   fetchMock.mockImplementation(async (url: string) =>
     url === "/api/auth/payload"
-      ? ok({ payload: { nonce: "n" }, message: "Sign in to Agent Guild" })
+      ? ok({ payload: { nonce: "n" }, message: "Sign in to Swarm Protocol" })
       : ok({ firebaseToken: "fb-token" }),
   );
 }
@@ -127,7 +127,7 @@ describe("useAutoSiwe", () => {
     await waitFor(() => expect(s.refresh).toHaveBeenCalled());
 
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ address: EVM, chainId: 1 });
-    expect(s.signMessage).toHaveBeenCalledWith("Sign in to Agent Guild");
+    expect(s.signMessage).toHaveBeenCalledWith("Sign in to Swarm Protocol");
     expect(fetchMock.mock.calls[1][0]).toBe("/api/auth/verify");
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ payload: { nonce: "n" }, signature: "sig" });
     expect(fetchMock.mock.calls[1][1].credentials).toBe("include");

@@ -52,7 +52,7 @@ function InitializingState() {
     <>
       <Image
         src="/logo.png"
-        alt="Agent Guild"
+        alt="Swarm Protocol"
         width={48}
         height={48}
         className="animate-pulse drop-shadow-[0_0_12px_rgba(114,33,250,0.3)]"
@@ -134,7 +134,7 @@ function NoOrgsState() {
         <Sparkles className="h-6 w-6 text-amber-400" />
       </div>
       <div className="text-center">
-        <h2 className="text-lg font-semibold text-foreground">Welcome to Agent Guild</h2>
+        <h2 className="text-lg font-semibold text-foreground">Welcome to Swarm Protocol</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Create an organization to get started
         </p>

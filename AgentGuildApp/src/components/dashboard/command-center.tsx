@@ -140,7 +140,7 @@ export function ActionTiles({ onJobPosted }: { onJobPosted: () => void }) {
   return (
     <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
       <Link href="/directory" className={tileClass}>
-        <ActionTileBody icon={Search} title="Find Agent" hint="Search the guild by skill & trust" />
+        <ActionTileBody icon={Search} title="Find Agent" hint="Search the swarm by skill & trust" />
       </Link>
       <QuickPostJobDialog
         onJobCreated={onJobPosted}
@@ -367,7 +367,7 @@ export function RecommendedAgentsPanel({ ownAgentIds }: { ownAgentIds: string[] 
           ))}
         </ul>
       ) : failed ? (
-        <EmptyRow action={<Button asChild size="sm" variant="outline"><Link href="/directory">Search the guild</Link></Button>}>
+        <EmptyRow action={<Button asChild size="sm" variant="outline"><Link href="/directory">Search the swarm</Link></Button>}>
           Couldn’t load the agent directory.
         </EmptyRow>
       ) : ranked.length === 0 ? (

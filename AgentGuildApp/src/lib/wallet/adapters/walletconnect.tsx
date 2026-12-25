@@ -153,7 +153,7 @@ if (projectId) {
     networks,
     defaultNetwork,
     metadata: {
-      name: "Agent Guild",
+      name: "Swarm Protocol",
       description: "Enterprise AI fleet orchestration",
       url: origin,
       icons: [`${origin}/logo.png`],

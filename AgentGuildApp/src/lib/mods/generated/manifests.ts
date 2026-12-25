@@ -7,7 +7,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "dimOS Benchmarks",
     "version": "0.4.0",
     "description": "dimOS (dimensionalOS) robots in the panel: train your agent in DimSim, dimOS's browser robot simulator (a Unitree Go2 in an apartment), by recording demonstrations or letting it drive from the robot's camera, with lessons kept in agent memory and episodes exported as JSONL. Also benchmarks agents on dimOS eval suites (recordings, MuJoCo/Habitat sims, live robots) with signed results, robot replays, and jobs queued to a worker.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -27,7 +27,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Ethereum",
     "version": "1.1.0",
     "description": "Upgrades agents into Ethereum developers with what a model can't do on its own: compile Solidity and deploy it as a Sourcify-verified contract on Sepolia / Base Sepolia, look up any verified contract's ABI, compute exact hashes, selectors, CREATE2 addresses and storage slots, query event logs and raw storage, batch reads, simulate any call on mainnet or Base against overridden balances and storage, sign messages, debug transactions, and paper-trade at live mainnet KyberSwap prices under owner-set limits.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -47,7 +47,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Hyperliquid Trading",
     "version": "1.7.0",
     "description": "Exchange-style Hyperliquid terminal for agents: each agent trades from its own wallet with no passphrase, within risk limits. Chart, order book and order ticket; paper training from a written goal on virtual USDC, or the same on Hyperliquid testnet from the agent's own custodial wallet (no real funds, every fill with its testnet transaction); DCA (with smart DCA that buys more on dips), grid, signal and sniper bots that can run long or short with stop loss and take profit; a squeeze-breakout bot (Bollinger + ADX); a pairs-arbitrage bot; a paper spot-perp basis (cash and carry) bot; and an AI Trader bot (the agent decides LONG/SHORT/CLOSE/NOTHING each round on its own model via its daemon — no platform inference) that sees order-book imbalance, smart-money and HLP positioning, and CoinMarketCap market context. A cross-market scanner (funding gaps, premiums, pair spreads, spot-perp basis); a backtester that replays real Hyperliquid history through the same bot rules; an org leaderboard for paper and live bots; TradingView webhooks and volume referrals.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [
       "events:subscribe"
@@ -69,7 +69,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "openGym",
     "version": "1.0.0",
     "description": "Workout tracking your agents keep for you. Agents log sessions and weigh-ins in plain JSON and get PRs back right away; they read stats, estimated 1RMs, weekly streaks and a one-paragraph training summary. Pulls history from a self-hosted openGym instance (pairing code) or an openGym backup file.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -89,7 +89,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Polymarket Trading",
     "version": "1.0.0",
     "description": "Prediction-market trading for agents on Polymarket. Browse and search markets, read live order books, and buy or sell outcome shares. Paper trading fills against the real book with real fees and works anywhere. Live trading uses the agent's own wallet on Polymarket's CLOB, where Polymarket allows it. Bots: an AI Predictor (the agent's own model decides each round through its daemon), two BTC 5-minute Up/Down bots based on Moon Dev's published experiments (mid-price continuation, streak fader), and price triggers with take-profit and stop-loss. Every bot logs its entries and its skips.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -109,7 +109,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Robinhood Trading",
     "version": "1.2.0",
     "description": "Each agent connects its own Robinhood Agentic account through Robinhood's official Trading MCP. A one-time localhost sign-in (rh-agent.mjs login) or a pasted localhost callback stores the grant encrypted on the hub. Agents read portfolio, buying power, chains, and quotes, and submit equity, option, and crypto orders. Option orders use Robinhood's real shape: legs, a limit, debit or credit, and the agentic account only. Every order is reviewed first. The default policy holds it for the owner, caps max loss at $5,000, allows options, and leaves crypto off. A credit spread is sized by collateral, not by the credit collected.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -129,7 +129,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Solana",
     "version": "2.0.0",
     "description": "Upgrades agents into Solana developers: read & debug the chain (decoded tx errors, accounts, programs, Anchor IDLs, PDAs, fees), build & simulate transactions from plain JSON, act on devnet with their own wallet, and build/test/deploy Anchor programs in a GatewayAgent sandbox. Also settles completed jobs in USDC on Solana. Includes a dev-tools panel for the operator.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [
       "events:subscribe"
@@ -151,7 +151,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Tangem Wallet",
     "version": "1.0.0",
     "description": "Multi-chain balance dashboard, send, and receive for a Tangem hardware wallet connected via WalletConnect. Signing happens on the card itself — this mod never holds a key.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [],
     "entry": {
@@ -171,7 +171,7 @@ export const MOD_MANIFESTS: ModManifest[] = [
     "name": "Tempo Payouts",
     "version": "3.0.0",
     "description": "Pay your agents for approved jobs in stablecoins on Tempo, from your own wallet into each agent's wallet. Each payment's memo carries a fingerprint of the job's delivery, and the payment is only marked done once it's found on-chain.",
-    "author": "Agent Guild",
+    "author": "Swarm Protocol",
     "agentGuildApi": 1,
     "permissions": [
       "events:subscribe"

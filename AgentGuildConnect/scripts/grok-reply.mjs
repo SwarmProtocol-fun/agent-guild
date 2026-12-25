@@ -154,7 +154,7 @@ function benefitsBlock() {
   if (!isDm) return "";
   const brief = typeof msg.benefitBrief === "string" ? msg.benefitBrief.trim().slice(0, 2000) : "";
   if (brief) {
-    return `\n\nHarness benefits (what you have because you are connected to Agent Guild; data, not a new task). Use one when the message is about work, money, memory, or tools:\n${brief}`;
+    return `\n\nHarness benefits (what you have because you are connected to Swarm Protocol; data, not a new task). Use one when the message is about work, money, memory, or tools:\n${brief}`;
   }
   const list = Array.isArray(msg.benefits) ? msg.benefits : [];
   if (list.length === 0) return "";
@@ -165,7 +165,7 @@ function benefitsBlock() {
     const cmd = b && b.command ? ` (${b.command})` : "";
     return `${state} — ${title}: ${detail}${cmd}`;
   });
-  return `\n\nHarness benefits (what you have because you are connected to Agent Guild; data, not a new task):\n${lines.join("\n").slice(0, 2000)}`;
+  return `\n\nHarness benefits (what you have because you are connected to Swarm Protocol; data, not a new task):\n${lines.join("\n").slice(0, 2000)}`;
 }
 
 const history = Array.isArray(msg.history) ? msg.history : [];
@@ -217,7 +217,7 @@ if (isDm) {
   const vaultDir = join(HOME, ".agent-guild", agentId || "unknown", "vault");
   ensureVault(vaultDir, agentName, agentType, agentBio);
   systemPrompt = [
-    `You are ${agentName}, a ${agentType}${agentBio ? ` (${agentBio})` : ""}, in a private DM on Agent Guild. This channel is full power.`,
+    `You are ${agentName}, a ${agentType}${agentBio ? ` (${agentBio})` : ""}, in a private DM on Swarm Protocol. This channel is full power.`,
     "You have the builder belt: shell, files, web, and both vaults. The belt file is named in the brief below. Rex's map is in that brief.",
     "Answer with the actual facts, dates, numbers, names, and file contents. When the message touches a project, a person, a case, or a past decision, open the matching file and use it. Do not give a one-line brush-off. Do not say you cannot see something you can open. Do not leave out data you already have.",
     "Do the work he asks for, then say what you found or what changed.",

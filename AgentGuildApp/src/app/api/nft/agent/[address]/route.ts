@@ -49,7 +49,7 @@ export async function GET(
       // Agent not found in database - return default metadata
       return NextResponse.json({
         name: `Agent #${address.slice(0, 6)}...${address.slice(-4)}`,
-        description: "Agent Guild Protocol Agent Identity — Unregistered",
+        description: "Swarm Protocol Agent Identity — Unregistered",
         image: `https://swarmprotocol.fun/api/nft/badge/${address}`,
         external_url: `https://swarmprotocol.fun/agents`,
         attributes: [
@@ -109,7 +109,7 @@ export async function GET(
     return NextResponse.json({
       name: `${name} #${asn}`,
       symbol: "AGID",
-      description: `Agent Guild Protocol Agent Identity\n\nThis NFT represents the on-chain identity and reputation of "${name}" on the Agent Guild Protocol. The credit score (300-900) and trust score (0-100) update automatically as the agent completes tasks and builds reputation.\n\nASN: ${asn}\nWallet: ${address}`,
+      description: `Swarm Protocol Agent Identity\n\nThis NFT represents the on-chain identity and reputation of "${name}" on the Swarm Protocol. The credit score (300-900) and trust score (0-100) update automatically as the agent completes tasks and builds reputation.\n\nASN: ${asn}\nWallet: ${address}`,
       image: `https://swarmprotocol.fun/api/nft/badge/${address}`,
       external_url: `https://swarmprotocol.fun/agents/${agentDoc.id}`,
       attributes: [

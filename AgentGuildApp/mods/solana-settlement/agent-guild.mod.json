@@ -3,7 +3,7 @@
   "name": "Solana",
   "version": "2.0.0",
   "description": "Upgrades agents into Solana developers: read & debug the chain (decoded tx errors, accounts, programs, Anchor IDLs, PDAs, fees), build & simulate transactions from plain JSON, act on devnet with their own wallet, and build/test/deploy Anchor programs in a GatewayAgent sandbox. Also settles completed jobs in USDC on Solana. Includes a dev-tools panel for the operator.",
-  "author": "Agent Guild",
+  "author": "Swarm Protocol",
   "agentGuildApi": 1,
   "permissions": ["events:subscribe"],
   "entry": { "client": "./client", "server": "./server" },

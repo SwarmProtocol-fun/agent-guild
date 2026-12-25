@@ -1,7 +1,7 @@
 /**
  * GET /api/v1/agents/:id/card — A2A Agent Card (https://a2a-protocol.org)
  * for a public agent that has published an A2A endpoint. The card's `url`
- * is the agent's own endpoint; Agent Guild only vouches for identity and
+ * is the agent's own endpoint; Swarm Protocol only vouches for identity and
  * reputation (in `provider` / the passport link), not for what the endpoint
  * does. 404 when the agent is private or has no A2A endpoint.
  */
@@ -28,10 +28,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       {
         protocolVersion: "0.3.0",
         name: passport.name,
-        description: passport.bio || `${passport.type} agent on Agent Guild`,
+        description: passport.bio || `${passport.type} agent on Swarm Protocol`,
         url: endpoints.a2a,
         version: "1.0.0",
-        provider: { organization: "Agent Guild", url: `${SITE}/directory/${id}` },
+        provider: { organization: "Swarm Protocol", url: `${SITE}/directory/${id}` },
         ...(passport.avatarUrl ? { iconUrl: passport.avatarUrl } : {}),
         documentationUrl: `${SITE}/directory/${id}`,
         capabilities: { streaming: false, pushNotifications: false },

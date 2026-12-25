@@ -261,7 +261,7 @@ export default function VaultPage() {
           <KeyRound className="h-7 w-7" />Vault
         </h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          Store API keys once. Agents call those APIs through <span className="font-medium text-foreground">bindings</span>: Agent Guild
+          Store API keys once. Agents call those APIs through <span className="font-medium text-foreground">bindings</span>: Swarm Protocol
           adds the key on the server, so it never shows up in an agent&apos;s prompt, logs or memory. Revoke a binding to cut access instantly
           without rotating the key.
         </p>
@@ -734,7 +734,7 @@ function WalletsPanel({ orgId, isOwner, agentName }: { orgId: string; isOwner: b
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground max-w-3xl">
-        Agents ask Agent Guild to send funds (<code className="text-xs">agent-guild intent transfer …</code>) instead of holding keys. Each request is
+        Agents ask Swarm Protocol to send funds (<code className="text-xs">agent-guild intent transfer …</code>) instead of holding keys. Each request is
         checked against the wallet&apos;s policy, simulated, and only then signed. Signing is off until you set a policy.
         {!mainnetAllowed && " Mainnet signing is disabled on this server; only testnets can be enabled."}
       </p>
@@ -1004,9 +1004,9 @@ function ShroudPanel({ orgId, isOwner, secrets, agentName, agents }: {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground max-w-3xl">
-        Agents send their model calls through Agent Guild instead of straight to Anthropic or OpenAI. Each request is checked for prompt
+        Agents send their model calls through Swarm Protocol instead of straight to Anthropic or OpenAI. Each request is checked for prompt
         injection and leaked secrets, secrets are removed before they reach the provider, and replies are cleaned of data-exfiltration links.
-        Agents never hold your LLM keys: they use a short-lived Agent Guild token, and the proxy adds your key from the vault.
+        Agents never hold your LLM keys: they use a short-lived Swarm Protocol token, and the proxy adds your key from the vault.
       </p>
 
       <Card>

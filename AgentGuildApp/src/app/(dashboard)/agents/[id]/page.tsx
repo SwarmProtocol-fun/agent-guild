@@ -1740,7 +1740,7 @@ function AgentDetailPage() {
       {/* AgentGuildConnect / OpenClaw Connection */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2"><Link2 className="w-4 h-4" aria-hidden="true" /> AgentGuildConnect</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2"><Link2 className="w-4 h-4" aria-hidden="true" /> SwarmConnect</CardTitle>
           <CardDescription>Agent connection details for OpenClaw integration</CardDescription>
         </CardHeader>
         <CardContent>

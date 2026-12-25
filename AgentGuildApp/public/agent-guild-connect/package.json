@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "OpenClaw skill to connect agents to the Agent Guild platform",
+  "description": "OpenClaw skill to connect agents to the Swarm Protocol platform",
   "dependencies": {
     "firebase": "^11.0.0",
     "ws": "^8.18.0"

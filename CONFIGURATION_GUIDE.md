@@ -1,4 +1,4 @@
-# Agent Guild Configuration Guide
+# Swarm Protocol Configuration Guide
 
 Complete guide to configuring environment variables for production deployment.
 
@@ -16,7 +16,7 @@ Complete guide to configuring environment variables for production deployment.
 
 ### `.env.local` File
 
-Create `/home/god/Desktop/Agent Guild/Agent Guild/AgentGuildApp/.env.local`:
+Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/AgentGuildApp/.env.local`:
 
 ```bash
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -98,7 +98,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 
 ### `.env` File
 
-Create `/home/god/Desktop/Agent Guild/Agent Guild/hub/.env`:
+Create `/home/god/Desktop/Swarm Protocol/Swarm Protocol/hub/.env`:
 
 ```bash
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -224,7 +224,7 @@ PUBSUB_SUBSCRIPTION=agent-guild-broadcast-hub-us-west-1a
 1. In Firebase Console, click gear icon → "Project settings"
 2. Scroll to "Your apps" section
 3. Click "Web" icon (</>) to add web app
-4. Register app with nickname (e.g., "Agent Guild App")
+4. Register app with nickname (e.g., "Swarm Protocol App")
 5. Copy the configuration values:
 
 ```javascript
@@ -322,7 +322,7 @@ gcloud firestore fields ttls update expiresAt \
 ```bash
 # Create service account
 gcloud iam service-accounts create agent-guild-hub \
-  --display-name="Agent Guild Hub Service Account" \
+  --display-name="Swarm Protocol Hub Service Account" \
   --project=your-project-id
 
 # Grant Pub/Sub permissions

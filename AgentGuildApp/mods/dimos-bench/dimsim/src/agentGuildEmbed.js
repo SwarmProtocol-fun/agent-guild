@@ -1,5 +1,5 @@
 /**
- * Agent Guild embed mode (?dimos=1&embed=1&scene=…) — not part of upstream DimSim.
+ * Swarm Protocol embed mode (?dimos=1&embed=1&scene=…) — not part of upstream DimSim.
  *
  * Upstream dimos mode drives the robot from a Deno bridge (server physics,
  * LCM). Embedded in the dimOS Benchmarks panel there is no bridge, so the

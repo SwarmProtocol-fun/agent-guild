@@ -49,7 +49,7 @@ export interface Organization {
   githubAccountType?: 'Organization' | 'User';
   githubAccountAvatarUrl?: string;
   githubConnectedAt?: unknown;
-  // Agent Guild Protocol inventory slots
+  // Swarm Protocol inventory slots
   agentSlots?: {
     [slotId: string]: { agentId: string; assignedAt: unknown } | null;
   };
@@ -1633,7 +1633,7 @@ export async function getPlatformSnapshot(orgId: string) {
   };
 }
 
-// ─── Agent Guild Node & Leases ────────────────────────────────────────
+// ─── Swarm Protocol Node & Leases ────────────────────────────────────────
 
 export async function getAgentGuildNodes(): Promise<AgentGuildNode[]> {
   const q = query(collection(db, "nodes"), orderBy("lastHeartbeat", "desc"));

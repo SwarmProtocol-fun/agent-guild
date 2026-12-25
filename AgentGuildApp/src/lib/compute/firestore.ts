@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Firestore CRUD
+ * Swarm Protocol Compute — Firestore CRUD
  *
  * All Firestore operations for compute collections.
  * Follows the same patterns as src/lib/firestore.ts.

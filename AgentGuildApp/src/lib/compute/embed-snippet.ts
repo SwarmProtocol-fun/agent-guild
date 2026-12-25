@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Embed Snippet Builder (pure)
+ * Swarm Protocol Compute — Embed Snippet Builder (pure)
  *
  * No Firestore dependency — safe to import from client components.
  * Split out of embed.ts because embed.ts also pulls in the

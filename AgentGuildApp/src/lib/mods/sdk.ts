@@ -1,5 +1,5 @@
 /**
- * Agent Guild Mod SDK — the public contract between core and mods.
+ * Swarm Protocol Mod SDK — the public contract between core and mods.
  *
  * Mods import from "@agent-guild/sdk". Core owns this file; changing it is an
  * API change (bump AGENT_GUILD_API_VERSION). A mod is a folder in `mods/<id>/`:

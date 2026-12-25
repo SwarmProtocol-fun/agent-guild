@@ -1,7 +1,7 @@
-# Agent Guild Event Schema & On-Chain / Off-Chain Mapping
+# Swarm Protocol Event Schema & On-Chain / Off-Chain Mapping
 
 > PRD 7 — Reputation and Payment Eventing
-> This document defines the canonical event types that flow through the Agent Guild platform, maps each to its on-chain and off-chain proof surfaces, and describes the reconciliation checks a tester can use to verify economic and reputation outcomes.
+> This document defines the canonical event types that flow through the Swarm Protocol platform, maps each to its on-chain and off-chain proof surfaces, and describes the reconciliation checks a tester can use to verify economic and reputation outcomes.
 
 ---
 

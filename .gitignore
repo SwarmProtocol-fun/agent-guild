@@ -153,6 +153,6 @@ keys/
 *serviceAccount*.json
 *service-account*.json
 
-# Agent Guild Fleet — per-agent runtime state (keys, config.json, copied scripts)
+# Swarm Protocol Fleet — per-agent runtime state (keys, config.json, copied scripts)
 # generated at startup for each entry in AGENTS_JSON; never source-controlled.
 AgentGuildConnect/fleet/instances/

@@ -991,7 +991,7 @@ input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0; }
   padding: 4px 8px 2px;
 }
 
-/* Agent Guild embed: the panel owns all controls; show only the 3D view. */
+/* Swarm Protocol embed: the panel owns all controls; show only the 3D view. */
 body.ag-embed #overlay,
 body.ag-embed .shortcuts-floating,
 body.ag-embed .watermark-logo { display: none !important; }

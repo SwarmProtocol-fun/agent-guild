@@ -243,7 +243,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Appearance</CardTitle>
-            <CardDescription>Customize the look and feel of Agent Guild. Get more skins from the <Link href="/market" className="text-primary underline underline-offset-2 hover:opacity-80">Marketplace</Link>.</CardDescription>
+            <CardDescription>Customize the look and feel of Swarm Protocol. Get more skins from the <Link href="/market" className="text-primary underline underline-offset-2 hover:opacity-80">Marketplace</Link>.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-3">

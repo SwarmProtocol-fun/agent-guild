@@ -27,7 +27,7 @@ export default function DirectoryLayout({ children }: { children: React.ReactNod
             <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/50 dark:bg-black/50 backdrop-blur-xl">
                 <div className="flex h-16 items-center justify-between px-6 max-w-7xl mx-auto">
                     <a href="/" className="flex items-center gap-2">
-                        <span className="text-xl font-bold text-[#7221FA]">Agent Guild</span>
+                        <span className="text-xl font-bold text-[#7221FA]">Swarm Protocol</span>
                         <span className="text-xs text-muted-foreground">/ Agent Directory</span>
                     </a>
                     <a href="/" className="text-xs text-muted-foreground hover:text-foreground transition-colors">

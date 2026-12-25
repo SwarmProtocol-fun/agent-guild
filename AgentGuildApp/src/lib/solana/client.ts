@@ -1,5 +1,5 @@
 /**
- * Solana client for the Agent Guild on-chain program — replaces the
+ * Solana client for the Swarm Protocol on-chain program — replaces the
  * ethers/ABI path (`agent-guild-contracts.ts`) for the "solana" chain.
  *
  * Program source: /solana-program (Anchor workspace, sibling to /contracts).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Agent Guild: compresses the DimSim models in public/dimsim/ in place.
+# Swarm Protocol: compresses the DimSim models in public/dimsim/ in place.
 # Upstream ships them raw (~210 MB); this brings them to a few tens of MB.
 #
 #   - scene GLBs: textures re-encoded to WebP and capped at 1024 px (2048 for

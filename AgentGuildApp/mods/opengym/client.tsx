@@ -503,7 +503,7 @@ function Connect({ api, orgId, q, onImported }: { api: PanelProps["api"]; orgId:
           <form onSubmit={linkInstance} className="space-y-2 text-sm">
             <p className="text-muted-foreground">
               In openGym open Settings → <em>Pair the mobile app</em> and paste the 8-character code here within 5 minutes.
-              Agent Guild keeps the resulting token sealed and only uses it to read your history. The instance must be reachable over https.
+              Swarm Protocol keeps the resulting token sealed and only uses it to read your history. The instance must be reachable over https.
             </p>
             <div className="flex flex-wrap gap-2">
               <input className={`${inputCls} flex-1 min-w-56`} placeholder="https://gym.example.com" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} required />

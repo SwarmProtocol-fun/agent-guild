@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentguild-dimos"
 version = "0.1.0"
-description = "Benchmark Agent Guild agents on dimOS eval suites and submit signed results to the dimos-bench mod."
+description = "Benchmark Swarm Protocol agents on dimOS eval suites and submit signed results to the dimos-bench mod."
 requires-python = ">=3.10"
 dependencies = ["cryptography>=41"]
 

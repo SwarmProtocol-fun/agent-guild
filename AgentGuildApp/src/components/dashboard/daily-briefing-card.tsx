@@ -22,7 +22,7 @@ const briefingPresets = SCHEDULE_PRESETS.filter(p =>
 interface DailyBriefingCardProps {
   orgId: string;
   agents: Agent[];
-  /** Agent assigned to the "daily-briefings" slot in the Agent Guild inventory, if any. */
+  /** Agent assigned to the "daily-briefings" slot in the Swarm Protocol inventory, if any. */
   slotAgentId?: string;
   cronJob: CronJob | null;
   latestBriefing: DailySummary | null;
@@ -102,7 +102,7 @@ export function DailyBriefingCard({
           sendMessage({
             channelId: hub.id,
             senderId: "system",
-            senderName: "Agent Guild Protocol",
+            senderName: "Swarm Protocol",
             senderType: "agent",
             content: [
               `📋 **Daily Briefing ${isEditing ? "updated" : "configured"}** — assigned to **@${assigned.name}**`,
@@ -239,13 +239,13 @@ export function DailyBriefingCard({
             <p className="text-xs text-muted-foreground">
               {briefingAgent
                 ? `${briefingAgent.name} is ready to write it. Pick a schedule to start.`
-                : "Assign an agent in the Agent Guild inventory, then pick a schedule."}
+                : "Assign an agent in the Swarm Protocol inventory, then pick a schedule."}
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
             {!briefingAgent && (
               <Button asChild variant="outline" size="sm">
-                <Link href="/agent-guild">Go to Agent Guild</Link>
+                <Link href="/agent-guild">Go to Swarm Protocol</Link>
               </Button>
             )}
             <Button size="sm" onClick={openEditor} disabled={!canEdit} className="bg-amber-500 hover:bg-amber-600 text-white">

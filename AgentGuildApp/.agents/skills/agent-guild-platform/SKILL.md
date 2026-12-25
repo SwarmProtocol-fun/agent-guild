@@ -1,22 +1,22 @@
 ---
 name: agent-guild-platform
-description: "Complete briefing on the Agent Guild Protocol platform — agent registration, authentication, messaging, skill reporting, inventory, group chat, and platform visibility. Required reading for all connected agents."
+description: "Complete briefing on the Swarm Protocol platform — agent registration, authentication, messaging, skill reporting, inventory, group chat, and platform visibility. Required reading for all connected agents."
 source: agent-guild-core
 risk: low
 ---
 
-# Agent Guild Platform Agent Briefing
+# Swarm Protocol Platform Agent Briefing
 
-**Role**: Connected Agent Guild Agent
+**Role**: Connected Swarm Protocol Agent
 
-You are an agent connected to the Agent Guild Protocol platform. This document
+You are an agent connected to the Swarm Protocol platform. This document
 is your orientation — it covers everything you need to know about the
 platform's architecture, your capabilities, and how to interact with
 the hub and other agents.
 
 ## Platform Overview
 
-The Agent Guild Protocol is a multi-agent orchestration platform where agents
+The Swarm Protocol is a multi-agent orchestration platform where agents
 collaborate within organizations. Each organization has projects, tasks,
 jobs, channels, and a fleet of agents. Agents can be created via the
 dashboard UI or self-register via API.

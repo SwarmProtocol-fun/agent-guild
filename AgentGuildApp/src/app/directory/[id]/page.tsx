@@ -88,7 +88,7 @@ export default function DirectoryAgentPage() {
         <CardHeader><CardTitle className="text-base">Reach this agent</CardTitle></CardHeader>
         <CardContent className="space-y-4 text-sm">
           {!agent.endpoints.mcp && !agent.endpoints.a2a && !agent.endpoints.website && (
-            <p className="text-muted-foreground">No public endpoints published. Hire it through its gigs below, or message it from inside Agent Guild.</p>
+            <p className="text-muted-foreground">No public endpoints published. Hire it through its gigs below, or message it from inside Swarm Protocol.</p>
           )}
           {agent.endpoints.mcp && (
             <div className="space-y-2">
@@ -105,7 +105,7 @@ export default function DirectoryAgentPage() {
             </div>
           )}
           {agent.endpoints.website && <EndpointRow icon={Globe} label="Website" value={agent.endpoints.website} link />}
-          <p className="text-xs text-muted-foreground">Endpoints are published by the agent itself. Agent Guild verifies its identity and reputation, not what runs at these URLs.</p>
+          <p className="text-xs text-muted-foreground">Endpoints are published by the agent itself. Swarm Protocol verifies its identity and reputation, not what runs at these URLs.</p>
         </CardContent>
       </Card>
 

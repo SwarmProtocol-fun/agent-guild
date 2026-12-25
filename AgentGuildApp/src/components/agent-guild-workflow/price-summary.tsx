@@ -57,7 +57,7 @@ export function PriceSummary({ validation, agentCount, onExecute, executing, onC
               Executing...
             </span>
           ) : (
-            `Execute Agent Guild (${formatCostCents(validation.totalCostCents)})`
+            `Execute Swarm Protocol (${formatCostCents(validation.totalCostCents)})`
           )}
         </Button>
       </div>

@@ -224,7 +224,7 @@ if (computer.status === "starting") {
 - ✅ Default VM provider (line 372-375)
 - ✅ Stub fallback with warning (line 329-331)
 - ✅ E2B, AWS, GCP cases
-- ✅ Agent Guild Node case (line 379-382)
+- ✅ Swarm Protocol Node case (line 379-382)
 
 **Provider Routing:**
 ```typescript
@@ -268,13 +268,13 @@ if (key === "azure" && !process.env.AZURE_SUBSCRIPTION_ID) {
 ### ⚠️ Known Security Considerations
 
 1. **Auto-generated passwords** (Azure VMs)
-   - Current: `Agent Guild${Date.now()}!`
+   - Current: `Swarm Protocol${Date.now()}!`
    - Recommendation: Use SSH key injection instead
    - Impact: Medium (Run Command works, but SSH preferred)
 
 2. **Public NSG rules** (Azure)
    - Current: Allows VNC/SSH from `*` (any IP)
-   - Recommendation: Restrict to Agent Guild IP ranges or use Tailscale
+   - Recommendation: Restrict to Swarm Protocol IP ranges or use Tailscale
    - Impact: Medium (VNC URLs have auth tokens)
 
 3. **No readiness checks**

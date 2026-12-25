@@ -3007,7 +3007,7 @@ const AGENT_TOOLS: AgentTool[] = [
   },
   {
     name: "hyperliquid_testnet_setup",
-    description: "Trade on Hyperliquid TESTNET from this agent's own Agent Guild custodial wallet: no real funds, no human wallet. Creates the wallet if needed, turns on testnet trading, sets default risk limits, and tops it up with testnet USDC. Refused if the agent already trades mainnet. Safe to call again.",
+    description: "Trade on Hyperliquid TESTNET from this agent's own Swarm Protocol custodial wallet: no real funds, no human wallet. Creates the wallet if needed, turns on testnet trading, sets default risk limits, and tops it up with testnet USDC. Refused if the agent already trades mainnet. Safe to call again.",
     method: "POST",
     path: "testnet/setup",
     input_schema: { type: "object", properties: {} },

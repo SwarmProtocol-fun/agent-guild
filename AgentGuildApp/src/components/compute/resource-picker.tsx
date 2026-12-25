@@ -88,10 +88,10 @@ export function ResourcePicker({
         </div>
       </div>
 
-      {/* Agent Guild Nodes */}
+      {/* Swarm Protocol Nodes */}
       {provider === "agent-guild-node" && (
         <div>
-          <label className="text-sm font-medium text-muted-foreground mb-2 block">Available Agent Guild Nodes</label>
+          <label className="text-sm font-medium text-muted-foreground mb-2 block">Available Swarm Protocol Nodes</label>
           <div className="grid grid-cols-1 gap-3">
             {loadingNodes ? (
               <div className="text-sm text-muted-foreground p-4 border rounded-xl bg-muted/20">Finding nodes...</div>

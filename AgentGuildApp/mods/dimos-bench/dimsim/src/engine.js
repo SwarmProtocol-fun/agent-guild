@@ -38,7 +38,7 @@ const GO2_CAMERA_HEIGHT = 0.30;
 // body center. Offsetting places the camera origin outside the robot mesh so
 // POV captures don't render the inside of the body.
 const GO2_CAMERA_FORWARD = 0.18;
-// Agent Guild embed: the robot is selectable (agentGuildEmbed.js ROBOTS), so its
+// Swarm Protocol embed: the robot is selectable (agentGuildEmbed.js ROBOTS), so its
 // POV camera mount and the panel's chase camera are settable (setEmbedView).
 const embedView = { cameraHeight: GO2_CAMERA_HEIGHT, cameraForward: GO2_CAMERA_FORWARD, chaseBack: 1.6, chaseUp: 1.1, chaseLook: 0 };
 
@@ -86,7 +86,7 @@ const _dimosParams = new URLSearchParams(window.location.search);
 const dimosMode = _dimosParams.get("dimos") === "1" || window.__dimosMode === true;
 if (dimosMode) document.body.classList.add("dimos-mode");
 const dimosScene = _dimosParams.get("scene") || window.__dimosScene || null;
-// Agent Guild: ?embed=1 runs dimos mode without the Deno bridge; the robot is
+// Swarm Protocol: ?embed=1 runs dimos mode without the Deno bridge; the robot is
 // driven by the parent page through window.__agentGuild (src/agentGuildEmbed.js).
 const embedMode = dimosMode && _dimosParams.get("embed") === "1";
 if (embedMode) {
@@ -98,7 +98,7 @@ if (embedMode) {
     }),
   };
 }
-// Agent Guild: served under /dimsim/, not the site root.
+// Swarm Protocol: served under /dimsim/, not the site root.
 const ASSET_BASE = import.meta.env.BASE_URL;
 let simSensorViewMode = "rgb"; // "rgb" | "rgbd" | "lidar"
 let simCompareView = false; // show RGB + RGB-D + LiDAR side-by-side
@@ -179,7 +179,7 @@ let assets = []; // [{id,title,notes,states:[{id,name,glbName,dataBase64,interac
 const assetsGroup = new THREE.Group();
 assetsGroup.name = "assetsGroup";
 const gltfLoader = new GLTFLoader();
-// Agent Guild: the shipped GLBs are meshopt-compressed (scripts/optimize-models.sh).
+// Swarm Protocol: the shipped GLBs are meshopt-compressed (scripts/optimize-models.sh).
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
 // =============================================================================
@@ -2393,7 +2393,7 @@ function updateAgentCameraFollow(dt) {
   const yaw = agent.group?.rotation?.y ?? 0;
   const pitch = typeof agent.pitch === "number" ? agent.pitch : 0;
 
-  // Agent Guild embed: a chase camera behind and above the robot, so the panel
+  // Swarm Protocol embed: a chase camera behind and above the robot, so the panel
   // shows the robot itself (its own camera view is shown separately).
   // Tracks the eased visual (not the body) so the camera glides with the robot.
   if (embedMode) {
@@ -5800,7 +5800,7 @@ if (dimosMode) {
       }
 
 
-      // Agent Guild embed: no bridge. Hand the robot to the parent page and stop here.
+      // Swarm Protocol embed: no bridge. Hand the robot to the parent page and stop here.
       if (embedMode) {
         rapierWorld.step(); // colliders built during scene load must be queryable before the first act()
         const { installEmbedApi } = await import("./agentGuildEmbed.js");

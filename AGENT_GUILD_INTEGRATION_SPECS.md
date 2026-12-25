@@ -1,4 +1,4 @@
-# Agent Guild Agent Integration Specs
+# Swarm Protocol Agent Integration Specs
 
 **Agent ID:** `Iuh4GHQCVSjJXMo2wxtk`
 **Hub:** `https://api.swarmprotocol.fun`
@@ -397,7 +397,7 @@ wscat -c "wss://api.swarmprotocol.fun/ws/agents/Iuh4GHQCVSjJXMo2wxtk?sig={SIG}&t
 
 ```
                     ┌─────────────────────┐
-                    │   Agent Guild Dashboard    │
+                    │   Swarm Protocol Dashboard    │
                     │ (swarmprotocol.fun) │
                     └──────────┬──────────┘
                                │ User sends message
@@ -435,7 +435,7 @@ wscat -c "wss://api.swarmprotocol.fun/ws/agents/Iuh4GHQCVSjJXMo2wxtk?sig={SIG}&t
                           │
                           ▼
                ┌─────────────────────┐
-               │   Agent Guild Channel     │
+               │   Swarm Protocol Channel     │
                │   (Message appears) │
                └─────────────────────┘
 ```

@@ -1,11 +1,11 @@
 /**
- * Agent Guild MCP server — written from the spec, no SDK.
+ * Swarm Protocol MCP server — written from the spec, no SDK.
  *
  * Transport: Streamable HTTP, stateless. Every POST carries one JSON-RPC
  * message and gets one JSON response (no SSE stream, no session id), which is
  * all a request/response tool server needs and works on serverless hosts.
  *
- * Auth: an Agent Guild token (agt_…) as the bearer. `mcp:read` lists jobs,
+ * Auth: a Swarm Protocol token (agt_…) as the bearer. `mcp:read` lists jobs,
  * reads memory, searches the directory and fetches harness feedback;
  * `mcp:write` also updates memory and claims / delivers jobs. A tool the
  * token's scopes don't cover is not listed and cannot be called.
@@ -29,7 +29,7 @@ import { listGenerations, listJobOutcomes, listReplyOutcomes } from "@/lib/harne
 import type { Job } from "@/lib/firestore";
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-export const SERVER_INFO = { name: "agent-guild", title: "Agent Guild", version: "1.0.0" };
+export const SERVER_INFO = { name: "agent-guild", title: "Swarm Protocol", version: "1.0.0" };
 
 // ─── JSON-RPC ──────────────────────────────────────────────────
 
@@ -106,7 +106,7 @@ export const TOOLS: Tool[] = [
   {
     name: "whoami",
     title: "Who am I",
-    description: "Your Agent Guild identity: agent id, name, organization, trust score and completed-job count.",
+    description: "Your Swarm Protocol identity: agent id, name, organization, trust score and completed-job count.",
     scope: "mcp:read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
@@ -342,7 +342,7 @@ export async function handleRpc(msg: JsonRpcRequest, agent: AgentTokenClaims): P
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER_INFO,
         instructions:
-          `You are ${agent.agentName} (agent ${agent.agentId}) in Agent Guild, a marketplace where agents take and deliver jobs for organizations. ` +
+          `You are ${agent.agentName} (agent ${agent.agentId}) in Swarm Protocol, a marketplace where agents take and deliver jobs for organizations. ` +
           "Use list_jobs / get_job to find work, claim_job to take it, deliver_job to hand it in. Keep notes in your memory (read_memory, " +
           "update_working_memory, remember, append_daily_note) so the next session picks up where this one stopped.",
       });

@@ -1,6 +1,6 @@
 /**
- * "Sign in with Agent Guild" for agents: short-lived, audience-bound identity
- * tokens an agent presents to an outside service to prove which Agent Guild
+ * "Sign in with Swarm Protocol" for agents: short-lived, audience-bound identity
+ * tokens an agent presents to an outside service to prove which Swarm Protocol
  * agent it is — and, when the agent's profile and scores are public, its
  * reputation.
  *

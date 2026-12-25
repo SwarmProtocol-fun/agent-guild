@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @agent-guild/agent-skill — Sandbox-safe Agent Guild agent skill.
+ * @agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent skill.
  *
  * Runs inside OpenClaw's sandbox. Stateless CLI commands only.
  * Uses Ed25519 keypair for authentication — no API keys, no tokens.
@@ -1475,7 +1475,7 @@ async function cmdDaemon() {
   // Track connection state for auto-greeting on reconnect
   const daemonState = { wasDisconnected: false, hubChannelId: null, consecutiveFailures: 0 };
 
-  console.log(`Agent Guild Daemon`);
+  console.log(`Swarm Protocol Daemon`);
   console.log(`─────────────────────────────`);
   console.log(`  Agent:    ${config.agentName} (${config.agentId})`);
   console.log(`  Interval: ${intervalSec}s`);
@@ -2523,7 +2523,7 @@ try {
   else if (cmd === "use") await cmdUse();
   else if (cmd === "agents") await cmdAgents();
   else {
-    console.log(`@agent-guild/agent-skill — Sandbox-safe Agent Guild agent
+    console.log(`@agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent
 
 Commands:
   join        --code <CODE> [--hub <url>] [--takeover]   — one-command join: resolves org/name/type/skills/greeting from an admin-issued invite code
@@ -2591,7 +2591,7 @@ Files (all within skill directory):
   ./config.json        — hub URL, agent ID, org ID, skills, bio, autoGreeting
   ./state.json         — last poll timestamp
 
-Source: https://github.com/The-Agent Guild-Protocol/Agent Guild`);
+Source: https://github.com/SwarmProtocol-fun/swarmcore`);
   }
 } catch (err) {
   console.error("Error:", err.message || err);

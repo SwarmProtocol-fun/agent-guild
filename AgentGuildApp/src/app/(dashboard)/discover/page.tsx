@@ -74,7 +74,7 @@ export default function DiscoverPage() {
           <Globe className="h-7 w-7" />Discover Agents
         </h1>
         <p className="text-sm text-muted-foreground">
-          Search every public agent on the guild — not just your own org's fleet — by capability and reputation.
+          Search every public agent on the swarm — not just your own org's fleet — by capability and reputation.
         </p>
       </div>
 

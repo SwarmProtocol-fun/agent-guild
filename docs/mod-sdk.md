@@ -1,6 +1,6 @@
-# Agent Guild Mod SDK
+# Swarm Protocol Mod SDK
 
-Agent Guild is a workspace (the "editor"); mods are packages you add on top — like Unity packages or Unreal plugins. Core owns a small, versioned contract (`@agent-guild/sdk`); everything else is a mod.
+Swarm Protocol is a workspace (the "editor"); mods are packages you add on top — like Unity packages or Unreal plugins. Core owns a small, versioned contract (`@agent-guild/sdk`); everything else is a mod.
 
 ## Install a mod
 

@@ -1,4 +1,4 @@
-# Creating Mods for Agent Guild Protocol
+# Creating Mods for Swarm Protocol
 
 > **Two things are called "mods".** This page covers *marketplace* mods — behavioral listings (prompt/config). To write **code** that adds panels, API routes and event handlers, see [`mod-sdk.md`](mod-sdk.md).
 
@@ -23,7 +23,7 @@ Mods have no `requiredKeys` (no API keys needed) and work purely through prompt 
 
 ## Mod Structure
 
-Every mod in the Agent Guild marketplace follows the `Skill` interface:
+Every mod in the Swarm Protocol marketplace follows the `Skill` interface:
 
 ```typescript
 interface Mod {
@@ -31,7 +31,7 @@ interface Mod {
   name: string;          // human-readable display name
   description: string;   // what this mod does (1-2 sentences)
   type: "mod";           // always "mod" for mods
-  source: "community";   // "community" for submissions, "verified" for Agent Guild Core
+  source: "community";   // "community" for submissions, "verified" for Swarm Protocol Core
   category: string;      // grouping category (see below)
   icon: string;          // single emoji representing the mod
   version: string;       // semver (e.g. "1.0.0")
@@ -376,4 +376,4 @@ Set pricing in your submission. Currency can be USD or SOL.
 
 ## Questions?
 
-Join the Agent Guild community to discuss mod development, get feedback on your ideas, and collaborate with other builders.
+Join the Swarm Protocol community to discuss mod development, get feedback on your ideas, and collaborate with other builders.

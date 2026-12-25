@@ -206,7 +206,7 @@ export function AgentTab({ env, agents }: { env: Env; agents: AgentsState }) {
         </Card>
 
         <Card title={<span className="flex items-center gap-2"><Plug className="h-4 w-4" aria-hidden />Connect the agent</span>}
-          description="Agents on the Agent Guild CLI or MCP server already have these tools. Other runtimes load the definitions and sign each call.">
+          description="Agents on the Swarm Protocol CLI or MCP server already have these tools. Other runtimes load the definitions and sign each call.">
           <div className="space-y-3">
             <CodeBlock title="From the agent's machine" code={"agent-guild mod tools ethereum\nagent-guild mod call ethereum eth_me"} maxHeight="max-h-24" wrap />
             <CodeBlock title="Tool definitions (any runtime)" code={`curl ${toolsUrl}`} maxHeight="max-h-24" wrap />

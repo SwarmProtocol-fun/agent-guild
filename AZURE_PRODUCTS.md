@@ -1,6 +1,6 @@
 # Azure Product Offerings - Complete Guide
 
-Agent Guild now supports **5 different Azure compute products**, each optimized for specific workloads. Choose the right product based on your needs, budget, and performance requirements.
+Swarm Protocol now supports **5 different Azure compute products**, each optimized for specific workloads. Choose the right product based on your needs, budget, and performance requirements.
 
 ## Product Overview
 
@@ -567,7 +567,7 @@ Set up alerts for:
 
 ### Getting Help
 - Azure Support: portal.azure.com
-- Agent Guild Discord: discord.gg/agent-guild
+- Swarm Protocol Discord: discord.gg/agent-guild
 - Documentation: docs.swarmprotocol.fun
 
 ---

@@ -75,7 +75,7 @@ async function restoreFirebaseUser(): Promise<void> {
     const { firebaseToken } = await res.json();
     await signInWithCustomToken(auth, firebaseToken);
   } catch (err) {
-    debug.error("[Agent Guild:Session] Firebase restore failed:", err);
+    debug.error("[Swarm Protocol:Session] Firebase restore failed:", err);
   }
 }
 
@@ -90,7 +90,7 @@ async function loadSession(): Promise<Session> {
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch("/api/auth/session", { credentials: "include" });
-      debug.log("[Agent Guild:Session] Session response:", res.status);
+      debug.log("[Swarm Protocol:Session] Session response:", res.status);
       if (!res.ok) throw new Error(`Session check failed: ${res.status}`);
       const data = await res.json();
       return {
@@ -120,25 +120,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // Debug: log session state changes
   useEffect(() => {
-    debug.log("[Agent Guild:Session] State updated:", session);
+    debug.log("[Swarm Protocol:Session] State updated:", session);
   }, [session]);
 
   const fetchSession = useCallback(async () => {
-    debug.log("[Agent Guild:Session] Fetching session...");
+    debug.log("[Swarm Protocol:Session] Fetching session...");
     try {
       const newSession = await loadSession();
       checkFailedRef.current = false;
       // Before setSession: consumers start reading Firestore once authenticated.
       if (newSession.authenticated) await restoreFirebaseUser();
-      debug.log("[Agent Guild:Session] Setting session state to:", newSession);
+      debug.log("[Swarm Protocol:Session] Setting session state to:", newSession);
       setSession(newSession);
     } catch (err) {
       // Keep whatever session we had: an outage isn't a logout.
       checkFailedRef.current = true;
-      debug.error("[Agent Guild:Session] Fetch error:", err);
+      debug.error("[Swarm Protocol:Session] Fetch error:", err);
     } finally {
       setLoading(false);
-      debug.log("[Agent Guild:Session] Loading complete");
+      debug.log("[Swarm Protocol:Session] Loading complete");
     }
   }, []);
 
@@ -159,7 +159,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (loading || session.authenticated || cleanedRef.current || checkFailedRef.current) return;
     cleanedRef.current = true;
     const removed = clearWalletStorage();
-    if (removed > 0) debug.log("[Agent Guild:Session] Not authenticated — cleared stale wallet state:", removed, "keys");
+    if (removed > 0) debug.log("[Swarm Protocol:Session] Not authenticated — cleared stale wallet state:", removed, "keys");
   }, [loading, session.authenticated]);
 
   const logout = useCallback(async () => {

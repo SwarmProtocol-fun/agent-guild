@@ -567,7 +567,7 @@ export function suiteRobot(suite: string): BenchRobot {
   return SUITE_CATALOG.find((x) => x.suite === suite)?.robot ?? "other";
 }
 
-/** dimOS agent harnesses a job can run; `remote` hands each case to the Agent Guild agent itself. */
+/** dimOS agent harnesses a job can run; `remote` hands each case to the Swarm Protocol agent itself. */
 export const HARNESSES = {
   pi: "dimos.evals.agents.pi",
   dimcode: "dimos.evals.agents.dimcode",

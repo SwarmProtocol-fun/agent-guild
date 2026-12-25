@@ -1,4 +1,4 @@
-# Agent Guild — Brand
+# Swarm Protocol — Brand
 
 Enterprise AI fleet orchestration platform.
 
@@ -15,7 +15,7 @@ This app has a runtime "skin" system (`src/contexts/SkinContext.tsx` + `src/app/
 
 - `:root` / `.dark` in `globals.css`: `--primary`/`--ring: 262 96% 55%` (violet), `--color-amber-50..950` remapped to a violet OKLCH ramp (hue 262).
 - Secondary/gradient accent (blue `#27A0FD`) is used directly (not tokenized) in gradients, glows, chart series, and the 3D mascot — anywhere the old palette paired gold with orange.
-- `SKINS` array `classic` entry (`SkinContext.tsx`): `colors: ["#7221FA", "#5B8FFD", "#27A0FD"]` — used by `GradientText` on the "Agent Guild" wordmark.
+- `SKINS` array `classic` entry (`SkinContext.tsx`): `colors: ["#7221FA", "#5B8FFD", "#27A0FD"]` — used by `GradientText` on the "Swarm Protocol" wordmark.
 - `useChartPalette()` (`chart-theme.ts`) `classic` entry: primary/secondary/accent set to violet/blue/mid-blue; `success`/`danger`/`muted` (genuine semantic colors, not brand) left alone.
 
 ## Light mode ("paper")

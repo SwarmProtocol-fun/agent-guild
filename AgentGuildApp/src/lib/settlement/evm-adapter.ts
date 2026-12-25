@@ -15,7 +15,7 @@ const MEMO_PREFIX = "agent-guild:receipt:";
  *
  * If the chain has a deployed AgentRegistry (contracts.agentRegistry), we
  * call updateCredit() the same way the platform's on-chain credit updates
- * already do elsewhere. If not (e.g. Tempo, which has no Agent Guild
+ * already do elsewhere. If not (e.g. Tempo, which has no Swarm Protocol
  * contracts deployed yet), we fall back to a plain transaction carrying the
  * receipt hash as calldata plus a USDC transfer if configured — the EVM
  * equivalent of Solana's memo-instruction receipt commit. No new contract

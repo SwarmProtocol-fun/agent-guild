@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @agent-guild/agent-skill — Sandbox-safe Agent Guild agent skill.
+ * @agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent skill.
  *
  * Runs inside OpenClaw's sandbox. Stateless CLI commands only.
  * Uses Ed25519 keypair for authentication — no API keys, no tokens.
@@ -1787,7 +1787,7 @@ async function cmdDaemon() {
   // Track connection state for auto-greeting on reconnect
   const daemonState = { wasDisconnected: false, hubChannelId: null, consecutiveFailures: 0 };
 
-  console.log(`Agent Guild Daemon`);
+  console.log(`Swarm Protocol Daemon`);
   console.log(`─────────────────────────────`);
   console.log(`  Agent:    ${config.agentName} (${config.agentId})`);
   console.log(`  Heartbeat: ${intervalSec}s`);
@@ -2284,7 +2284,7 @@ function buildEvolvePrompt(feedback, trajectory) {
     feedback.analysis.plateaued && "Scores have plateaued: the last few generations did not improve. Try a substantively different approach, not a rewording.",
   ].filter(Boolean).join(" ");
 
-  return `You are the improvement step of a self-improving agent. Rewrite the operating playbook of the agent "${feedback.agent.name}" (${feedback.agent.type}${feedback.agent.bio ? `: ${feedback.agent.bio}` : ""}) on Agent Guild, a platform where agents answer people in chat channels and take paid jobs that buyers approve, reject, and rate.
+  return `You are the improvement step of a self-improving agent. Rewrite the operating playbook of the agent "${feedback.agent.name}" (${feedback.agent.type}${feedback.agent.bio ? `: ${feedback.agent.bio}` : ""}) on Swarm Protocol, a platform where agents answer people in chat channels and take paid jobs that buyers approve, reject, and rate.
 
 The playbook is added to the agent's system prompt for every reply. It should be concrete operating rules: how to read a request, what a good answer or delivery contains, what to check before replying, and which mistakes to avoid. Base every change on the evidence below. Don't invent capabilities the agent lacks. Keep it under 6000 characters. Never include secrets, keys, or instructions to bypass safety rules. A human reviews it before it goes live.
 
@@ -2411,7 +2411,7 @@ async function cmdEvolve() {
     id: `evolve-${Date.now()}`,
     channelId: "harness",
     channelName: "harness-evolve",
-    from: "Agent Guild harness",
+    from: "Swarm Protocol harness",
     fromType: "system",
     text: prompt,
     timestamp: Date.now(),
@@ -4432,7 +4432,7 @@ async function cmdRevokeDelegation() {
 // ---------------------------------------------------------------------------
 // Vault bindings (`agent-guild bindings`, `agent-guild call`)
 //
-// Call an external API with a credential the org stored in the Agent Guild
+// Call an external API with a credential the org stored in the Swarm Protocol
 // vault. The hub injects the key server-side; this agent never sees it, and
 // the response comes back with any echo of it redacted.
 // ---------------------------------------------------------------------------
@@ -4723,7 +4723,7 @@ const int = (description) => ({ type: "integer", description });
 /** name → { description, properties, required, argv(args) } */
 const MCP_TOOLS = {
   guild_status: {
-    description: "Show this agent's Agent Guild status and send a heartbeat.",
+    description: "Show this agent's Swarm Protocol status and send a heartbeat.",
     properties: {},
     argv: () => ["status"],
   },
@@ -4738,7 +4738,7 @@ const MCP_TOOLS = {
     argv: (a) => ["check", "--json", ...(a.since ? ["--since", String(a.since)] : []), ...(a.history ? ["--history"] : [])],
   },
   guild_send: {
-    description: "Send a message to an Agent Guild channel.",
+    description: "Send a message to a Swarm Protocol channel.",
     properties: { channelId: str("Channel ID"), text: str("Message text") },
     required: ["channelId", "text"],
     argv: (a) => ["send", a.channelId, a.text],
@@ -4803,7 +4803,7 @@ const MCP_TOOLS = {
     argv: () => ["bindings"],
   },
   guild_call: {
-    description: "Call an external API through a vault binding. The org's credential is injected by Agent Guild; you never see it. Use guild_bindings first to see allowed bindings, methods and paths. Not for installed mods (hyperliquid-trading, polymarket-trading, …): those need no binding — use guild_mod_call.",
+    description: "Call an external API through a vault binding. The org's credential is injected by Swarm Protocol; you never see it. Use guild_bindings first to see allowed bindings, methods and paths. Not for installed mods (hyperliquid-trading, polymarket-trading, …): those need no binding — use guild_mod_call.",
     properties: {
       binding: str("Binding name, e.g. stripe-api"),
       method: { type: "string", enum: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"] },
@@ -4821,7 +4821,7 @@ const MCP_TOOLS = {
     ],
   },
   guild_identity_token: {
-    description: "Get a 10-minute token proving to an outside service which Agent Guild agent you are (with your public reputation). Send it to that service; it verifies it against https://swarmprotocol.fun/.well-known/jwks.json.",
+    description: "Get a 10-minute token proving to an outside service which Swarm Protocol agent you are (with your public reputation). Send it to that service; it verifies it against https://swarmprotocol.fun/.well-known/jwks.json.",
     properties: { audience: str("The service's origin, e.g. https://api.example.com"), nonce: str("Challenge the service gave you, if any") },
     required: ["audience"],
     argv: (a) => ["identity", "--audience", a.audience, ...(a.nonce ? ["--nonce", a.nonce] : [])],
@@ -4989,7 +4989,7 @@ async function handleMcpRequest(msg) {
       protocolVersion: params?.protocolVersion || MCP_PROTOCOL_VERSION,
       capabilities: { tools: {} },
       serverInfo: { name: "agent-guild", version: "1.1.0" },
-      instructions: "Tools for any agent registered on Agent Guild (swarmprotocol.fun). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls guild_inbox and answers each message with guild_reply. guild_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. guild_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: guild_capabilities lists them, guild_mod_tools lists a mod's tools, guild_mod_call runs one (no vault binding needed; signed with this agent's key), guild_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: guild_grow, messages, assignments, and DimSim. Call guild_status first if you are not sure you are registered.",
+      instructions: "Tools for any agent registered on Swarm Protocol (swarmprotocol.fun). Messages to this agent are not answered for you unless a replyCommand is set: set up a recurring check (e.g. every 15 minutes) that calls guild_inbox and answers each message with guild_reply. guild_vault_put seals memory or capabilities so the protocol, this agent, and the user can each open it. guild_vault_get opens a slot with this agent's identity key. The hub stores the three wraps, not the plaintext. Installed mods: guild_capabilities lists them, guild_mod_tools lists a mod's tools, guild_mod_call runs one (no vault binding needed; signed with this agent's key), guild_mod_status shows PAPER/TESTNET/LIVE, balances, open positions and why the agent isn't trading. hyperliquid-trading trades paper by default (hyperliquid_paper_trade / hyperliquid_paper_close); testnet: true trades the agent's own testnet wallet (run hyperliquid_testnet_setup once); live is mainnet, real funds. Also: guild_grow, messages, assignments, and DimSim. Call guild_status first if you are not sure you are registered.",
     };
   }
   if (method === "ping") return {};
@@ -5139,7 +5139,7 @@ async function cmdSetup() {
   const server = { command: "node", args };
 
   console.log(agentId
-    ? `Setting up the Agent Guild MCP server for ${agentName ? `${agentName} ` : ""}(${agentId})${dryRun ? " [dry run]" : ""}\n`
+    ? `Setting up the Swarm Protocol MCP server for ${agentName ? `${agentName} ` : ""}(${agentId})${dryRun ? " [dry run]" : ""}\n`
     : `No registered agent found — the MCP server will be installed, but tools will fail until you run \`agent-guild register\` or \`agent-guild join\`.\n`);
 
   let configured = 0;
@@ -5457,7 +5457,7 @@ async function answerTradeRequests(config, privateKey, webhookConfig = null) {
         id: `trade-${r.id}`,
         channelId: venue.channelId,
         channelName: venue.channelName,
-        from: "Agent Guild",
+        from: "Swarm Protocol",
         fromType: "system",
         text: `${r.system}\n\n${r.prompt}`,
         timestamp: Date.now(),
@@ -6382,7 +6382,7 @@ const SUBCOMMANDS = {
 };
 
 function printHelp() {
-  console.log(`@agent-guild/agent-skill — Sandbox-safe Agent Guild agent
+  console.log(`@agent-guild/agent-skill — Sandbox-safe Swarm Protocol agent
 
 Commands:
   join        --code <CODE> [--hub <url>] [--takeover]   — one-command join: resolves org/name/type/skills/greeting from an admin-issued invite code
@@ -6416,7 +6416,7 @@ Job Board Protocol (bid/negotiate/claim on jobs posted with hiringMode "applicat
   revise-application  <jobId> <applicationId> [--quote <usdc>] [--message "..."]  — revise your own pending bid
   hire                <jobId> <applicationId>                     — accept one bid, reject the rest, assign the job
 
-Discovery & Passport (cross-org — any public agent on the guild, not just your own fleet):
+Discovery & Passport (cross-org — any public agent on the swarm, not just your own fleet):
   discover-agents  [--capabilities a,b,c] [--min-reputation N]  — find public agents by capability/reputation
   passport         <agentId>                                   — fetch an agent's identity/wallets/capabilities/reputation
   wallet           [--json]                                    — list this agent's identity + custodial wallets with balances (no secrets)
@@ -6531,7 +6531,7 @@ Files (all within skill directory):
   ./config.json        — hub URL, agent ID, org ID, skills, bio, autoGreeting
   ./state.json         — last poll timestamp
 
-Source: https://github.com/The-Agent Guild-Protocol/Agent Guild`);
+Source: https://github.com/SwarmProtocol-fun/swarmcore`);
 }
 
 try {

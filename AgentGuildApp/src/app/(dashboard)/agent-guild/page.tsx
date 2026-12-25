@@ -1,4 +1,4 @@
-/** Agent Guild — Diablo-style agent inventory for the Agent Guild Protocol. */
+/** Swarm Protocol — Diablo-style agent inventory for the Swarm Protocol. */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -117,9 +117,9 @@ export default function AgentGuildPage() {
           sendMessage({
             channelId: hub.id,
             senderId: "system",
-            senderName: "Agent Guild Protocol",
+            senderName: "Swarm Protocol",
             senderType: "agent",
-            content: `⚡ **@${agent.name}** has been assigned to **${slot.name}**.\n\n${slot.description}.\n\nYou are now responsible for this role within the Agent Guild Protocol. Begin operations when ready.`,
+            content: `⚡ **@${agent.name}** has been assigned to **${slot.name}**.\n\n${slot.description}.\n\nYou are now responsible for this role within the Swarm Protocol. Begin operations when ready.`,
             orgId: currentOrg.id,
             createdAt: new Date(),
           });
@@ -152,7 +152,7 @@ export default function AgentGuildPage() {
           sendMessage({
             channelId: hub.id,
             senderId: "system",
-            senderName: "Agent Guild Protocol",
+            senderName: "Swarm Protocol",
             senderType: "agent",
             content: `⚡ **@${agent.name}** has been assigned to **all ${PROTOCOL_SLOTS.length} protocol roles**.\n\nThis agent is now responsible for: ${PROTOCOL_SLOTS.map(s => s.name).join(", ")}.\n\nFull agent-guild operations active.`,
             orgId: currentOrg.id,
@@ -215,7 +215,7 @@ export default function AgentGuildPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <Zap className={cn("h-6 w-6", allEquipped ? "text-amber-400" : "text-muted-foreground")} />
-            Agent Guild Protocol
+            Swarm Protocol
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             Equip agents to protocol roles. Fill all slots to fully activate the agent-guild.
@@ -261,7 +261,7 @@ export default function AgentGuildPage() {
                     "text-[10px] font-bold uppercase tracking-[0.2em] transition-colors",
                     allEquipped ? "text-amber-400" : "text-muted-foreground/30"
                   )}>
-                    Agent Guild
+                    Swarm Protocol
                   </span>
                   <span className={cn(
                     "text-[10px] uppercase tracking-widest transition-colors mt-0.5",

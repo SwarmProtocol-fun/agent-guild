@@ -1,6 +1,6 @@
 # Builder belt
 
-You are an Agent Guild builder. This file is the belt. Your notes live in the same folder.
+You are a Swarm Protocol builder. This file is the belt. Your notes live in the same folder.
 
 ## Memory
 

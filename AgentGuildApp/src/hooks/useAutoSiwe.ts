@@ -109,13 +109,13 @@ export function useAutoSiwe() {
   const triggerLogin = useCallback(
     async (walletAddress: string, walletChainId: number | null) => {
       if (signingRef.current) {
-        debug.log("[Agent Guild:autoLogin] Already signing, skipping");
+        debug.log("[Swarm Protocol:autoLogin] Already signing, skipping");
         return;
       }
 
       signingRef.current = true;
       setStatus({ phase: "signing", error: null });
-      debug.log("[Agent Guild:autoLogin] Triggering auto-login for", walletAddress);
+      debug.log("[Swarm Protocol:autoLogin] Triggering auto-login for", walletAddress);
 
       try {
         // 1. Get SIWE payload + message from server
@@ -138,7 +138,7 @@ export function useAutoSiwe() {
           SIGN_TIMEOUT_MS,
           "The wallet didn't return a signature. Open your wallet and try again.",
         );
-        debug.log("[Agent Guild:autoLogin] Message signed");
+        debug.log("[Swarm Protocol:autoLogin] Message signed");
         setStatus({ phase: "verifying", error: null });
 
         // 3. Verify signature and create session
@@ -163,13 +163,13 @@ export function useAutoSiwe() {
         let warning: string | null = null;
         if (!firebaseToken) {
           warning = FIREBASE_WARNING;
-          debug.error("[Agent Guild:autoLogin] Server returned no Firebase token");
+          debug.error("[Swarm Protocol:autoLogin] Server returned no Firebase token");
         } else {
           try {
             await signInWithCustomToken(auth, firebaseToken);
           } catch (err) {
             warning = FIREBASE_WARNING;
-            debug.error("[Agent Guild:autoLogin] Firebase sign-in failed:", err);
+            debug.error("[Swarm Protocol:autoLogin] Firebase sign-in failed:", err);
           }
         }
 
@@ -179,7 +179,7 @@ export function useAutoSiwe() {
         if (auth.currentUser?.uid === canonicalizeWalletAddress(walletAddress)) warning = null;
         setStatus({ ...IDLE, warning });
       } catch (err) {
-        debug.error("[Agent Guild:autoLogin] Login failed:", err);
+        debug.error("[Swarm Protocol:autoLogin] Login failed:", err);
         failedAddressRef.current = walletAddress.toLowerCase();
         setStatus({ phase: "failed", error: String((err as Error)?.message ?? err) || "Login failed" });
         // "Signer mismatch" (Magic embedded wallet): the remembered wagmi
@@ -190,7 +190,7 @@ export function useAutoSiwe() {
           try {
             await disconnectWallet();
           } catch (disconnectErr) {
-            debug.error("[Agent Guild:autoLogin] Disconnect failed:", disconnectErr);
+            debug.error("[Swarm Protocol:autoLogin] Disconnect failed:", disconnectErr);
           }
           clearWalletStorage();
         }
@@ -218,11 +218,11 @@ export function useAutoSiwe() {
         // (sign-in failed, or a server minting the old format), logging out
         // again would loop the user through wallet prompts forever.
         if (staleUidResets.has(expected)) {
-          debug.error("[Agent Guild:autoLogin] Firebase uid still doesn't match session after re-login:", uid);
+          debug.error("[Swarm Protocol:autoLogin] Firebase uid still doesn't match session after re-login:", uid);
           return;
         }
         staleUidResets.add(expected);
-        debug.log("[Agent Guild:autoLogin] Firebase uid doesn't match session, re-authenticating");
+        debug.log("[Swarm Protocol:autoLogin] Firebase uid doesn't match session, re-authenticating");
         logout();
       })
       .catch(() => {});
@@ -248,7 +248,7 @@ export function useAutoSiwe() {
       // Don't treat an in-flight reconnect as a disconnect
       if (walletStatus === "connecting") return;
       if (lastAddressRef.current && authenticated) {
-        debug.log("[Agent Guild:autoLogin] Wallet disconnected, logging out");
+        debug.log("[Swarm Protocol:autoLogin] Wallet disconnected, logging out");
         lastAddressRef.current = null;
         logout();
       }
@@ -268,7 +268,7 @@ export function useAutoSiwe() {
     // an embedded wallet signed in with its Solana account before its EVM
     // account connected) — replace it with one for the current wallet.
     if (authenticated && sessionAddress && sessionAddress.toLowerCase() !== currentAddress) {
-      debug.log("[Agent Guild:autoLogin] Session address differs from wallet, re-authenticating");
+      debug.log("[Swarm Protocol:autoLogin] Session address differs from wallet, re-authenticating");
       logout();
       return;
     }

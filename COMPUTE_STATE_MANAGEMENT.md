@@ -2,7 +2,7 @@
 
 ## Overview
 
-Compute instances in Agent Guild follow a **state machine** with automatic recovery for stuck states. This document outlines the state transitions, error handling, and debugging tools.
+Compute instances in Swarm Protocol follow a **state machine** with automatic recovery for stuck states. This document outlines the state transitions, error handling, and debugging tools.
 
 ---
 
@@ -568,7 +568,7 @@ describe("Computer state machine", () => {
 
 ## Summary
 
-Agent Guild's compute state management provides:
+Swarm Protocol's compute state management provides:
 
 - ✅ **Automatic recovery** from stuck states (10 min timeout)
 - ✅ **Force reset** for manual intervention

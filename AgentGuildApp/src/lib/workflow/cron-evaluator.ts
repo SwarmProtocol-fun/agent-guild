@@ -306,7 +306,7 @@ export async function evaluateRegularCronJobs(): Promise<{
         await sendMessage({
           channelId: hub.id,
           senderId: "system",
-          senderName: "Agent Guild Protocol",
+          senderName: "Swarm Protocol",
           senderType: "agent",
           content,
           orgId: job.orgId,

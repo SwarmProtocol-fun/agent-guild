@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — AWS EC2 Provider
+ * Swarm Protocol Compute — AWS EC2 Provider
  *
  * Uses EC2 for VM lifecycle, SSM Run Command for remote execution,
  * and SSM Session Manager for secure interactive access.
@@ -271,7 +271,7 @@ export class AwsComputeProvider implements ComputeProvider {
   private buildUserData(config: InstanceConfig): string {
     return `#!/bin/bash
 set -e
-# Install lightweight desktop + VNC + noVNC for Agent Guild desktop access
+# Install lightweight desktop + VNC + noVNC for Swarm Protocol desktop access
 apt-get update -y
 DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-terminal tigervnc-standalone-server novnc websockify xdotool imagemagick
 # Configure VNC

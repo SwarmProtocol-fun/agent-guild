@@ -307,7 +307,7 @@ const azureVms = await computeClient.virtualMachines.list(resourceGroup);
 const firestoreVms = await db.collection("computers").where("provider", "==", "azure").get();
 
 for (const azureVm of azureVms) {
-  if (!azureVm.tags?.["agent-guild:managed"]) continue; // Skip non-Agent Guild VMs
+  if (!azureVm.tags?.["agent-guild:managed"]) continue; // Skip non-Swarm Protocol VMs
 
   const exists = firestoreVms.docs.some(doc => doc.data().providerInstanceId === azureVm.name);
   if (!exists) {

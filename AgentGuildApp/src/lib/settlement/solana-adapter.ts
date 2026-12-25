@@ -38,7 +38,7 @@ function loadPlatformKeypair(): Keypair {
  * Payment + receipt is a plain transaction — a standard SPL token transfer
  * plus a standard Memo-program instruction, verifiable by anyone reading the
  * transaction, nothing bespoke to audit. Reputation is a separate, best-effort
- * call into the Agent Guild Anchor program's `updateCredit` instruction (see
+ * call into the Swarm Protocol Anchor program's `updateCredit` instruction (see
  * lib/solana/platform.ts), signed by the platform authority keypair — a
  * different key than the settlement wallet that pays the transfer above.
  * It never throws: if the agent isn't registered on-chain yet, or the

@@ -1,5 +1,5 @@
 /**
- * Agent Guild Compute — Provider Abstraction
+ * Swarm Protocol Compute — Provider Abstraction
  *
  * Decouples all compute operations from any specific VM provider.
  * Supports E2B Desktop Sandbox as the primary real provider.
@@ -49,7 +49,7 @@ export function checkProviderAvailability(providerKey: string): ProviderAvailabi
     azure: "Microsoft Azure",
     aws: "AWS EC2",
     gcp: "GCP Compute Engine",
-    "agent-guild-node": "Agent Guild Node",
+    "agent-guild-node": "Swarm Protocol Node",
     stub: "Development (Stub)",
   };
 

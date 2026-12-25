@@ -135,7 +135,7 @@ export class AiAvatar {
   }
 
   /**
-   * Agent Guild embed: glide the visual toward the body pose instead of snapping.
+   * Swarm Protocol embed: glide the visual toward the body pose instead of snapping.
    * The embed's act() moves the body up to 2 m and turns up to 180° in one call,
    * so snapping reads as teleporting. The visual follows the body's poses in
    * order (so a move that lands mid-glide doesn't cut a corner through the
@@ -231,7 +231,7 @@ export class AiAvatar {
   }
 
   /**
-   * Agent Guild embed: which robot to show — "go2" (the GLB), or a procedural
+   * Swarm Protocol embed: which robot to show — "go2" (the GLB), or a procedural
    * "rover" or "humanoid" (there are no models for those). Only the look
    * changes here; the embed API changes the camera mount and collisions.
    */

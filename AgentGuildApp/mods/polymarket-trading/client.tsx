@@ -1264,7 +1264,7 @@ function AgentTab({ agent, account, caps, install, onPrompt }: {
     [`${mode === "live" ? "Live" : "Paper"} account${account ? ` · ${usd(account.cash)} cash` : ""}`, account ? (account.cash ?? 0) > 0 : null],
   ];
   const cli = [
-    "# From the agent's machine (Agent Guild Connect CLI):",
+    "# From the agent's machine (Swarm Protocol Connect CLI):",
     `agent-guild --as ${agent.agentId} mod tools polymarket-trading`,
     `agent-guild --as ${agent.agentId} mod call polymarket-trading polymarket_markets '{"q":"bitcoin"}'`,
     "",

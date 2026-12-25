@@ -1,4 +1,4 @@
-/** Agent Guild Canvas — React Flow visual workflow editor with integrated execution. */
+/** Swarm Protocol Canvas — React Flow visual workflow editor with integrated execution. */
 'use client';
 
 import { useCallback, useRef, useState, useMemo } from 'react';

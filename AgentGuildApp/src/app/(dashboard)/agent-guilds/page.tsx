@@ -1,4 +1,4 @@
-/** Agent Guilds/Projects — Create and manage projects that group agents, tasks, and resources. */
+/** Swarms/Projects — Create and manage projects that group agents, tasks, and resources. */
 "use client";
 
 import { useState, useEffect } from "react";

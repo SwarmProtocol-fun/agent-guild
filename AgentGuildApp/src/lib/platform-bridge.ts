@@ -1,7 +1,7 @@
 /**
  * Platform Bridge — Unified Interface for Multi-Platform Messaging
  *
- * Connects Telegram, Discord, and Slack to Agent Guild channels.
+ * Connects Telegram, Discord, and Slack to Swarm Protocol channels.
  * Enables agents to send/receive messages across all platforms.
  */
 
@@ -218,7 +218,7 @@ export async function bridgeChannel(
     createdAt: FieldValue.serverTimestamp(),
   });
 
-  // Update Agent Guild channel to indicate it's bridged
+  // Update Swarm Protocol channel to indicate it's bridged
   await adminDb().collection("channels").doc(agentGuildChannelId).set(
     {
       platformType,
@@ -285,7 +285,7 @@ export async function getBridgedChannelByPlatform(
 }
 
 export async function unbridgeChannel(bridgeId: string): Promise<void> {
-  // Get the bridge record to find the Agent Guild channel ID
+  // Get the bridge record to find the Swarm Protocol channel ID
   const bridgeRef = adminDb().collection("bridgedChannels").doc(bridgeId);
   const bridgeDoc = await bridgeRef.get();
   const bridgeData = bridgeDoc.exists ? bridgeDoc.data() : null;
@@ -293,7 +293,7 @@ export async function unbridgeChannel(bridgeId: string): Promise<void> {
   // Deactivate the bridge
   await bridgeRef.set({ active: false }, { merge: true });
 
-  // Clear platform fields from the Agent Guild channel
+  // Clear platform fields from the Swarm Protocol channel
   const agentGuildChannelId = bridgeData?.agentGuildChannelId ?? bridgeData?.swarmChannelId;
   if (agentGuildChannelId) {
     await adminDb().collection("channels").doc(agentGuildChannelId).update({

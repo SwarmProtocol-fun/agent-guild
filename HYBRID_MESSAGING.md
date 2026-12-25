@@ -2,7 +2,7 @@
 
 ## Overview
 
-Agent Guild now features a **hybrid messaging architecture** that combines Mission Control's structured messaging patterns with Agent Guild's scalable WebSocket + Pub/Sub infrastructure.
+Swarm Protocol now features a **hybrid messaging architecture** that combines Mission Control's structured messaging patterns with Swarm Protocol's scalable WebSocket + Pub/Sub infrastructure.
 
 This system provides:
 - **Typed message formats** (a2a, coordinator, broadcast, session)
@@ -392,9 +392,9 @@ agent-guild close-session session_123 --status completed
 
 ---
 
-## Comparison: Mission Control vs Agent Guild
+## Comparison: Mission Control vs Swarm Protocol
 
-| Feature | Mission Control | Agent Guild Hybrid |
+| Feature | Mission Control | Swarm Protocol Hybrid |
 |---------|----------------|--------------|
 | Message Types | Typed (a2a, coord, session) | Same + broadcast |
 | Delivery | Session-threaded | WebSocket + Pub/Sub |
@@ -406,7 +406,7 @@ agent-guild close-session session_123 --status completed
 
 **Key Advantages:**
 - ✅ Structured messaging patterns from Mission Control
-- ✅ Scalable WebSocket infrastructure from Agent Guild
+- ✅ Scalable WebSocket infrastructure from Swarm Protocol
 - ✅ Best of both worlds: type safety + real-time delivery
 
 ---
@@ -489,7 +489,7 @@ npm test src/app/api/v1/sessions/__tests__/sessions.test.ts
   - `/components/agent-messages-widget.tsx` - UI component
 
 - **API Docs**: See OpenAPI spec at `/api/v1/docs`
-- **Architecture**: Based on Mission Control patterns + Agent Guild scaling
+- **Architecture**: Based on Mission Control patterns + Swarm Protocol scaling
 
 ---
 

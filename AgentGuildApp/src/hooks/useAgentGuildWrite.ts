@@ -1,5 +1,5 @@
 /**
- * React hook for write operations against the Agent Guild Solana program.
+ * React hook for write operations against the Swarm Protocol Solana program.
  * Signs with whatever wallet is connected via `@solana/wallet-adapter-react`
  * (bypassing the app's chain-agnostic wallet facade, same as the old
  * ethers/window.ethereum hook did for EVM — the facade has no

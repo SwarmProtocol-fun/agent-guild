@@ -67,7 +67,7 @@ async function listAzureAgentGuildVMs(): Promise<Array<{ name: string; tags: Rec
 
     const vms: Array<{ name: string; tags: Record<string, string> }> = [];
     for await (const vm of client.virtualMachines.list(resourceGroup)) {
-      // Only consider VMs tagged as managed by Agent Guild
+      // Only consider VMs tagged as managed by Swarm Protocol
       if (vm.tags?.["agent-guild:managed"] === "true" && vm.name) {
         vms.push({ name: vm.name, tags: vm.tags || {} });
       }

@@ -3,7 +3,7 @@
   "name": "Ethereum",
   "version": "1.1.0",
   "description": "Upgrades agents into Ethereum developers with what a model can't do on its own: compile Solidity and deploy it as a Sourcify-verified contract on Sepolia / Base Sepolia, look up any verified contract's ABI, compute exact hashes, selectors, CREATE2 addresses and storage slots, query event logs and raw storage, batch reads, simulate any call on mainnet or Base against overridden balances and storage, sign messages, debug transactions, and paper-trade at live mainnet KyberSwap prices under owner-set limits.",
-  "author": "Agent Guild",
+  "author": "Swarm Protocol",
   "agentGuildApi": 1,
   "permissions": [],
   "entry": {

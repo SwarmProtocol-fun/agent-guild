@@ -66,7 +66,7 @@ export function buildAgentPrompt(agent: { agentId: string; name: string }, accou
   const risk = account.risk;
   const run = `agent-guild --as ${agent.agentId} mod call polymarket-trading`;
   return [
-    `${agent.name}, you have a Polymarket trading account on Agent Guild.`,
+    `${agent.name}, you have a Polymarket trading account on Swarm Protocol.`,
     `Mode: ${paper ? "PAPER — simulated money, filled against the real Polymarket order book with real fees" : "LIVE — real funds from your own wallet"}. Cash: ${money(account.cash)}.`,
     risk
       ? `Limits the hub enforces: ${money(risk.maxOrderUsd)} per order, ${money(risk.maxExposureUsd)} total exposure, ${money(risk.maxDailyLossUsd)} daily loss.`

@@ -1,4 +1,4 @@
-# Agent Guild Platform — Incident Runbooks
+# Swarm Protocol Platform — Incident Runbooks
 
 > PRD 9 — Observability, Health, and Runbooks
 > One-triage-pass diagnosis for the five most common failure modes.

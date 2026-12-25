@@ -1,4 +1,4 @@
-/** Dashboard — the guild command center: what needs you today, what's moving, who to hire, and how it's trending. */
+/** Dashboard — the swarm command center: what needs you today, what's moving, who to hire, and how it's trending. */
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';

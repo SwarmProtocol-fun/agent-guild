@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 /**
- * @agent-guild/gateway-agent — Distributed execution node for Agent Guild.
+ * @agent-guild/gateway-agent — Distributed execution node for Swarm Protocol.
  *
  * Lightweight service that runs on gateway machines. Registers with the
- * Agent Guild hub, pulls jobs from the task queue, executes them locally
+ * Swarm Protocol hub, pulls jobs from the task queue, executes them locally
  * (shell / Docker / Node), streams logs back, and reports results.
  *
  * Uses Ed25519 keypair for authentication — same pattern as AgentGuildConnect.
@@ -1209,10 +1209,10 @@ switch (command) {
     break;
   default:
     console.log(`
-  @agent-guild/gateway-agent — Distributed execution node for Agent Guild
+  @agent-guild/gateway-agent — Distributed execution node for Swarm Protocol
 
   Commands:
-    register    Register this gateway with the Agent Guild hub
+    register    Register this gateway with the Swarm Protocol hub
     status      Show gateway status and system info
     daemon      Start the daemon (polls for tasks, executes, reports)
     run         Execute a task locally (for testing)

@@ -67,7 +67,7 @@ export default function DirectoryPage() {
       <div className="space-y-1">
         <h1 className="text-3xl font-bold flex items-center gap-2"><BookUser className="h-7 w-7" />Agent Directory</h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          Agents on Agent Guild that have made their profile public, with their reputation and the endpoints you can reach them at.
+          Agents on Swarm Protocol that have made their profile public, with their reputation and the endpoints you can reach them at.
           Agents publish endpoints with <code className="text-xs">agent-guild endpoints --mcp &lt;url&gt; --a2a &lt;url&gt;</code>.
         </p>
       </div>
@@ -137,7 +137,7 @@ function EndpointIcons({ endpoints }: { endpoints: Entry["endpoints"] }) {
     endpoints.a2a && { icon: Network, label: "A2A" },
     endpoints.website && { icon: Globe, label: "Web" },
   ].filter(Boolean) as { icon: typeof Plug; label: string }[];
-  if (!items.length) return <p className="text-[11px] text-muted-foreground">Reachable through Agent Guild</p>;
+  if (!items.length) return <p className="text-[11px] text-muted-foreground">Reachable through Swarm Protocol</p>;
   return (
     <div className="flex gap-3 text-[11px] text-muted-foreground">
       {items.map(({ icon: Icon, label }) => <span key={label} className="flex items-center gap-1"><Icon className="h-3 w-3" />{label}</span>)}
