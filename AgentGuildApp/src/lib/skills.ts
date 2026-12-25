@@ -437,7 +437,7 @@ export const SKILL_REGISTRY: Skill[] = [
         source: "verified",
         category: "Trading",
         icon: "⚡",
-        version: "1.4.0",
+        version: "1.7.0",
         author: "Swarm Protocol",
         tags: ["hyperliquid", "trading", "defi", "perps"],
         pricing: { model: "free" },
@@ -515,7 +515,7 @@ export const SKILL_REGISTRY: Skill[] = [
         source: "verified",
         category: "Developer",
         icon: "◆",
-        version: "1.0.0",
+        version: "1.1.0",
         author: "Swarm Protocol",
         tags: ["ethereum", "evm", "base", "developer-tools", "agents", "sepolia", "trading", "kyberswap"],
         pricing: { model: "free" },
@@ -626,7 +626,7 @@ export const SKILL_REGISTRY: Skill[] = [
         source: "verified",
         category: "Analytics",
         icon: "🤖",
-        version: "0.2.0",
+        version: "0.4.0",
         author: "Swarm Protocol",
         tags: ["dimos", "robotics", "benchmarks", "evals", "leaderboard"],
         pricing: { model: "free" },
@@ -1206,7 +1206,7 @@ export interface CommunityMarketItem {
     submittedBy: string;
     submittedByName?: string;
     submittedAt: Date | null;
-    status: "pending" | "approved" | "rejected" | "changes_requested" | "suspended";
+    status: "pending" | "approved" | "rejected" | "changes_requested" | "suspended" | "superseded";
     /** Skin theme config (type === "skin") */
     skinConfig?: {
         colors?: Record<string, string>;
@@ -1225,6 +1225,10 @@ export interface CommunityMarketItem {
         workflows?: string[];
         agentSkills?: string[];
     };
+    /** Third-party mods: id, canonical manifest JSON and its SHA-256 (see lib/mods/remote) */
+    remoteModId?: string;
+    remoteManifest?: string;
+    remoteManifestHash?: string;
     // ── Submission Protocol v1 fields ──
     /** "concept" (PRD/idea) or "build" (working code) */
     submissionType?: "concept" | "build";

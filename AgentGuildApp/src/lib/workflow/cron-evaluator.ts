@@ -5,7 +5,8 @@
  * per-minute granularity even if the evaluator runs multiple times per minute.
  *
  * 5-field format: minute hour dayOfMonth month dayOfWeek
- * Supports: *, N, N-M (ranges), N,M (lists), *​/N (steps)
+ * Supports: *, N, N-M (ranges), N,M (lists), steps on any of those, 7 as Sunday,
+ * and day/month names (MON, JAN)
  */
 
 import { adminDb } from "@/lib/firebase-admin";
@@ -18,40 +19,40 @@ import { recordCronExecution, type AgentExecutionResult } from "@/lib/cron-histo
 
 // ── Cron Expression Parser ───────────────────────────────────────────────────
 
-/** Check if a single cron field matches a given value */
-function fieldMatches(field: string, value: number, min: number, max: number): boolean {
-  // Wildcard
-  if (field === "*") return true;
+const DAY_NAMES = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-  // Step: */N
-  if (field.startsWith("*/")) {
-    const step = parseInt(field.slice(2), 10);
-    if (isNaN(step) || step <= 0) return false;
-    return (value - min) % step === 0;
-  }
+/** Read one number or name in a cron field; NaN if it is neither. */
+function cronNumber(token: string, min: number, names: string[]): number {
+  if (/^\d+$/.test(token)) return parseInt(token, 10);
+  const index = names.indexOf(token.toUpperCase());
+  return index === -1 ? NaN : index + min;
+}
 
-  // Comma-separated list: N,M,...
-  const parts = field.split(",");
-  for (const part of parts) {
-    const trimmed = part.trim();
+/**
+ * Check if a single cron field matches a given value.
+ * Each comma-separated item is `*`, `N` or `N-M`, optionally followed by `/step`.
+ * `N/step` runs from N to the end of the field. Malformed items never match.
+ */
+function fieldMatches(field: string, value: number, min: number, max: number, names: string[] = []): boolean {
+  return field.split(",").some((item) => {
+    const [range, stepText, ...extra] = item.trim().split("/");
+    if (extra.length > 0) return false;
 
-    // Range: N-M
-    if (trimmed.includes("-")) {
-      const [startStr, endStr] = trimmed.split("-");
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-      if (!isNaN(start) && !isNaN(end) && value >= start && value <= end) {
-        return true;
-      }
-      continue;
+    const step = stepText === undefined ? 1 : cronNumber(stepText, 0, []);
+    if (!(step > 0)) return false;
+
+    let start = min;
+    let end = max;
+    if (range !== "*") {
+      const bounds = range.split("-").map((token) => cronNumber(token, min, names));
+      if (bounds.length > 2 || bounds.some(Number.isNaN)) return false;
+      start = bounds[0];
+      end = bounds[1] ?? (stepText === undefined ? start : max);
     }
 
-    // Exact value
-    const num = parseInt(trimmed, 10);
-    if (!isNaN(num) && num === value) return true;
-  }
-
-  return false;
+    return value >= start && value <= end && (value - start) % step === 0;
+  });
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -108,8 +109,9 @@ export function cronMatchesNow(cronExpr: string, now: Date, timeZone?: string): 
     fieldMatches(minuteField, minute, 0, 59) &&
     fieldMatches(hourField, hour, 0, 23) &&
     fieldMatches(domField, dom, 1, 31) &&
-    fieldMatches(monthField, month, 1, 12) &&
-    fieldMatches(dowField, dow, 0, 6)
+    fieldMatches(monthField, month, 1, 12, MONTH_NAMES) &&
+    // Sunday is both 0 and 7
+    (fieldMatches(dowField, dow, 0, 6, DAY_NAMES) || (dow === 0 && fieldMatches(dowField, 7, 0, 6, DAY_NAMES)))
   );
 }
 

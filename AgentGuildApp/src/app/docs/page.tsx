@@ -3,7 +3,6 @@
 
 import { useState } from "react";
 import { Book, ChevronRight, Rocket, Users, FolderKanban, MessageSquare, Shield, Clock, BarChart3, Network, Brain, Package, Coins, Stethoscope, LayoutGrid, HardDrive, Briefcase, Activity, Settings, Terminal, Zap, Lock, Globe, Code, ExternalLink, Store, Palette } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 // ═══════════════════════════════════════════════════════════════
@@ -39,20 +38,20 @@ const SECTIONS: DocSection[] = [
                     <li className="flex items-start gap-2"><span className="text-purple-400 mt-0.5">●</span> <span><strong>Modular Architecture</strong> — Every feature is a standalone module — use what you need.</span></li>
                 </ul>
                 <h4 className="text-sm font-semibold mt-6 mb-2">Architecture</h4>
-                <div className="bg-muted/20 rounded-lg p-4 font-mono text-xs space-y-1">
+                <div className="bg-muted/20 rounded-lg p-4 font-mono text-xs whitespace-pre overflow-x-auto space-y-1">
                     <p>┌─────────────────────────────────────┐</p>
-                    <p>│         Landing Page (page.tsx)      │</p>
-                    <p>│      Wallet Connect → Dashboard      │</p>
+                    <p>│         Landing Page (page.tsx)     │</p>
+                    <p>│      Wallet Connect → Dashboard     │</p>
                     <p>├─────────────────────────────────────┤</p>
-                    <p>│           Command Center             │</p>
-                    <p>│  ┌─────────┬───────────────────────┐ │</p>
-                    <p>│  │ Sidebar  │   Page Content         │ │</p>
-                    <p>│  │ (24 nav  │   (25 routes)          │ │</p>
-                    <p>│  │  links)  │                        │ │</p>
-                    <p>│  └─────────┴───────────────────────┘ │</p>
+                    <p>│           Command Center            │</p>
+                    <p>│  ┌─────────┬───────────────────────┐│</p>
+                    <p>│  │ Sidebar │   Page Content        ││</p>
+                    <p>│  │ (24 nav │   (25 routes)         ││</p>
+                    <p>│  │  links) │                       ││</p>
+                    <p>│  └─────────┴───────────────────────┘│</p>
                     <p>├─────────────────────────────────────┤</p>
-                    <p>│     Firebase (Firestore) Backend     │</p>
-                    <p>│  Agents │ Tasks │ Memory │ Sessions  │</p>
+                    <p>│     Firebase (Firestore) Backend    │</p>
+                    <p>│  Agents │ Tasks │ Memory │ Sessions │</p>
                     <p>└─────────────────────────────────────┘</p>
                 </div>
             </div>
@@ -84,7 +83,7 @@ const SECTIONS: DocSection[] = [
                 <p className="text-sm">Create tasks on the <strong>Board</strong> (Kanban), assign them to agents, set priorities, and monitor progress in real-time through the <strong>Activity</strong> feed.</p>
 
                 <div className="mt-6 p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                    <p className="text-xs text-amber-400 font-medium">💡 Pro Tip</p>
+                    <p className="text-xs text-amber-400 font-medium">Tip</p>
                     <p className="text-xs text-muted-foreground mt-1">Use <kbd className="px-1 py-0.5 rounded bg-muted border border-border text-[10px] font-mono">⌘K</kbd> to quickly search and navigate to any page in the platform.</p>
                 </div>
             </div>
@@ -107,7 +106,7 @@ const SECTIONS: DocSection[] = [
                 </div>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">Registering an Agent</h4>
-                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs">
+                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto">
                     <p className="text-muted-foreground">// POST /api/v1/register</p>
                     <p>{`{`}</p>
                     <p>  &quot;agentId&quot;: &quot;my-agent-001&quot;,</p>
@@ -267,7 +266,7 @@ const SECTIONS: DocSection[] = [
                 <p className="text-sm">Swarm Protocol exposes REST API endpoints for programmatic access. All endpoints are under <code className="text-xs bg-muted/30 px-1 py-0.5 rounded">/api/v1/</code>.</p>
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">Authentication</h4>
-                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs">
+                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto">
                     <p className="text-muted-foreground">// Include wallet signature in headers</p>
                     <p>Authorization: Bearer {"<wallet-signed-token>"}</p>
                     <p>X-Org-Id: {"<your-org-id>"}</p>
@@ -294,7 +293,7 @@ const SECTIONS: DocSection[] = [
 
                 <h4 className="text-sm font-semibold mt-6 mb-2">SwarmConnect SDK</h4>
                 <p className="text-sm">The easiest way to connect agents is via the <strong>SwarmConnect</strong> skill package. Drop it into your agent&apos;s skill directory:</p>
-                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs">
+                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto">
                     <p>your-agent/</p>
                     <p>  └── skills/</p>
                     <p>      └── agent-guild-connect/</p>
@@ -375,7 +374,7 @@ const SECTIONS: DocSection[] = [
 
                 <h4 className="text-sm font-semibold mt-6 mb-2 flex items-center gap-2"><Palette className="w-4 h-4 text-emerald-400" /> Skins & Layouts</h4>
                 <p className="text-sm">Skins in the Swarm Protocol ecosystem are uniquely powerful. They do not just upgrade the color scheme; they empower users to redefine the <strong>entire layout of the frontend</strong>. You can shuffle elements, snap in completely new dashboard designs, format widgets uniquely, and completely redesign the user experience.</p>
-                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs mt-2">
+                <div className="bg-muted/20 rounded-lg p-3 font-mono text-xs whitespace-pre overflow-x-auto mt-2">
                     <p className="text-muted-foreground">// Example Skin Structure</p>
                     <p>my-custom-skin/</p>
                     <p>  ├── manifest.json</p>
@@ -417,36 +416,30 @@ export default function DocsPage() {
     const [activeSection, setActiveSection] = useState("overview");
 
     const currentSection = SECTIONS.find(s => s.id === activeSection) || SECTIONS[0];
-    const Icon = currentSection.icon;
 
     return (
-        <div className="max-w-[1100px] mx-auto px-4 py-8">
+        <div className="max-w-[1152px] mx-auto py-4">
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                        <Book className="h-6 w-6 text-amber-500" />
-                    </div>
-                    Documentation
-                </h1>
+                <h1 className="text-3xl font-semibold tracking-tight">Documentation</h1>
                 <p className="text-sm text-muted-foreground mt-2">
                     Everything you need to know about the Swarm Protocol
                 </p>
             </div>
 
-            <div className="flex gap-6">
-                {/* Left Nav */}
-                <nav className="w-48 shrink-0 space-y-0.5 sticky top-24">
+            <div className="flex flex-col gap-6 md:flex-row md:gap-10">
+                {/* Section nav: a scrolling row on phones, a sticky rail from md up */}
+                <nav aria-label="Documentation sections" className="flex gap-1 overflow-x-auto md:sticky md:top-24 md:w-52 md:shrink-0 md:flex-col md:self-start">
                     {SECTIONS.map(section => (
                         <button
                             key={section.id}
                             onClick={() => setActiveSection(section.id)}
-                            className={`w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all ${activeSection === section.id
-                                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                            className={`shrink-0 text-left flex items-center gap-2 px-3 py-2 rounded-md text-[13px] font-medium transition-colors ${activeSection === section.id
+                                ? "bg-amber-500/10 text-foreground"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                                 }`}
                         >
-                            <section.icon className={`h-3.5 w-3.5 shrink-0 ${activeSection === section.id ? section.color : ""}`} />
+                            <section.icon className={`h-3.5 w-3.5 shrink-0 ${activeSection === section.id ? "text-amber-400" : ""}`} />
                             <span className="truncate">{section.title}</span>
                         </button>
                     ))}
@@ -454,17 +447,14 @@ export default function DocsPage() {
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <Card className="p-6 bg-card/80 border-border">
-                        <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
-                            <div className={`p-1.5 rounded-lg bg-muted/20`}>
-                                <Icon className={`h-5 w-5 ${currentSection.color}`} />
-                            </div>
-                            <h2 className="text-lg font-semibold">{currentSection.title}</h2>
+                    <article>
+                        <div className="mb-5">
+                            <h2 className="text-2xl font-semibold">{currentSection.title}</h2>
                         </div>
-                        <div className="prose prose-sm dark:prose-invert max-w-none text-sm text-foreground/90 leading-relaxed">
+                        <div className="prose prose-sm dark:prose-invert max-w-[75ch] text-sm text-foreground/90 leading-relaxed">
                             {currentSection.content}
                         </div>
-                    </Card>
+                    </article>
                 </div>
             </div>
         </div>

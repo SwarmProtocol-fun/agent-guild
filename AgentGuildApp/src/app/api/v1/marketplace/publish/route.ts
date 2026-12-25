@@ -26,6 +26,9 @@ import {
     type ReviewEntry,
 } from "@/lib/submission-protocol";
 import { getMarketplaceSettings } from "@/lib/marketplace-settings";
+import { parseRemoteManifest, type RemoteManifest } from "@/lib/mods/remote/manifest";
+import { checkSubmission, RemoteModError, sealManifest } from "@/lib/mods/remote/store";
+import { insecureEgressAllowed } from "@/lib/vault/egress";
 
 const VALID_TYPES: MarketItemType[] = ["mod", "plugin", "skill", "skin", "agent", "compute"];
 const VALID_TRACKS = ["prd_only", "open_repo", "private_repo", "managed_partner"] as const;
@@ -71,7 +74,26 @@ export async function POST(req: NextRequest) {
         );
     }
 
-    const version = ((body.version as string) || "1.0.0").trim().slice(0, 20);
+    // ── Third-party (remote) mod manifest ──
+    let remote: RemoteManifest | undefined;
+    if (body.remoteManifest !== undefined) {
+        const parsed = parseRemoteManifest(body.remoteManifest, { allowInsecure: insecureEgressAllowed() });
+        const reasons = parsed.ok ? [] : parsed.errors;
+        if (type !== "mod") reasons.push("only mods can have a remote manifest");
+        if ((body.pricing as MarketPricing | undefined)?.model === "subscription") reasons.push("third-party mods must be free for now");
+        if (!parsed.ok || reasons.length) {
+            return Response.json({ error: "Remote mod manifest isn't valid", reasons }, { status: 400 });
+        }
+        remote = parsed.manifest;
+        try {
+            await checkSubmission(remote, publisherWallet);
+        } catch (err) {
+            if (err instanceof RemoteModError) return Response.json({ error: err.message }, { status: err.status });
+            throw err;
+        }
+    }
+
+    const version = remote?.version ?? ((body.version as string) || "1.0.0").trim().slice(0, 20);
     const tags = Array.isArray(body.tags)
         ? (body.tags as string[]).map(t => String(t).trim().slice(0, 50)).filter(Boolean).slice(0, 20)
         : [];
@@ -117,7 +139,9 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Submission Protocol v1: Security Scan ──
-    const modManifest = body.modManifest as { tools?: string[]; workflows?: string[]; agentSkills?: string[] } | undefined;
+    const modManifest = remote
+        ? { tools: remote.tools.map((t) => `${t.name}: ${t.description}`), workflows: [], agentSkills: [] }
+        : body.modManifest as { tools?: string[]; workflows?: string[]; agentSkills?: string[] } | undefined;
     const permissionsRequired = Array.isArray(body.permissionsRequired)
         ? (body.permissionsRequired as string[]).filter(p =>
             ["read", "write", "execute", "external_api", "wallet_access", "webhook_access", "cross_chain_message", "sensitive_data_access"].includes(p),
@@ -257,8 +281,10 @@ export async function POST(req: NextRequest) {
             // Intake validation already looked up the publisher tier; use it with settings threshold
             const publisherTier = 0; // Default; intake enriches this during validation
             const effectiveStage = getStartingStage(publisherTier >= settings.autoApproveForTier ? 3 : publisherTier);
-            const startStage = admin.ok ? "decision" : effectiveStage;
-            const itemStatus = admin.ok ? "approved" : (startStage === "decision" ? "approved" : "pending");
+            // Remote mods are never auto-approved, whoever submits: an admin has to read the manifest.
+            const startStage = remote ? "security_scan" : admin.ok ? "decision" : effectiveStage;
+            const itemStatus = remote ? "pending" : admin.ok ? "approved" : (startStage === "decision" ? "approved" : "pending");
+            const sealed = remote && sealManifest(remote);
 
             id = await submitMarketItem({
                 name,
@@ -284,6 +310,7 @@ export async function POST(req: NextRequest) {
                 demoUrl,
                 permissionsRequired,
                 updateOf,
+                ...(remote && sealed ? { remoteModId: remote.id, remoteManifest: sealed.json, remoteManifestHash: sealed.hash } : {}),
             }, { status: itemStatus, stage: startStage });
             status = itemStatus;
             stage = startStage;

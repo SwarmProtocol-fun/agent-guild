@@ -29,6 +29,7 @@ export function validateManifest(m, folderName, modDir) {
   const errors = [];
   if (!m || typeof m !== "object") return ["manifest must be a JSON object"];
   if (typeof m.id !== "string" || !ID_RE.test(m.id)) errors.push("id must be kebab-case");
+  else if (m.id.startsWith("x-")) errors.push('ids starting with "x-" are reserved for remote mods');
   else if (m.id !== folderName) errors.push(`id "${m.id}" must equal folder name "${folderName}"`);
   if (typeof m.name !== "string" || !m.name.trim()) errors.push("name is required");
   if (typeof m.version !== "string" || !SEMVER_RE.test(m.version)) errors.push("version must be semver (1.0.0)");

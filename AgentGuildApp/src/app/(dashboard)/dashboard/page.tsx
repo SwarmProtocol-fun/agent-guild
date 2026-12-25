@@ -86,10 +86,9 @@ const AgentMap = dynamic(
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-2.5 px-0.5 pt-1">
-      <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 shrink-0">
+      <h2 className="text-lg font-semibold">
         {children}
       </h2>
-      <div className="h-px flex-1 bg-border/60" />
     </div>
   );
 }
@@ -356,7 +355,7 @@ export default function DashboardPage() {
   if (!currentOrg) {
     return (
       <div className="space-y-4">
-        <div className="relative overflow-hidden rounded-xl border border-border/50 bg-gradient-to-br from-muted/30 via-transparent to-muted/20 px-6 py-5">
+        <div className="relative overflow-hidden rounded-xl border border-border bg-card px-6 py-5">
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">No organization selected</p>
         </div>
@@ -368,7 +367,7 @@ export default function DashboardPage() {
     return (
       <div className="space-y-3">
         {/* Hero skeleton */}
-        <div className="relative overflow-hidden rounded-xl border border-amber-500/10 bg-gradient-to-br from-amber-500/5 via-transparent to-orange-500/5 px-6 py-5">
+        <div className="relative overflow-hidden rounded-xl border border-border bg-card px-6 py-5">
           <div className="space-y-2">
             <div className="h-7 w-48 rounded-lg skeleton-shimmer" />
             <div className="h-4 w-32 rounded-md skeleton-shimmer" />
@@ -397,7 +396,7 @@ export default function DashboardPage() {
   if (error) {
     return (
       <div className="space-y-4">
-        <div className="relative overflow-hidden rounded-xl border border-red-500/10 bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 px-6 py-5">
+        <div className="relative overflow-hidden rounded-xl border border-border bg-card px-6 py-5">
           <h1 className="text-2xl font-bold tracking-tight">{greeting}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{currentOrg.name}</p>
         </div>

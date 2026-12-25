@@ -13,6 +13,7 @@ import { requireAgentAuth } from "@/lib/auth-guard";
 import { bearerToken, verifyAgentToken } from "@/lib/agent-tokens";
 import { MOD_MANIFESTS } from "./generated/manifests";
 import { serverMods } from "./generated/server";
+import { isRemoteModId } from "./remote/manifest";
 import { matchRoute } from "./router";
 
 interface LoadedMod {
@@ -97,6 +98,38 @@ export async function emitEvent<E extends EventName>(event: E, payload: AgentGui
   );
 }
 
+/**
+ * An agent (not a human operator) can authenticate itself the same ways
+ * it already does against /api/v1/*, instead of a signed-in session:
+ *   - Ed25519: agent/sig/ts query params, message "METHOD:/mods/<modId>/<path>:<ts>"
+ *   - API key: agentId/apiKey query params
+ *   - `Authorization: Bearer agt_…` carrying the mods:call scope — what a
+ *     hosted runtime or sidecar holds instead of the agent's private key
+ * Only attempted when those credentials are actually present, so a plain
+ * session-based call never pays for the extra Firestore round trip. A bad
+ * credential just leaves ctx.agent null (falls through to the session
+ * check below) rather than failing the request outright — a session and
+ * agent auth are alternatives, not both required.
+ */
+async function identifyAgent(req: Request, modId: string, path: string[]): Promise<{ agentId: string; orgId: string } | null> {
+  const url = new URL(req.url);
+  const token = bearerToken(req.headers);
+  if (token) {
+    const claims = await verifyAgentToken(token);
+    if (claims?.scopes.includes("mods:call")) return { agentId: claims.agentId, orgId: claims.orgId };
+  } else if (
+    (url.searchParams.get("agent") && url.searchParams.get("sig") && url.searchParams.get("ts")) ||
+    (url.searchParams.get("agentId") && url.searchParams.get("apiKey"))
+  ) {
+    const prefix = `${req.method}:/mods/${modId}/${path.join("/")}`;
+    const authResult = await requireAgentAuth(req as NextRequest, prefix);
+    if (authResult.ok && authResult.agent) {
+      return { agentId: authResult.agent.agentId, orgId: authResult.agent.orgId };
+    }
+  }
+  return null;
+}
+
 /** Dispatch /api/mods/<modId>/<path…>. `session` is null when not signed in. */
 export async function handleModRequest(
   modId: string,
@@ -104,6 +137,12 @@ export async function handleModRequest(
   path: string[],
   session: ModSession | null,
 ): Promise<Response> {
+  // Both loaded on demand: login emits events through this module and needs neither.
+  if (isRemoteModId(modId)) {
+    const { handleRemoteModRequest } = await import("./remote/runtime");
+    return handleRemoteModRequest(modId, req, path, session, await identifyAgent(req, modId, path));
+  }
+
   const loaded = await loadMod(modId);
   if (!loaded) return Response.json({ error: "Mod not found" }, { status: 404 });
   if (!loaded.mod) {
@@ -113,36 +152,18 @@ export async function handleModRequest(
   const match = matchRoute(loaded.mod.routes ?? {}, req.method, path);
   if (!match) return Response.json({ error: "Not found" }, { status: 404 });
 
-  // An agent (not a human operator) can authenticate itself the same ways
-  // it already does against /api/v1/*, instead of a signed-in session:
-  //   - Ed25519: agent/sig/ts query params, message "METHOD:/mods/<modId>/<path>:<ts>"
-  //   - API key: agentId/apiKey query params
-  //   - `Authorization: Bearer agt_…` carrying the mods:call scope — what a
-  //     hosted runtime or sidecar holds instead of the agent's private key
-  // Only attempted when those credentials are actually present, so a plain
-  // session-based call never pays for the extra Firestore round trip. A bad
-  // credential just leaves ctx.agent null (falls through to the session
-  // check below) rather than failing the request outright — a session and
-  // agent auth are alternatives, not both required.
-  let agent: RouteContext["agent"] = null;
-  const url = new URL(req.url);
-  const token = bearerToken(req.headers);
-  if (token) {
-    const claims = await verifyAgentToken(token);
-    if (claims?.scopes.includes("mods:call")) agent = { agentId: claims.agentId, orgId: claims.orgId };
-  } else if (
-    (url.searchParams.get("agent") && url.searchParams.get("sig") && url.searchParams.get("ts")) ||
-    (url.searchParams.get("agentId") && url.searchParams.get("apiKey"))
-  ) {
-    const prefix = `${req.method}:/mods/${modId}/${path.join("/")}`;
-    const authResult = await requireAgentAuth(req as NextRequest, prefix);
-    if (authResult.ok && authResult.agent) {
-      agent = { agentId: authResult.agent.agentId, orgId: authResult.agent.orgId };
-    }
-  }
-
+  const agent = await identifyAgent(req, modId, path);
   const isPublic = typeof match.def !== "function" && match.def.public === true;
   if (!isPublic && !session && !agent) return Response.json({ error: "Authentication required" }, { status: 401 });
+  if (!isPublic) {
+    const { callerHasMod } = await import("./install-gate");
+    if (!(await callerHasMod(modId, session, agent))) {
+      return Response.json(
+        { error: "This mod isn't installed for your organization. Install it from the Market.", code: "mod_not_installed" },
+        { status: 403 },
+      );
+    }
+  }
 
   const handler = typeof match.def === "function" ? match.def : match.def.handler;
   const ctx: RouteContext = { ...loaded.ctx, params: match.params, session, agent };

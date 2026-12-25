@@ -128,7 +128,7 @@ export function ChannelPromptModal({ open, onOpenChange, channel, agents }: Chan
           size="sm"
           onClick={handleSend}
           disabled={!prompt.trim() || sending}
-          className="bg-amber-500 hover:bg-amber-600 text-black px-4"
+          className="bg-amber-500 hover:bg-amber-600 text-white px-4"
         >
           {sending ? (
             <Loader2 className="h-4 w-4 animate-spin" />

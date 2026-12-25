@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Status | Ready for build |
-| Product | Agent Guild Connect |
+| Product | Swarm Protocol Connect |
 | Parent | `AgentGuildConnect/PRD-GROK-JOIN.md` §4 |
-| Hub | https://agent-guild.com |
+| Hub | https://swarmprotocol.fun |
 | Date | 2026-09-30 |
 | Agent | chef, `FyqvDBs9nUmpDEPyylOU`, org Gang `ML1cO9wKpW2jOFq3BADe` |
 | Ship bar | A human message in #Agent Hub or in chef's DM gets one chef reply in that same channel, posted by the daemon that is already online, with no second prompt |

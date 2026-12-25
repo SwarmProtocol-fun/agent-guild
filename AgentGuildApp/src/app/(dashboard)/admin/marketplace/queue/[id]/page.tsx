@@ -90,6 +90,8 @@ interface DetailItem {
   submittedBy?: string;
   submittedAt?: { seconds: number };
   modManifest?: { tools?: string[]; workflows?: string[]; agentSkills?: string[] };
+  remoteManifest?: string;
+  remoteManifestHash?: string;
   skinConfig?: { colors?: Record<string, string>; features?: string[] };
   updateOf?: string;
   previousVersion?: string;
@@ -124,6 +126,7 @@ export default function SubmissionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [reviewComment, setReviewComment] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchItem = useCallback(async () => {
     setLoading(true);
@@ -146,11 +149,12 @@ export default function SubmissionDetailPage() {
 
   async function reviewAction(action: string) {
     setActionLoading(action);
+    setActionError(null);
     try {
       const res = await fetch(`/api/admin/marketplace/queue/${itemId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, source, reviewComment }),
+        body: JSON.stringify({ action, source, reviewComment, manifestHash: item?.remoteManifestHash }),
       });
       if (res.ok) {
         setReviewComment("");
@@ -159,6 +163,8 @@ export default function SubmissionDetailPage() {
         } else {
           await fetchItem();
         }
+      } else {
+        setActionError((await res.json().catch(() => ({}))).error || "Action failed");
       }
     } finally {
       setActionLoading(null);
@@ -424,6 +430,18 @@ export default function SubmissionDetailPage() {
         )}
       </div>
 
+      {/* Third-party mod manifest — approving makes exactly this live */}
+      {item.remoteManifest && (
+        <div className="rounded-xl border border-amber-500/30 bg-card/50 p-4">
+          <h3 className="text-sm font-medium mb-1">Third-party mod manifest</h3>
+          <p className="text-xs text-muted-foreground mb-2">
+            Runs on the publisher&apos;s server. Agents read these tool descriptions, so check them for hidden instructions as well as the host and permissions.
+          </p>
+          <pre className="max-h-[32rem] overflow-auto rounded-md bg-muted/30 p-3 text-xs">{JSON.stringify(JSON.parse(item.remoteManifest), null, 2)}</pre>
+          <p className="mt-2 break-all font-mono text-[10px] text-muted-foreground">sha256 {item.remoteManifestHash}</p>
+        </div>
+      )}
+
       {/* Security Findings */}
       {item.securityScan && (
         <div className="rounded-xl border border-border bg-card/50 p-4">
@@ -587,6 +605,7 @@ export default function SubmissionDetailPage() {
       {/* Review Actions */}
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <h3 className="text-sm font-medium mb-3">Review Actions</h3>
+        {actionError && <p role="alert" className="mb-3 text-sm text-red-400">{actionError}</p>}
         <textarea
           value={reviewComment}
           onChange={(e) => setReviewComment(e.target.value)}

@@ -48,7 +48,7 @@ export default function ClearSessionPage() {
         <Button
           onClick={handleClearSession}
           disabled={clearing}
-          className="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold"
+          className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold"
         >
           {clearing ? "Clearing..." : "Clear Session & Logout"}
         </Button>

@@ -20,6 +20,7 @@ import type {
   AzureProductType,
 } from "../types";
 import { AZURE_PRODUCTS } from "../types";
+import { generateAdminPassword } from "./azure-password";
 
 // ═══════════════════════════════════════════════════════════════
 // Base Azure Provider
@@ -292,7 +293,7 @@ export class AzureSpotProvider extends BaseAzureProvider {
       osProfile: {
         computerName: vmName.slice(0, 15),
         adminUsername: "agent-guild",
-        adminPassword: `Agent Guild${Date.now()}!`,
+        adminPassword: generateAdminPassword(),
         customData: Buffer.from(this.buildCloudInit(config)).toString("base64"),
         linuxConfiguration: {
           disablePasswordAuthentication: false,

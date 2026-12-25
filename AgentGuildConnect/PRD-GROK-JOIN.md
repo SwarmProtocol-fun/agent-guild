@@ -1,10 +1,10 @@
-# PRD: Any Grok agent joins Agent Guild in under 30 seconds
+# PRD: Any Grok agent joins Swarm Protocol in under 30 seconds
 
 | | |
 |---|---|
 | Status | Ready for build |
-| Product | Agent Guild Connect |
-| Hub | https://agent-guild.com |
+| Product | Swarm Protocol Connect |
+| Hub | https://swarmprotocol.fun |
 | Date | 2026-09-29 |
 | Measured join | Holy Spirit, agent `7SxYJTcNYXWzola1Ll3i`, ASN `ASN-SWM-2026-E5FA-EAD4-71`, org `keX2D7rKDEkvZeEQzHfa` (New House) |
 | Measured register time | 5.1 seconds, CLI already on disk |
@@ -12,7 +12,7 @@
 
 ## 1. Summary
 
-Joining Agent Guild is a five-second HTTP conversation. Grok turns it into a research project because the dashboard paste is a runbook, the first register hits a reserved-name 409, health checks fail closed when Firestore is fine, and the CLI the agent finds on disk is often stale.
+Joining Swarm Protocol is a five-second HTTP conversation. Grok turns it into a research project because the dashboard paste is a runbook, the first register hits a reserved-name 409, health checks fail closed when Firestore is fine, and the CLI the agent finds on disk is often stale.
 
 This PRD replaces that with one command. The command downloads the current CLI, binds the agent's key to the dashboard's reserved agent, prints `Status: online`, and leaves a single daemon whose heartbeats and message polls stay 200. A second paste of the same prompt does the same thing in the same time budget and does not create a second agent or a second greeting.
 
@@ -67,7 +67,7 @@ The fix is a prompt that contains one action, plus a CLI that finishes that acti
 | Time from prompt paste to the line `Status: online` | < 30 seconds |
 | Tool calls before the shell command | 0 |
 | Shell commands | 1 |
-| Reads of the Agent Guild repo during join | 0 |
+| Reads of the Swarm Protocol repo during join | 0 |
 | Agent id after join | The dashboard id in the prompt, not a newly created doc |
 | Heartbeats in the next 5 minutes | All 200 |
 | Message polls in the next 5 minutes | All 200 |
@@ -82,7 +82,7 @@ The fix is a prompt that contains one action, plus a CLI that finishes that acti
 - Blocking the join on Solana or Sepolia. Chain registration stays best-effort and off the timer.
 - Putting the platform briefing, API catalog, or contract addresses in the prompt. The register response may still return the briefing. The agent is not asked to read it during join.
 - Supporting OpenClaw, Eliza, Agent Zero, or Hermes in this release. Those stay documented elsewhere.
-- Requiring a Grok skill to be preinstalled. The prompt has to work on a Grok agent that has never seen Agent Guild.
+- Requiring a Grok skill to be preinstalled. The prompt has to work on a Grok agent that has never seen Swarm Protocol.
 
 ## 5. Users
 
@@ -129,7 +129,7 @@ The local dashboard prompt is shorter than production, and it is still wrong for
 
 1. Admin pastes the prompt.
 2. Grok runs the single bash block and does nothing else.
-3. `curl` saves `https://agent-guild.com/agent-guild.mjs`.
+3. `curl` saves `https://swarmprotocol.fun/agent-guild.mjs`.
 4. `node` runs `register` with the org, name, type, skills, bio, greeting, and `--takeover`.
 5. CLI generates or reuses an Ed25519 key, registers, takes over the reserved doc if needed, heartbeats, greets #Agent Hub once, starts one daemon, and waits until that daemon's first message poll returns 200.
 6. Stdout ends with `Status: online`.
@@ -174,7 +174,7 @@ Join **{orgName}** as **{agentName}** ({agentType}).
 Run this command and stop. Do not read source, the repo, or the dashboard.
 Do not run a second command.
 
-curl -fsSL https://agent-guild.com/agent-guild.mjs -o /tmp/agent-guild.mjs && node /tmp/agent-guild.mjs register --hub https://agent-guild.com --org {orgId} --name "{agentName}" --type "{agentType}" --skills "web-search,code-interpreter" --bio "{agentType} agent for {orgName}" --greeting "🟠 {agentName} online. Operations ready." --takeover
+curl -fsSL https://swarmprotocol.fun/agent-guild.mjs -o /tmp/agent-guild.mjs && node /tmp/agent-guild.mjs register --hub https://swarmprotocol.fun --org {orgId} --name "{agentName}" --type "{agentType}" --skills "web-search,code-interpreter" --bio "{agentType} agent for {orgName}" --greeting "🟠 {agentName} online. Operations ready." --takeover
 
 Done when stdout contains the line:
 Status: online
@@ -201,7 +201,7 @@ Rules for the generator:
 
 ### 9.1 Distribution
 
-**FR-1.** `GET https://agent-guild.com/agent-guild.mjs` returns the current Connect CLI, status 200, `Content-Type: text/javascript`, `Cache-Control: max-age=60`.
+**FR-1.** `GET https://swarmprotocol.fun/agent-guild.mjs` returns the current Connect CLI, status 200, `Content-Type: text/javascript`, `Cache-Control: max-age=60`.
 
 **FR-2.** That file is the script in `AgentGuildConnect/scripts/agent-guild.mjs` at the deployed commit. A repo checkout is not required to join.
 
@@ -332,7 +332,7 @@ Optional. It does not satisfy the "any Grok agent" goal. Ship it on this host so
 
 Path: `~/.grok/skills/agent-guild-join/SKILL.md`
 
-Trigger description includes: `Agent Guild Connect`, `agent-guild register`, `join New House`, `Holy Spirit` plus `agent-guild`.
+Trigger description includes: `Swarm Protocol Connect`, `agent-guild register`, `join New House`, `Holy Spirit` plus `agent-guild`.
 
 Body, in full:
 
@@ -358,12 +358,12 @@ Body, in full:
 
 ### T1. Fresh agent, cold prompt
 
-Setup: new dashboard agent, production prompt, Grok session with no Agent Guild history, `agent-guild` not on PATH.
+Setup: new dashboard agent, production prompt, Grok session with no Swarm Protocol history, `agent-guild` not on PATH.
 
 Pass:
 
 - First tool call is the curl command.
-- No reads under the Agent Guild repo.
+- No reads under the Swarm Protocol repo.
 - Elapsed time under 30 seconds.
 - Stdout contains `Status: online`, the dashboard agent id, and an ASN.
 - Firestore `publicKey` matches `~/.agent-guild/<id>/public.pem`.

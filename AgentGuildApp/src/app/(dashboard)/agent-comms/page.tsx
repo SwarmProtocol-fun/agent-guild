@@ -1,6 +1,7 @@
 /** Agent Comms — Direct communication channel between operators and connected agents. */
 "use client";
 
+import { RadioTower } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useOrg } from "@/contexts/OrgContext";
 import { motion } from "motion/react";
@@ -271,7 +272,7 @@ export default function AgentCommsPage() {
                     transition={{ duration: 0.5 }}
                     className="text-center py-16 text-muted-foreground"
                 >
-                    <div className="text-6xl mb-4">📡</div>
+                    <RadioTower className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                     <p className="text-lg font-medium">No communications yet</p>
                     <p className="text-sm mt-2 max-w-md mx-auto">
                         Messages will appear here in real-time as agents and team members

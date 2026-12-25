@@ -26,6 +26,8 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --font-display: var(--font-display-face), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Light theme — "paper": violet-tinted off-white canvas, pure-white raised surfaces,
@@ -54,52 +56,74 @@
   --radius: 0.5rem;
   --spotlight-color: rgba(114, 33, 250, 0.06);
   /* Brand remap: amber/gold -> violet (matches logo.png gradient apex).
+     The OKLCH hue is 288; 262 is the HSL hue and renders blue here.
      Light mode shifts 300–500 deeper so `text-amber-400/500` (written for dark
      backgrounds) still reads on white. Dark keeps the original ramp below. */
-  --color-amber-50: oklch(97% 0.016 262);
-  --color-amber-100: oklch(94% 0.032 262);
-  --color-amber-200: oklch(88% 0.062 262);
-  --color-amber-300: oklch(70% 0.15 262);
-  --color-amber-400: oklch(58% 0.21 262);
-  --color-amber-500: oklch(52% 0.245 262);
-  --color-amber-600: oklch(47% 0.25 262);
-  --color-amber-700: oklch(42% 0.22 262);
-  --color-amber-800: oklch(37% 0.18 262);
-  --color-amber-900: oklch(33% 0.14 262);
-  --color-amber-950: oklch(24% 0.09 262);
+  --color-amber-50: oklch(97% 0.016 288);
+  --color-amber-100: oklch(94% 0.032 288);
+  --color-amber-200: oklch(88% 0.062 288);
+  --color-amber-300: oklch(70% 0.15 288);
+  --color-amber-400: oklch(58% 0.21 288);
+  --color-amber-500: oklch(52% 0.245 288);
+  --color-amber-600: oklch(47% 0.25 288);
+  --color-amber-700: oklch(42% 0.22 288);
+  --color-amber-800: oklch(37% 0.18 288);
+  --color-amber-900: oklch(33% 0.14 288);
+  --color-amber-950: oklch(24% 0.09 288);
 }
 
 .dark {
+  /* Violet ink — same hue family as the light theme. Depth is tonal:
+     canvas → card → popover. See /.stitch/DESIGN.md. */
+  --background: 252 33% 6%;
+  --foreground: 255 44% 96%;
+  --card: 252 29% 10%;
+  --card-foreground: 255 44% 96%;
+  --popover: 253 28% 13%;
+  --popover-foreground: 255 44% 96%;
+  --primary: 262 96% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 253 24% 16%;
+  --secondary-foreground: 255 44% 96%;
+  --muted: 253 22% 15%;
+  --muted-foreground: 253 16% 67%;
+  --accent: 254 26% 18%;
+  --accent-foreground: 255 44% 96%;
+  --destructive: 0 68% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 254 22% 19%;
+  --input: 254 20% 23%;
+  --ring: 262 96% 62%;
+  --color-amber-50: oklch(96.2% 0.018 288);
+  --color-amber-100: oklch(93% 0.034 288);
+  --color-amber-200: oklch(87% 0.065 288);
+  --color-amber-300: oklch(78.5% 0.115 288);
+  --color-amber-400: oklch(67.3% 0.182 288);
+  --color-amber-500: oklch(58.5% 0.233 288);
+  --color-amber-600: oklch(51.1% 0.262 288);
+  --color-amber-700: oklch(45.7% 0.24 288);
+  --color-amber-800: oklch(39.8% 0.195 288);
+  --color-amber-900: oklch(35.9% 0.144 288);
+  --color-amber-950: oklch(25.7% 0.09 288);
+}
+
+/* Opt-in skins were tuned on the previous slate surfaces; keep those for them.
+   Each skin's own `.skin-x.dark` block comes later and still wins. */
+.dark[class*="skin-"] {
   --background: 222.2 84% 4.9%;
   --foreground: 210 40% 98%;
   --card: 222.2 50% 10%;
   --card-foreground: 210 40% 98%;
   --popover: 222.2 84% 4.9%;
   --popover-foreground: 210 40% 98%;
-  --primary: 262 96% 55%;
-  --primary-foreground: 0 0% 100%;
   --secondary: 217.2 32.6% 17.5%;
   --secondary-foreground: 210 40% 98%;
   --muted: 217.2 32.6% 17.5%;
   --muted-foreground: 215 20.2% 65.1%;
   --accent: 217.2 32.6% 17.5%;
   --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
   --border: 217.2 32.6% 17.5%;
   --input: 217.2 32.6% 17.5%;
-  --ring: 262 96% 55%;
-  --color-amber-50: oklch(96.2% 0.018 262);
-  --color-amber-100: oklch(93% 0.034 262);
-  --color-amber-200: oklch(87% 0.065 262);
-  --color-amber-300: oklch(78.5% 0.115 262);
-  --color-amber-400: oklch(67.3% 0.182 262);
-  --color-amber-500: oklch(58.5% 0.233 262);
-  --color-amber-600: oklch(51.1% 0.262 262);
-  --color-amber-700: oklch(45.7% 0.24 262);
-  --color-amber-800: oklch(39.8% 0.195 262);
-  --color-amber-900: oklch(35.9% 0.144 262);
-  --color-amber-950: oklch(25.7% 0.09 262);
 }
 
 /* Default border color lives in the base layer so Tailwind's border-* utilities
@@ -2650,4 +2674,72 @@ body::after {
 }
 .mecha-status-offline {
   color: #484f58;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REFINED DEFAULT THEME
+   Applies only when no opt-in skin is active (classic adds no class).
+   Flat tonal surfaces, one hairline per surface, no ambient motion.
+   ═══════════════════════════════════════════════════════════════ */
+html:not([class*="skin-"]) body {
+  background-image: none;
+}
+html:not([class*="skin-"]) body::before,
+html:not([class*="skin-"]) body::after {
+  content: none;
+}
+
+html:not([class*="skin-"]) :is(h1, h2) {
+  font-family: var(--font-display-face), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* One page-title size across the app; pages had drifted between xl, 2xl and 3xl. */
+html:not([class*="skin-"]) .app-main h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+html:not([class*="skin-"]) :is(.text-glow, .text-glow-gold, .text-glow-amber) {
+  text-shadow: none;
+}
+html:not([class*="skin-"]) :is(.neon-glow-gold, .badge-neon-green, .badge-neon-amber, .badge-neon-default) {
+  box-shadow: none;
+}
+html:not([class*="skin-"]) :is(.badge-neon-green, .badge-neon-amber, .badge-neon-default) {
+  border-color: transparent;
+}
+html:not([class*="skin-"]) :is(.glass-card, .glass-card-enhanced) {
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04);
+  backdrop-filter: none;
+  transition: border-color 0.15s ease;
+}
+html:not([class*="skin-"]) :is(.glass-card, .glass-card-enhanced):hover {
+  background: hsl(var(--card));
+  border-color: hsl(var(--input));
+  box-shadow: 0 1px 2px rgba(30, 20, 60, 0.04);
+  transform: none;
+}
+html.dark:not([class*="skin-"]) :is(.glass-card, .glass-card-enhanced, .glass-card:hover, .glass-card-enhanced:hover) {
+  box-shadow: none;
+}
+html:not([class*="skin-"]) .gradient-border-spin::before {
+  background: hsl(var(--border));
+  animation: none;
+}
+html:not([class*="skin-"]) .skeleton-shimmer {
+  background: linear-gradient(90deg, hsl(var(--muted) / 0.6) 0%, hsl(var(--muted)) 20%, hsl(var(--muted) / 0.6) 40%, hsl(var(--muted) / 0.6) 100%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

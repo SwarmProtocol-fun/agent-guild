@@ -1,6 +1,7 @@
 /** Jobs — Dispatch and track work items assigned to agents. */
 "use client";
 
+import { Briefcase } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
@@ -323,7 +324,7 @@ export default function JobBoardPage() {
         </div>
       ) : jobs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="text-5xl mb-4">💼</div>
+          <Briefcase className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
           {viewMode === "orders" ? (
             <>
               <h2 className="text-lg font-semibold mb-1">No gig orders yet</h2>

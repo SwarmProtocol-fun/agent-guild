@@ -1,13 +1,15 @@
 "use client";
 
+export type MarketAccent = "amber" | "purple" | "blue" | "cyan" | "pink" | "emerald";
+
 interface MarketSubCategoriesProps {
     categories: string[];
     activeCategory: string;
     onSelect: (category: string) => void;
-    accentColor?: "amber" | "purple" | "blue" | "cyan" | "pink" | "emerald";
+    accentColor?: MarketAccent;
 }
 
-const ACCENT_STYLES: Record<string, string> = {
+export const ACCENT_STYLES: Record<MarketAccent, string> = {
     amber: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
     purple: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
     blue: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
@@ -21,7 +23,7 @@ export function MarketSubCategories({
 }: MarketSubCategoriesProps) {
     if (categories.length <= 1) return null;
 
-    const activeClass = ACCENT_STYLES[accentColor] || ACCENT_STYLES.amber;
+    const activeClass = ACCENT_STYLES[accentColor];
 
     return (
         <div className="flex items-center gap-1.5 overflow-x-auto mb-6 scrollbar-none">

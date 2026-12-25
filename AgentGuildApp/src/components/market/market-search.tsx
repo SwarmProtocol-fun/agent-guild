@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ACCENT_STYLES, type MarketAccent } from "@/components/market/market-sub-categories";
 import type { SortOption, SourceFilter } from "@/lib/market/types";
 
 interface MarketSearchProps {
@@ -15,7 +16,7 @@ interface MarketSearchProps {
     onSourceChange: (source: SourceFilter) => void;
     placeholder?: string;
     resultCounts?: Record<string, number>;
-    accentColor?: "amber" | "purple";
+    accentColor?: MarketAccent;
 }
 
 export function MarketSearch({
@@ -26,9 +27,7 @@ export function MarketSearch({
     resultCounts,
     accentColor = "amber",
 }: MarketSearchProps) {
-    const activeClass = accentColor === "purple"
-        ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-        : "bg-amber-500/20 text-amber-400 border border-amber-500/30";
+    const activeClass = ACCENT_STYLES[accentColor];
 
     return (
         <div className="flex flex-wrap items-center gap-3 mb-4">

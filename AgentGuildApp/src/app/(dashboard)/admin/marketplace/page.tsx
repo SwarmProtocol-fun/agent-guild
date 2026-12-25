@@ -147,6 +147,19 @@ export default function MarketplaceOverviewPage() {
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />
         </Link>
+        <Link
+          href="/admin/marketplace/remote"
+          className="flex items-center justify-between p-4 rounded-xl border border-border bg-card/50 hover:bg-card/80 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <Package className="h-5 w-5 text-blue-400" />
+            <div>
+              <p className="font-medium">Third-party mods</p>
+              <p className="text-xs text-muted-foreground">Off switches and call log</p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+        </Link>
       </div>
 
       {/* Recent Audit Log */}

@@ -10,10 +10,10 @@ export type AgentGuild = {
     "name": "agentGuild",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "Agent Guild on-chain program: agent registry, task board escrow, treasury"
+    "description": "Swarm Protocol on-chain program: agent registry, task board escrow, treasury"
   },
   "docs": [
-    "Agent Guild on-chain program.",
+    "Swarm Protocol on-chain program.",
     "",
     "Consolidates what used to be four separate Solidity contracts",
     "(AgentGuildAgentRegistryLink, AgentGuildASNRegistry, AgentGuildTaskBoardLink,",

@@ -67,7 +67,7 @@ async function main() {
   // ── Output .env snippet ──
   const envSnippet = [
     "",
-    "# ── Agent Guild LINK Contracts (Sepolia) ── deployed " + new Date().toISOString(),
+    "# ── Swarm Protocol LINK Contracts (Sepolia) ── deployed " + new Date().toISOString(),
     `NEXT_PUBLIC_LINK_AGENT_REGISTRY=${agentAddr}`,
     `NEXT_PUBLIC_LINK_TASK_BOARD=${taskAddr}`,
     `NEXT_PUBLIC_LINK_ASN_REGISTRY=${asnAddr}`,

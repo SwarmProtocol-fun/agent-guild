@@ -1,6 +1,7 @@
 /** Agent Map — Visual node graph of all agents showing status, connections, and workload. */
 "use client";
 
+import { Map as MapIcon } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useOrg } from "@/contexts/OrgContext";
@@ -208,7 +209,7 @@ export default function AgentMapPage() {
                     </div>
                 ) : filteredAgents.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-xl border bg-card text-muted-foreground" style={{ height: 400 }}>
-                        <span className="text-5xl mb-4">🗺️</span>
+                        <MapIcon className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                         <p className="text-lg">No agents to display</p>
                         <p className="text-sm mt-1">Add agents to a project to see them on the map</p>
                     </div>

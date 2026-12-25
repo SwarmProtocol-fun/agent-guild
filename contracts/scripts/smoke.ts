@@ -39,7 +39,7 @@ function check(label: string, condition: boolean, detail = "") {
 
 async function main() {
   console.log("\n═══════════════════════════════════════════════");
-  console.log("  Agent Guild Contract Post-Deploy Smoke Check");
+  console.log("  Swarm Protocol Contract Post-Deploy Smoke Check");
   console.log("═══════════════════════════════════════════════\n");
 
   // Load deployed addresses

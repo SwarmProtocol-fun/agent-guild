@@ -1,15 +1,23 @@
 /** Mod panel host — renders a panel component contributed by an installed mod (mods/<id>/client). */
 "use client";
 
+import dynamic from "next/dynamic";
 import { use, useCallback, useEffect, useState, type ComponentType } from "react";
 import type { PanelProps } from "@agent-guild/sdk";
 import { MOD_MANIFESTS } from "@/lib/mods/generated/manifests";
 import { clientMods } from "@/lib/mods/generated/client";
 import { PanelErrorBoundary } from "@/components/panel-error-boundary";
 import { useAuthAddress } from "@/hooks/useAuthAddress";
+import { isRemoteModId } from "@/lib/mods/remote/manifest";
+
+const RemoteModPanel = dynamic(() => import("@/components/mods/remote-mod-panel").then((m) => m.RemoteModPanel));
 
 export default function ModPanelPage({ params }: { params: Promise<{ modId: string; panelId: string }> }) {
   const { modId, panelId } = use(params);
+  return isRemoteModId(modId) ? <RemoteModPanel modId={modId} panelId={panelId} /> : <BundledModPanel modId={modId} panelId={panelId} />;
+}
+
+function BundledModPanel({ modId, panelId }: { modId: string; panelId: string }) {
   const address = useAuthAddress();
   const [Panel, setPanel] = useState<ComponentType<PanelProps> | null>(null);
   const [error, setError] = useState<string | null>(null);

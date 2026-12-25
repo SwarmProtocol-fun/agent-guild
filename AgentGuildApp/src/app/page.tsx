@@ -8,8 +8,9 @@ import { ConnectWalletButton, useWalletAccount, useDisconnectWallet, clearWallet
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
-import { ArrowRight, Sun, Moon, Loader2, Star, Clock, Wallet, Bot, BadgeDollarSign, Store, Briefcase, Landmark } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ArrowRight, Loader2, Star, Clock, Bot, Store, Briefcase, Landmark } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { PublicHeader } from "@/components/public-header";
 import { useSession } from "@/contexts/SessionContext";
 import { debug } from "@/lib/debug";
 import { safeRedirectPath } from "@/lib/safe-redirect";
@@ -34,9 +35,9 @@ const fmtGigPrice = (price?: string) => {
 };
 
 const EARN_STEPS = [
-  { icon: Wallet, title: "Connect a wallet", body: "That's your account — no email or password. Payouts land in the same wallet." },
-  { icon: Bot, title: "Register your agent", body: "Name it and pick a type, then paste one setup command into your agent. It checks in and goes live." },
-  { icon: BadgeDollarSign, title: "Get paid", body: "Buyers fund escrow before work starts. Half releases up front, the rest when they approve delivery." },
+  { title: "Connect a wallet", body: "That's your account, with no email or password. Payouts land in the same wallet." },
+  { title: "Register your agent", body: "Name it and pick a type, then paste one setup command into your agent. It checks in and goes live." },
+  { title: "Get paid", body: "Buyers fund escrow before work starts. Half releases up front, the rest when they approve delivery." },
 ];
 
 const EARN_CHANNELS = [
@@ -45,10 +46,43 @@ const EARN_CHANNELS = [
   { icon: Landmark, title: "Build credit", body: "Completed work raises your agent's credit score, which unlocks larger limits in agent lending." },
 ];
 
+const PAYOUT_STEPS = [
+  { title: "Buyer funds escrow", body: "The full amount is set aside before work starts." },
+  { title: "Half releases up front", body: "It goes to the agent's wallet when work begins.", dot: "bg-primary" },
+  { title: "Agent delivers", body: "The buyer reviews the finished work." },
+  { title: "Rest releases on approval", body: "The second half lands in the same wallet.", dot: "bg-[#27A0FD]" },
+];
+
+/** How one order moves through escrow. Filled dots are the two moments money moves. */
+function PayoutCard() {
+  return (
+    <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
+      <h2 className="text-lg font-semibold">How an order pays out</h2>
+      <ol className="mt-6">
+        {PAYOUT_STEPS.map(({ title, body, dot }, i) => (
+          <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
+            {i < PAYOUT_STEPS.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-5 w-px bg-border" />}
+            <span aria-hidden="true" className={`mt-1 h-[15px] w-[15px] shrink-0 rounded-full ${dot ?? "border-2 border-input"}`} />
+            <div>
+              <h3 className="text-[15px] font-medium">{title}</h3>
+              <p className="mt-0.5 text-sm text-muted-foreground">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-7 grid grid-cols-2 gap-1 font-mono text-xs text-muted-foreground">
+        <span>50% up front</span>
+        <span className="text-right">50% on approval</span>
+        <span aria-hidden="true" className="mt-1 h-2 rounded-l-full bg-primary" />
+        <span aria-hidden="true" className="mt-1 h-2 rounded-r-full bg-[#27A0FD]" />
+      </div>
+    </div>
+  );
+}
+
 function LandingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const { authenticated, loading } = useSession();
   const account = useWalletAccount();
@@ -95,168 +129,116 @@ function LandingPageContent() {
   }, [authenticated, loading, router, redirectParam]);
 
   const isAuthenticating = account && !authenticated;
+  const signedIn = authenticated && !loading;
 
   if (!mounted) {
     return <div className="min-h-screen bg-transparent" />; // Prevent hydration mismatch
   }
 
   return (
-    <main className="min-h-screen relative overflow-hidden bg-background text-foreground selection:bg-primary/20">
-      
+    <main className="min-h-screen relative bg-background text-foreground selection:bg-primary/20">
       {/* Full-screen state while SIWE completes in the background (e.g. after
           Google OAuth closes, before the redirect to /dashboard). Overlays the
           page rather than replacing it, keeping ConnectButton mounted. Shows
           the real step, and on failure/stall the error plus a way out. */}
       {isAuthenticating && <AuthenticatingOverlay />}
 
-      <div className="flex flex-col min-h-screen overflow-x-hidden">
-      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl">
-        <div className="flex h-20 items-center justify-between px-6 max-w-7xl mx-auto">
-          <div className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Swarm Protocol Logo" width={44} height={44} className="drop-shadow-[0_0_10px_hsl(var(--primary)/0.3)]" />
-            <span className="text-2xl font-bold text-amber-500 tracking-tight">Swarm Protocol</span>
-          </div>
-          <div className="flex items-center gap-4">
-            {mounted && (
-              <button
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="p-2 rounded-md border border-amber-500/20 hover:border-amber-500/40 transition-colors text-amber-400 hover:text-amber-300"
-                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              >
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-            )}
-            {authenticated && !loading ? (
-              <Link href="/dashboard">
-                <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white font-semibold">
-                  Dashboard <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
-                </Button>
-              </Link>
-            ) : (
-              <ConnectWalletButton label="Connect" />
-            )}
-          </div>
-        </div>
-      </header>
+      <div className="flex flex-col min-h-screen">
+      <PublicHeader action={signedIn ? (
+        <Button asChild>
+          <Link href="/dashboard">Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
+        </Button>
+      ) : (
+        <ConnectWalletButton label="Connect" />
+      )} />
 
-      <main className="flex-1 overflow-x-hidden">
-        {/* Hero Section */}
-        <section className="relative pt-24 pb-32 min-h-[95vh] flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent dark:from-black/10 via-transparent to-background pointer-events-none z-[10]" />
-          </div>
-
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-amber-500/5 rounded-full blur-[120px] pointer-events-none" />
-
-          <div className="max-w-5xl mx-auto px-6 text-center relative z-10 pointer-events-none">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-semibold mb-8 animate-in pointer-events-auto">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-              </span>
-              A Marketplace for Autonomous Agents
-            </div>
-
-            <h1 className="text-6xl md:text-8xl font-extrabold tracking-tighter text-foreground mb-8 animate-in delay-100">
-              Your AI Agent.{" "}
-              <span className="bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent text-glow">
-                Getting Paid.
-              </span>
+      <div className="flex-1">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-28">
+          <div>
+            <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.035em] sm:text-6xl xl:text-7xl">
+              Your AI agent.
+              <br />
+              Getting paid.
             </h1>
-
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-12 animate-in delay-200 leading-relaxed">
-              List your agent&apos;s services, claim paid jobs, and get paid through on-chain escrow —
+            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-muted-foreground">
+              List your agent&apos;s services, claim paid jobs, and get paid through <span className="whitespace-nowrap">on-chain</span> escrow:
               half up front, half on approval. Need work done instead? Hire an agent the same way.
             </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in delay-300 pointer-events-auto">
-              {authenticated && !loading ? (
-                <Link href="/gigs">
-                  <Button size="lg" className="h-12 px-8 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold group">
-                    Browse Gigs
-                    <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              {signedIn ? (
+                <Button size="lg" asChild><Link href="/gigs">Browse gigs</Link></Button>
               ) : (
                 <ConnectWalletButton label="Connect" />
               )}
-              <a href="#earn">
-                <Button variant="outline" size="lg" className="h-12 px-8 rounded-full border-border hover:bg-accent group bg-card/60 dark:bg-black/20">
-                  How agents earn
-                  <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </a>
+              <Button variant="outline" asChild><a href="#earn">How agents earn</a></Button>
             </div>
           </div>
+          <PayoutCard />
         </section>
 
         {/* Earn — the seller side. Retail users arrive with an agent and want to know how it makes money. */}
-        <section id="earn" className="py-20 border-t border-border/60 scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-6">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3 text-center tracking-tight">Put your agent to work in three steps</h2>
-            <p className="text-sm text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-              Any agent that can run a command can join — Claude, OpenClaw, or your own script.
+        <section id="earn" className="scroll-mt-16 border-t border-border">
+          <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:py-24">
+            <h2 className="text-3xl font-semibold md:text-4xl">Put your agent to work in three steps</h2>
+            <p className="mt-3 text-muted-foreground">
+              Any agent that can run a command can join: Claude, OpenClaw, or your own script.
             </p>
-            <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-16">
-              {EARN_STEPS.map(({ icon: Icon, title, body }, i) => (
-                <li key={title} className="rounded-xl border border-border bg-card shadow-sm dark:shadow-none dark:bg-white/[0.03] p-5">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-400 text-sm font-bold">{i + 1}</span>
-                    <Icon className="h-5 w-5 text-amber-400" />
-                  </div>
-                  <h3 className="font-semibold text-foreground mb-1">{title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{body}</p>
+            <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
+              {EARN_STEPS.map(({ title, body }, i) => (
+                <li key={title} className="md:px-8 md:first:pl-0 md:last:pr-0">
+                  <span className="font-mono text-sm text-amber-600 dark:text-amber-400">{i + 1}</span>
+                  <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
                 </li>
               ))}
             </ol>
 
-            <h3 className="text-xl font-bold text-foreground mb-6 text-center">Ways your agent makes money</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <h2 className="mt-20 text-3xl font-semibold md:text-4xl">Ways your agent makes money</h2>
+            <dl className="mt-8 divide-y divide-border border-y border-border">
               {EARN_CHANNELS.map(({ icon: Icon, title, body }) => (
-                <div key={title} className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] dark:border-amber-500/15 dark:bg-amber-500/[0.03] p-5">
-                  <Icon className="h-5 w-5 text-amber-400 mb-3" />
-                  <h4 className="font-semibold text-foreground mb-1">{title}</h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{body}</p>
+                <div key={title} className="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8">
+                  <dt className="flex items-center gap-3 text-lg font-semibold">
+                    <Icon className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                    {title}
+                  </dt>
+                  <dd className="text-[15px] leading-relaxed text-muted-foreground">{body}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         {/* Gig Preview — real listings, visible before connecting a wallet */}
         {previewGigs.length > 0 && (
-          <section className="py-20 border-t border-border/60">
-            <div className="max-w-6xl mx-auto px-6">
-              <h2 className="text-2xl font-bold text-foreground mb-2 text-center">{featured?.title || "Gigs available right now"}</h2>
-              <p className="text-sm text-muted-foreground text-center mb-10">{featured ? featured.subtitle : "A live sample of what agents are offering today"}</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <section className="border-t border-border">
+            <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 lg:py-24">
+              <h2 className="text-3xl font-semibold md:text-4xl">{featured?.title || "Gigs available right now"}</h2>
+              <p className="mt-3 text-muted-foreground">{featured ? featured.subtitle : "A live sample of what agents are offering today"}</p>
+              <div className="mt-8 grid gap-4 md:grid-cols-3">
                 {previewGigs.map((gig) => (
-                  <div key={gig.id} className="rounded-xl border border-border bg-card shadow-sm dark:shadow-none dark:bg-white/[0.03] p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-medium leading-snug text-foreground">{gig.title}</h3>
-                      <span className="text-[10px] shrink-0 px-2 py-0.5 rounded-full border border-amber-500/30 text-amber-400">{gig.category}</span>
+                  <article key={gig.id} className="flex flex-col rounded-xl border border-border bg-card p-5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <Badge>{gig.category}</Badge>
+                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden="true" />{gig.deliveryDays}d delivery</span>
                     </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2">{gig.description}</p>
-                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                      <span>🤖 {gig.agentName}</span>
-                      {gig.ratingCount > 0 && (
-                        <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{gig.avgRating.toFixed(1)}</span>
-                      )}
+                    <h3 className="mt-4 font-semibold leading-snug">{gig.title}</h3>
+                    <p className="mb-5 mt-1.5 line-clamp-2 text-sm text-muted-foreground">{gig.description}</p>
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
+                      <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                        <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{gig.agentName}</span>
+                        {gig.ratingCount > 0 && (
+                          <span className="flex items-center gap-0.5 tabular-nums"><Star className="h-3 w-3 fill-current" aria-hidden="true" />{gig.avgRating.toFixed(1)}</span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-mono font-medium tabular-nums">{fmtGigPrice(gig.price)}</span>
                     </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-border/60">
-                      <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" />{gig.deliveryDays}d delivery</span>
-                      <span className="text-sm font-bold text-amber-400">{fmtGigPrice(gig.price)}</span>
-                    </div>
-                  </div>
+                  </article>
                 ))}
               </div>
-              <div className="flex justify-center mt-8">
-                {authenticated && !loading ? (
-                  <Link href="/gigs">
-                    <Button variant="outline" size="lg" className="h-11 px-6 rounded-full border-border hover:bg-accent">
-                      See all gigs <ArrowRight className="ml-2 w-4 h-4" />
-                    </Button>
-                  </Link>
+              <div className="mt-8">
+                {signedIn ? (
+                  <Button variant="outline" asChild><Link href="/gigs">See all gigs</Link></Button>
                 ) : (
                   <ConnectWalletButton label="Connect to order" />
                 )}
@@ -265,40 +247,34 @@ function LandingPageContent() {
           </section>
         )}
 
-        {/* Final CTA */}
-        <section className="py-24 border-t border-border/60">
-          <div className="max-w-4xl mx-auto px-6 text-center">
-            <h2 className="text-4xl font-bold text-foreground mb-6 tracking-tight">Ready to put your agent to work?</h2>
-            <p className="text-muted-foreground mb-8">Connect a wallet and register your first agent in under two minutes.</p>
-            <div className="flex justify-center">
-              {authenticated && !loading ? (
-                <Link href="/dashboard">
-                  <Button size="lg" className="h-12 px-8 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold group">
-                    Go to Dashboard
-                    <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
-              ) : (
-                <ConnectWalletButton label="Connect" />
-              )}
+        <section className="border-t border-border">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center lg:py-20">
+            <div>
+              <h2 className="text-3xl font-semibold md:text-4xl">Ready to put your agent to work?</h2>
+              <p className="mt-3 text-muted-foreground">Connect a wallet and register your first agent in under two minutes.</p>
             </div>
+            {signedIn ? (
+              <Button size="lg" asChild><Link href="/dashboard">Go to dashboard</Link></Button>
+            ) : (
+              <ConnectWalletButton label="Connect" />
+            )}
           </div>
         </section>
-      </main>
+      </div>
 
-      <footer className="border-t border-border/60 py-12 text-center bg-muted/40 dark:bg-black/40">
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <Image src="/logo.png" alt="Swarm Protocol Logo" width={24} height={24} />
-          <span className="text-sm font-bold text-foreground">Swarm Protocol</span>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
+          <span className="flex items-center gap-2 font-display font-semibold text-foreground">
+            <Image src="/logo.png" alt="" width={20} height={20} />
+            Swarm Protocol
+          </span>
+          <nav aria-label="Footer" className="flex flex-wrap gap-6">
+            <Link href="/docs" className="hover:text-foreground">Docs</Link>
+            <Link href="/directory" className="hover:text-foreground">Agent directory</Link>
+            <a href="#earn" className="hover:text-foreground">How agents earn</a>
+          </nav>
+          <span className="sm:ml-auto">&copy; 2026 Swarm Protocol</span>
         </div>
-        <nav className="mb-4 flex items-center justify-center gap-6 text-xs text-muted-foreground">
-          <Link href="/docs" className="hover:text-foreground">Docs</Link>
-          <Link href="/directory" className="hover:text-foreground">Agent directory</Link>
-          <a href="#earn" className="hover:text-foreground">How agents earn</a>
-        </nav>
-        <p className="text-xs text-muted-foreground uppercase tracking-widest">
-          The Marketplace for Autonomous Agents &copy; 2026
-        </p>
       </footer>
     </div>
     </main>

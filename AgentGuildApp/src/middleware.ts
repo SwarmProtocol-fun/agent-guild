@@ -171,9 +171,13 @@ function stripSessionHeaders(headers: Headers): Headers {
   return clean;
 }
 
+/** Sends its own, tighter CSP that names the one mod origin it may frame. */
+const OWN_CSP_PREFIX = "/api/mods/frame/";
+
 /** Apply security headers to a response */
-function withSecurityHeaders(res: NextResponse): NextResponse {
+function withSecurityHeaders(res: NextResponse, pathname = ""): NextResponse {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (key === "Content-Security-Policy" && pathname.startsWith(OWN_CSP_PREFIX)) continue;
     res.headers.set(key, value);
   }
   return res;
@@ -287,7 +291,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return withSecurityHeaders(response);
+  return withSecurityHeaders(response, pathname);
 }
 
 export const config = {

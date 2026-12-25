@@ -93,6 +93,7 @@ export function SubmitMarketItemDialog({
     const [modTools, setModTools] = useState("");
     const [modWorkflows, setModWorkflows] = useState("");
     const [modAgentSkills, setModAgentSkills] = useState("");
+    const [remoteManifest, setRemoteManifest] = useState("");
     // Submission Protocol v1 fields
     const [submissionType, setSubmissionType] = useState<"concept" | "build">("build");
     const [submissionTrack, setSubmissionTrack] = useState("");
@@ -145,6 +146,7 @@ export function SubmitMarketItemDialog({
         setModTools("");
         setModWorkflows("");
         setModAgentSkills("");
+        setRemoteManifest("");
         setSubmissionType("build");
         setSubmissionTrack("");
         setRepoUrl("");
@@ -261,6 +263,15 @@ export function SubmitMarketItemDialog({
                         workflows: modWorkflows ? modWorkflows.split("\n").map(w => w.trim()).filter(Boolean) : [],
                         agentSkills: modAgentSkills ? modAgentSkills.split("\n").map(s => s.trim()).filter(Boolean) : [],
                     };
+                }
+            }
+
+            if (type === "mod" && remoteManifest.trim()) {
+                try {
+                    body.remoteManifest = JSON.parse(remoteManifest);
+                } catch {
+                    setError("The remote mod manifest isn't valid JSON");
+                    return;
                 }
             }
 
@@ -723,6 +734,18 @@ export function SubmitMarketItemDialog({
                     {/* Mod manifest fields */}
                     {type === "mod" && (
                         <div className="space-y-3 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5">
+                            <div>
+                                <label htmlFor="remote-manifest" className="text-xs font-medium mb-0.5 block text-amber-400">Remote mod manifest (JSON)</label>
+                                <p className="text-[11px] text-muted-foreground mb-1">For a mod that runs on your own server. Its tools and panels come from this file, so you can skip the fields below.</p>
+                                <Textarea
+                                    id="remote-manifest"
+                                    placeholder='{ "id": "x-my-mod", "agentGuildApi": 1, "baseUrl": "https://…", … }'
+                                    value={remoteManifest}
+                                    onChange={(e) => setRemoteManifest(e.target.value)}
+                                    rows={5}
+                                    className="text-xs font-mono"
+                                />
+                            </div>
                             <p className="text-xs font-medium text-amber-400">Mod Manifest</p>
                             <div>
                                 <label className="text-[11px] font-medium mb-0.5 block text-muted-foreground">Tools</label>
@@ -976,7 +999,7 @@ export function SubmitMarketItemDialog({
                         <Button
                             onClick={handleSubmit}
                             disabled={submitting || !isValid}
-                            className="bg-amber-600 hover:bg-amber-700 text-black"
+                            className="bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             {submitting ? (
                                 <>

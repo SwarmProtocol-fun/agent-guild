@@ -1,6 +1,7 @@
 /** Missions — Strategic objectives and milestone tracking for agent operations. */
 "use client";
 
+import { FolderOpen } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -203,7 +204,7 @@ export default function TasksPage() {
         </div>
       ) : projects.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
-          <div className="text-4xl mb-4">📁</div>
+          <FolderOpen className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
           <p className="text-lg">No projects yet</p>
           <p className="text-sm mt-1">Create a project first to add tasks</p>
         </div>

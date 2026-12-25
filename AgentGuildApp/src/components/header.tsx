@@ -38,7 +38,7 @@ function WalletDisplay() {
       <div className="relative">
         <button
           onClick={() => setShowMenu(prev => !prev)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors text-sm font-mono text-amber-400"
+          className="flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card hover:bg-accent transition-colors text-[13px] font-mono text-foreground"
           title={sessionAddress}
         >
           <span className="w-2 h-2 rounded-full bg-green-500" />
@@ -148,12 +148,16 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-amber-500/10 bg-white/95 dark:bg-black/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-black/60 dark:neon-glow-gold">
-        <div className="flex h-16 items-center justify-between px-4">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
+        <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/logo.png" alt="Swarm Protocol Logo" width={32} height={32} />
-              <GradientText colors={SKINS.find(s => s.id === skin)?.colors ?? ['#7221FA', '#5B8FFD', '#27A0FD']} animationSpeed={4} className="text-lg font-bold text-glow-gold">Swarm Protocol</GradientText>
+              <Image src="/logo.png" alt="Swarm Protocol Logo" width={26} height={26} />
+              {skin === "classic" ? (
+                <span className="hidden font-display text-base font-semibold tracking-tight text-foreground sm:inline">Swarm Protocol</span>
+              ) : (
+                <GradientText colors={SKINS.find(s => s.id === skin)?.colors ?? ['#7221FA', '#5B8FFD', '#27A0FD']} animationSpeed={4} className="text-lg font-bold text-glow-gold">Swarm Protocol</GradientText>
+              )}
             </Link>
           </div>
           <div className="flex items-center gap-2">
@@ -164,7 +168,7 @@ export function Header() {
                   <img src={currentOrg.logoUrl} alt="" className="w-6 h-6 rounded object-cover" />
                 )}
                 <select
-                  className="rounded-md border border-border bg-card px-2 py-1 text-sm text-muted-foreground max-w-[160px]"
+                  className="h-9 min-w-0 max-w-[110px] rounded-md border border-border bg-card px-2 text-sm text-foreground sm:max-w-[160px]"
                   value={currentOrg.id}
                   onChange={(e) => {
                     if (e.target.value === '__create_org__') {
@@ -183,7 +187,7 @@ export function Header() {
                 </select>
                 <span className="text-muted-foreground text-sm">/</span>
                 <select
-                  className="rounded-md border border-border bg-card px-2 py-1 text-sm text-muted-foreground max-w-[160px]"
+                  className="h-9 min-w-0 max-w-[110px] rounded-md border border-border bg-card px-2 text-sm text-foreground sm:max-w-[160px]"
                   value={currentProjectId}
                   onChange={(e) => {
                     if (e.target.value === '__create__') {
@@ -197,7 +201,7 @@ export function Header() {
                 >
                   <option value="">Select project...</option>
                   {projects.map(proj => (
-                    <option key={proj.id} value={proj.id}>📁 {proj.name}</option>
+                    <option key={proj.id} value={proj.id}>{proj.name}</option>
                   ))}
                   <option value="__create__">+ Project</option>
                 </select>
@@ -206,7 +210,8 @@ export function Header() {
             {mounted && (
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="p-2 rounded-md border border-amber-500/20 hover:border-amber-500/40 transition-colors text-amber-400 hover:text-amber-300"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
                 title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
               >
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -234,7 +239,7 @@ export function Header() {
               <Button
                 onClick={handleCreateProject}
                 disabled={!newProjectName.trim() || creatingProject}
-                className="bg-amber-500 hover:bg-amber-600 text-black"
+                className="bg-amber-500 hover:bg-amber-600 text-white"
               >
                 {creatingProject ? 'Creating...' : 'Create Project'}
               </Button>
@@ -266,7 +271,7 @@ export function Header() {
               <Button
                 onClick={handleCreateOrg}
                 disabled={!newOrgName.trim() || creatingOrg}
-                className="bg-amber-500 hover:bg-amber-600 text-black"
+                className="bg-amber-500 hover:bg-amber-600 text-white"
               >
                 {creatingOrg ? 'Creating...' : 'Create Organization'}
               </Button>

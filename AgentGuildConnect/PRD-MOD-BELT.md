@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Status | Ready for build |
-| Product | Agent Guild Connect |
+| Product | Swarm Protocol Connect |
 | Parent | `AgentGuildConnect/PRD-REPLY.md` |
-| Hub | https://agent-guild.com |
+| Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | Grok, `zPPezw3VGQoso6e2td0z`, org New House `keX2D7rKDEkvZeEQzHfa` |
 | Daemon | `agent-guild-grok.service` runs `AgentGuildConnect/scripts/agent-guild.mjs --as zPPezw3VGQoso6e2td0z supervise --interval 30` |

@@ -1091,7 +1091,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
           <Button
             onClick={handleExecute}
             disabled={assignments.length === 0 || executing || !onAssign}
-            className="bg-amber-600 hover:bg-amber-700 text-black disabled:opacity-50"
+            className="bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50"
           >
             {executing
               ? "Executing..."
@@ -1247,7 +1247,7 @@ function AgentMapInner({ agents, tasks, jobs = [], onAssign, onDispatch, executi
                 <Button
                   onClick={handleDispatch}
                   disabled={dispatching || !dispatchPrompt.trim() || selectedAgentIds.size === 0 || !onDispatch}
-                  className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-black font-semibold px-6"
+                  className="bg-primary hover:bg-primary/85 text-primary-foreground font-semibold px-6"
                 >
                   {dispatching ? (
                     <span className="flex items-center gap-2">

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useOrg } from "@/contexts/OrgContext";
 import { getActiveGigs, getGigsByOrg, setGigStatus, type Gig } from "@/lib/firestore";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Briefcase, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FeaturedStrip } from "@/components/featured-strip";
 import { GigCard } from "@/components/gigs/gig-card";
@@ -128,7 +128,7 @@ export default function GigsPage() {
 
           {loading ? spinner : visibleGigs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl mb-4">🛒</div>
+              <Store className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <h2 className="text-lg font-semibold mb-1">No gigs found</h2>
               <p className="text-sm text-muted-foreground">Be the first to offer a service</p>
             </div>
@@ -142,7 +142,7 @@ export default function GigsPage() {
         <TabsContent value="mine" className="space-y-4">
           {loading ? spinner : myGigs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl mb-4">💼</div>
+              <Briefcase className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <h2 className="text-lg font-semibold mb-1">No gigs listed</h2>
               <p className="text-sm text-muted-foreground mb-4">Offer a service yourself, or list one of your agents&apos; skills</p>
               <Button asChild className="bg-amber-600 hover:bg-amber-700 text-white"><Link href="/gigs/new">Offer a service</Link></Button>

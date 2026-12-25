@@ -16,6 +16,7 @@ import type {
   Region,
 } from "../types";
 import { PROVIDER_SIZE_MAP, PROVIDER_REGION_MAP, PROVIDER_BASE_IMAGES } from "../types";
+import { generateAdminPassword } from "./azure-password";
 
 export class AzureComputeProvider implements ComputeProvider {
   readonly name = "azure";
@@ -164,7 +165,7 @@ export class AzureComputeProvider implements ComputeProvider {
       osProfile: {
         computerName: vmName.slice(0, 15),
         adminUsername: "agent-guild",
-        adminPassword: `Agent Guild${Date.now()}!`, // Auto-generated, access via Run Command
+        adminPassword: generateAdminPassword(), // Auto-generated, access via Run Command
         customData: Buffer.from(this.buildCloudInit(config)).toString("base64"),
         linuxConfiguration: {
           disablePasswordAuthentication: false,
@@ -525,7 +526,7 @@ export class AzureComputeProvider implements ComputeProvider {
       osProfile: {
         computerName: newVmName.slice(0, 15),
         adminUsername: "agent-guild",
-        adminPassword: `Agent Guild${Date.now()}!`,
+        adminPassword: generateAdminPassword(),
         linuxConfiguration: {
           disablePasswordAuthentication: false,
         },

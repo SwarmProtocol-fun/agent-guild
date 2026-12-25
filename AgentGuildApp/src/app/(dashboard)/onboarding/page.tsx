@@ -4,6 +4,7 @@
  *  this page must also handle landing directly on the agent step. */
 'use client';
 
+import { Bot, Zap } from "lucide-react";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -139,7 +140,7 @@ export default function OnboardingPage() {
   // also bounce the user to /dashboard; this avoids a form flash meanwhile.
   if (hasOrg && !agentsLoading && agentCount > 0) {
     return (
-      <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 pb-20">
+      <main className="min-h-[calc(100vh-6rem)] flex items-center justify-center p-6 pb-20">
         <p className="text-sm text-muted-foreground">Setup complete — redirecting...</p>
       </main>
     );
@@ -147,11 +148,11 @@ export default function OnboardingPage() {
 
   if (hasOrg) {
     return (
-      <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 pb-20">
+      <main className="min-h-[calc(100vh-6rem)] flex items-center justify-center p-6 pb-20">
         <Card className="w-full max-w-lg border-amber-500/30">
           <CardHeader className="text-center pb-4">
             <p className="text-xs font-medium text-amber-500 tracking-wide mb-2">STEP 2 OF 2</p>
-            <div className="text-5xl mb-4">🤖</div>
+            <Bot className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <CardTitle className="text-2xl">Register Your First Agent</CardTitle>
             <CardDescription>
               {currentOrg?.name ? `${currentOrg.name} is ready. ` : ''}An agent is the AI worker that does the work in your
@@ -234,11 +235,11 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 pb-20">
+    <main className="min-h-[calc(100vh-6rem)] flex items-center justify-center p-6 pb-20">
       <Card className="w-full max-w-lg border-amber-500/30">
         <CardHeader className="text-center pb-4">
           <p className="text-xs font-medium text-amber-500 tracking-wide mb-2">STEP 1 OF 2</p>
-          <div className="text-5xl mb-4">⚡</div>
+          <Zap className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
           <CardTitle className="text-2xl">Setup Your Workspace</CardTitle>
           <CardDescription>
             Join an existing team or create a new organization. Next, you&apos;ll register your first AI agent.

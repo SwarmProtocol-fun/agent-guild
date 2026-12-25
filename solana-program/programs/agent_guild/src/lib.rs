@@ -14,7 +14,7 @@ use treasury::*;
 
 declare_id!("4T3UJ83HEwQH3Pb6eQuMnkEYSxyqXv7o6rNARXXKT3ci");
 
-/// Agent Guild on-chain program.
+/// Swarm Protocol on-chain program.
 ///
 /// Consolidates what used to be four separate Solidity contracts
 /// (AgentGuildAgentRegistryLink, AgentGuildASNRegistry, AgentGuildTaskBoardLink,

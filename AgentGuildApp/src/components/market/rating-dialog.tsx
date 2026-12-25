@@ -74,7 +74,7 @@ function RatingInput({ onSubmit }: { onSubmit: (rating: number, review: string) 
                     setSubmitting(false);
                 }}
                 disabled={rating === 0 || submitting}
-                className="w-full bg-amber-600 hover:bg-amber-700 text-black gap-2"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white gap-2"
             >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Star className="h-4 w-4" />}
                 Submit Rating

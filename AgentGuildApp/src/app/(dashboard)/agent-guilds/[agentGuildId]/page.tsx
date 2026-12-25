@@ -54,7 +54,7 @@ import { dispatchJob, assignJob, reopenJob } from "@/lib/jobs-client";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import type { DispatchPayload } from "@/components/agent-map/agent-map";
-import { Paperclip, Mic, Square, X, Download } from "lucide-react";
+import { Paperclip, Mic, Square, X, Download, Bot, Link2 as Link2Icon, MessageSquare, RadioTower, SearchX, Target } from "lucide-react";
 import { uploadFiles, uploadVoiceRecording, validateFiles, getFileCategory, formatFileSize } from "@/lib/storage";
 import type { Attachment } from "@/lib/firestore";
 
@@ -594,7 +594,7 @@ export default function ProjectDetailPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <div className="text-4xl mb-4">😕</div>
+          <SearchX className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
           <h2 className="text-xl font-bold mb-2">Project Not Found</h2>
           <p className="text-muted-foreground mb-4">{error}</p>
           <Button asChild variant="outline">
@@ -839,7 +839,7 @@ export default function ProjectDetailPage() {
             ))}
             {assignedAgents.length === 0 && (
               <div className="col-span-full text-center py-12 text-muted-foreground">
-                <div className="text-4xl mb-3">🤖</div>
+                <Bot className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 <p>No agents assigned</p>
                 {unassignedAgents.length > 0 ? (
                   <Button
@@ -905,7 +905,7 @@ export default function ProjectDetailPage() {
             })}
             {tasks.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
-                <div className="text-4xl mb-3">🎯</div>
+                <Target className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 <p>No tasks yet</p>
                 <Button
                   onClick={() => setShowCreateTask(true)}
@@ -1182,7 +1182,7 @@ export default function ProjectDetailPage() {
               if (filtered.length === 0) {
                 return (
                   <div className="text-center py-16 text-muted-foreground">
-                    <div className="text-5xl mb-4">📡</div>
+                    <RadioTower className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                     <p className="text-lg font-medium">No agent communications yet</p>
                     <p className="text-sm mt-2 max-w-md mx-auto">
                       Communications will appear here as your agents coordinate, exchange status updates, and perform handoffs.
@@ -1251,7 +1251,7 @@ export default function ProjectDetailPage() {
                   {messages.length === 0 && (
                     <div className="flex items-center justify-center h-full text-muted-foreground">
                       <div className="text-center">
-                        <div className="text-4xl mb-3">💬</div>
+                        <MessageSquare className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                         <p className="text-sm">No messages yet — say hello!</p>
                       </div>
                     </div>
@@ -1499,7 +1499,7 @@ export default function ProjectDetailPage() {
         <TabsContent value="github" className="space-y-4">
           {!currentOrg?.githubInstallationId ? (
             <div className="text-center py-12 text-muted-foreground">
-              <div className="text-4xl mb-3">🔗</div>
+              <Link2Icon className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <p className="mb-2">GitHub not connected</p>
               <p className="text-sm mb-4">Connect GitHub in Settings to link repos to this project</p>
               <Button variant="outline" asChild>

@@ -44,56 +44,30 @@ export function CommandHero({
   onRefresh: () => void;
 }) {
   return (
-    <section className="relative overflow-hidden rounded-xl border border-amber-500/15 bg-gradient-to-br from-amber-500/[0.06] via-transparent to-orange-500/[0.04] px-5 py-5 sm:px-6">
-      {/* Faint grid — the "mission control" backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.5] [background-image:linear-gradient(to_right,rgba(245,158,11,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(245,158,11,0.07)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_75%)]"
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(114,33,250,0.08),transparent_60%)]" />
-
-      <div className="relative flex items-start justify-between gap-3">
+    <section>
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-600/80 dark:text-amber-400/70 flex items-center gap-2">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-reduce:hidden" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-            </span>
-            {orgName} · Command Center
+          <h1 className="text-2xl font-semibold tracking-tight">{greeting}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {orgName}
+            {lastUpdated && <span className="tabular-nums"> · Updated {formatRelativeTime(lastUpdated)}</span>}
           </p>
-          <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-glow-gold">
-            {greeting}, Guildmaster
-          </h1>
-          {lastUpdated && (
-            <p className="mt-1 text-xs text-[hsl(var(--muted-foreground)/0.6)] tabular-nums">Updated {formatRelativeTime(lastUpdated)}</p>
-          )}
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onRefresh}
-          disabled={refreshing}
-          className="gap-1.5 h-8 shrink-0 border-amber-500/20 hover:border-amber-500/40 hover:bg-amber-500/5"
-        >
+        <Button variant="outline" size="sm" onClick={onRefresh} disabled={refreshing} className="shrink-0 gap-1.5">
           <RotateCcw className={cn("w-3.5 h-3.5", refreshing && "animate-spin")} aria-hidden="true" />
           <span className="hidden sm:inline">Refresh</span>
         </Button>
       </div>
 
-      <dl className="relative mt-5 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-lg border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--border)/0.6)]">
+      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
         {readouts.map((r) => (
           <Link
             key={r.label}
             href={r.href}
-            className="group bg-[hsl(var(--background)/0.8)] backdrop-blur-sm px-4 py-3 transition-colors hover:bg-amber-500/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 focus-visible:ring-inset"
+            className="bg-card px-5 py-4 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{r.label}</dt>
-            <dd
-              className={cn(
-                "mt-0.5 text-2xl font-semibold tabular-nums tracking-tight",
-                r.alert ? "text-amber-600 dark:text-amber-400" : "",
-              )}
-            >
+            <dt className="text-[13px] text-muted-foreground">{r.label}</dt>
+            <dd className={cn("mt-1 font-mono text-2xl font-medium tabular-nums tracking-tight", r.alert && "text-amber-600 dark:text-amber-400")}>
               {r.value}
             </dd>
           </Link>
@@ -118,11 +92,11 @@ function ActionTileBody({
 }) {
   return (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-500/15">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-500/15">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1 text-left">
-        <span className="block text-sm font-semibold tracking-wide uppercase">{title}</span>
+        <span className="block text-sm font-semibold">{title}</span>
         <span className="block text-xs text-muted-foreground truncate">{hint}</span>
       </span>
       <ArrowRight
@@ -134,24 +108,24 @@ function ActionTileBody({
 }
 
 const tileClass =
-  "group flex w-full items-center gap-3 rounded-xl border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card)/0.6)] px-4 py-3.5 transition-colors hover:border-amber-500/40 hover:bg-amber-500/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50";
+  "group flex w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition-colors hover:border-input hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50";
 
 export function ActionTiles({ onJobPosted }: { onJobPosted: () => void }) {
   return (
     <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
       <Link href="/directory" className={tileClass}>
-        <ActionTileBody icon={Search} title="Find Agent" hint="Search the swarm by skill & trust" />
+        <ActionTileBody icon={Search} title="Find an agent" hint="Search the swarm by skill & trust" />
       </Link>
       <QuickPostJobDialog
         onJobCreated={onJobPosted}
         renderTrigger={(open) => (
           <button type="button" onClick={open} className={tileClass}>
-            <ActionTileBody icon={Zap} title="Post Job" hint="Title, budget, done — in seconds" />
+            <ActionTileBody icon={Zap} title="Post a job" hint="Title, budget, done — in seconds" />
           </button>
         )}
       />
       <Link href="/gigs" className={tileClass}>
-        <ActionTileBody icon={Handshake} title="Hire Agent" hint="Order a service from the market" />
+        <ActionTileBody icon={Handshake} title="Hire an agent" hint="Order a service from the market" />
       </Link>
     </div>
   );
@@ -165,8 +139,7 @@ function Panel({ title, href, linkLabel = "View all", children }: { title: strin
   return (
     <SpotlightCard className="p-0 glass-card-enhanced h-full overflow-hidden rounded-xl">
       <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</h2>
-        <div className="h-px flex-1 bg-[hsl(var(--border)/0.6)]" />
+        <h2 className="flex-1 text-[15px] font-semibold">{title}</h2>
         {href && (
           <Link href={href} className="text-xs text-muted-foreground hover:text-amber-500 transition-colors shrink-0">
             {linkLabel} →
@@ -196,7 +169,7 @@ const STAGES: Stage[] = ["claimed", "working", "review", "done"];
 const STAGE_META: Record<Stage, { label: string; dot: string; text: string }> = {
   claimed: { label: "Claimed", dot: "bg-sky-500", text: "text-sky-600 dark:text-sky-400" },
   working: { label: "In progress", dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" },
-  review: { label: "Waiting review", dot: "bg-violet-500", text: "text-violet-600 dark:text-violet-400" },
+  review: { label: "Waiting review", dot: "bg-yellow-500", text: "text-yellow-700 dark:text-yellow-400" },
   done: { label: "Completed", dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" },
 };
 
@@ -274,7 +247,7 @@ function StageTrack({ stage }: { stage: Stage }) {
 export function ActiveWorkPanel({ items }: { items: WorkItem[] }) {
   const shown = items.slice(0, 6);
   return (
-    <Panel title="Active Work" href="/jobs">
+    <Panel title="Active work" href="/jobs">
       {shown.length === 0 ? (
         <EmptyRow action={<Button asChild size="sm" variant="outline"><Link href="/jobs">Open the job board</Link></Button>}>
           Nothing in flight. Post a job or dispatch your fleet below.
@@ -359,7 +332,7 @@ export function RecommendedAgentsPanel({ ownAgentIds }: { ownAgentIds: string[] 
   }, [agents, ownAgentIds]);
 
   return (
-    <Panel title="Recommended Agents" href="/directory" linkLabel="Directory">
+    <Panel title="Recommended agents" href="/directory" linkLabel="Directory">
       {agents === null && !failed ? (
         <ul className="space-y-1 px-2 py-1" aria-busy="true" aria-label="Loading recommended agents">
           {Array.from({ length: 4 }, (_, i) => (

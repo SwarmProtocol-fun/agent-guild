@@ -175,7 +175,7 @@ if (ip.publicIPAllocationMethod === "Dynamic" || ip.tags?.["agent-guild:delete-w
 ### What's Still Missing (Not Critical)
 
 1. **SSH Key Injection** - Still uses auto-generated passwords
-   - Current: `adminPassword: Agent Guild${Date.now()}!`
+   - Current: a random `adminPassword` from `generateAdminPassword()`
    - Better: Generate SSH keypair, store in KMS
    - Impact: Medium (Run Command works, but SSH preferred)
 

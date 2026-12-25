@@ -24,6 +24,7 @@ import { MaturityBadge } from "@/components/ui/maturity-badge";
 import { MOD_MANIFESTS } from "@/lib/mods/generated/manifests";
 import { HIDDEN_MOD_IDS, HIDDEN_NAV_IDS } from "@/lib/hidden-features";
 import { isPlatformAdmin } from "@/lib/platform-admins";
+import { isRemoteModId } from "@/lib/mods/remote/manifest";
 
 /** Map iconName strings from sidebarConfig to lucide components */
 const ICON_MAP: Record<string, typeof LayoutDashboard> = {
@@ -90,23 +91,23 @@ export interface NavSection {
 const SECTION_COLORS: Record<string, { activeBg: string; activeText: string; activeBorder: string; activeBar: string; badgeBg: string; badgeText: string; dropIndicator: string; headerText: string }> = {
   amber: {
     activeBg: "bg-amber-500/10",
-    activeText: "text-amber-400",
-    activeBorder: "border-amber-500/20",
+    activeText: "text-foreground [&>svg]:text-amber-400",
+    activeBorder: "border-transparent",
     activeBar: "bg-amber-500",
     badgeBg: "bg-amber-500/20",
     badgeText: "text-amber-400",
     dropIndicator: "border-amber-500/50",
-    headerText: "text-muted-foreground/40",
+    headerText: "text-muted-foreground",
   },
   cyan: {
     activeBg: "bg-cyan-500/10",
     activeText: "text-cyan-400",
-    activeBorder: "border-cyan-500/20",
+    activeBorder: "border-transparent",
     activeBar: "bg-cyan-500",
     badgeBg: "bg-cyan-500/20",
     badgeText: "text-cyan-400",
     dropIndicator: "border-cyan-500/50",
-    headerText: "text-cyan-400/50",
+    headerText: "text-muted-foreground",
   },
 };
 
@@ -272,7 +273,11 @@ function saveJSON(key: string, val: unknown) {
 
 function loadCollapsed(): boolean {
   if (typeof window === "undefined") return false;
-  try { return localStorage.getItem(COLLAPSED_KEY) === "true"; } catch { return false; }
+  try {
+    const saved = localStorage.getItem(COLLAPSED_KEY);
+    // No saved choice yet: start as an icon rail on phones, where the full rail covers most of the screen.
+    return saved === null ? window.innerWidth < 768 : saved === "true";
+  } catch { return false; }
 }
 
 // Build a complete lookup of all items from the given sections by id
@@ -507,6 +512,22 @@ export function Sidebar() {
             icon,
           },
         });
+      }
+
+      // Third-party mods: only ask the server when the org has one.
+      if ([...ownedIds].some(isRemoteModId)) {
+        const res = await fetch(`/api/v1/remote-mods?orgId=${encodeURIComponent(orgId)}`).catch(() => null);
+        const { mods = [] } = res?.ok ? await res.json() as {
+          mods?: { id: string; enabled: boolean; available: boolean; panels: { id: string; title: string; icon?: string }[] }[];
+        } : {};
+        for (const mod of mods.filter((m) => m.enabled && m.available)) {
+          for (const p of mod.panels) {
+            parentItems.push({
+              sectionId: "modifications",
+              item: { id: `remote-mod-${mod.id}-${p.id}`, href: `/mods/${mod.id}/${p.id}`, label: p.title, icon: (p.icon && ICON_MAP[p.icon]) || Puzzle },
+            });
+          }
+        }
       }
 
       const base = DEFAULT_SECTIONS.map(s => ({ ...s, items: [...s.items] }));
@@ -756,15 +777,15 @@ export function Sidebar() {
       aria-label="Sidebar"
       className={cn(
         "h-full border-r border-border shrink-0 transition-all duration-300 flex flex-col",
-        "bg-card/50 backdrop-blur-xl",
-        collapsed ? "w-[52px]" : "w-56"
+        "bg-background",
+        collapsed ? "w-[52px]" : "w-[232px]"
       )}
     >
       {/* Sections */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden py-1 scrollbar-thin" role="navigation" aria-label="Main navigation" onKeyDown={handleNavKeyDown}>
         {/* Sidebar filter */}
         {!collapsed ? (
-          <div className="px-2 pt-1 pb-0.5">
+          <div className="px-2 pt-2 pb-0.5">
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground/50" />
               <input
@@ -773,7 +794,7 @@ export function Sidebar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter..."
-                className="w-full pl-7 pr-7 py-1 text-xs bg-muted/30 border border-border/50 rounded-md text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-amber-500/40 focus:ring-1 focus:ring-amber-500/20"
+                className="w-full pl-7 pr-7 py-1.5 text-[13px] bg-card border border-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/40 focus:ring-1 focus:ring-amber-500/20"
               />
               {searchQuery && (
                 <button
@@ -824,9 +845,9 @@ export function Sidebar() {
         {favoritedItems.length > 0 && (
           <div className="transition-all">
             {!collapsed ? (
-              <div className="flex items-center gap-1 px-3 pt-2 pb-0.5 select-none">
+              <div className="flex items-center gap-1 px-3 pt-4 pb-1 select-none">
                 <Star className="h-3 w-3 text-amber-400/60 shrink-0" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
+                <span className="text-xs font-medium text-muted-foreground">
                   Favorites
                 </span>
               </div>
@@ -858,7 +879,6 @@ export function Sidebar() {
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                             )}
                           >
-                            {isActive && <span className={cn("absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full", colors.activeBar)} />}
                             <item.icon className="shrink-0 h-4.5 w-4.5" />
                           </Link>
                         </TooltipTrigger>
@@ -878,7 +898,6 @@ export function Sidebar() {
                             : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                         )}
                       >
-                        {isActive && <span className={cn("absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full", colors.activeBar)} />}
                         <item.icon className="shrink-0 h-4 w-4" />
                         <span className="truncate">{item.label}</span>
                         <button
@@ -945,16 +964,16 @@ export function Sidebar() {
             {!collapsed && (
               <div
                 className={cn(
-                  "flex items-center gap-1 px-3 pt-2 pb-0.5 group select-none",
+                  "flex items-center gap-1 px-3 pt-4 pb-1 group select-none",
                   section.collapsible ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"
                 )}
                 onClick={section.collapsible ? () => toggleSection(section.id) : undefined}
               >
                 <GripVertical
-                  className="h-3 w-3 text-muted-foreground/20 group-hover:text-muted-foreground/60 transition-colors shrink-0 cursor-grab active:cursor-grabbing"
+                  className="h-3 w-3 text-transparent group-hover:text-muted-foreground/60 transition-colors shrink-0 cursor-grab active:cursor-grabbing"
                   onClick={(e) => e.stopPropagation()}
                 />
-                <span className={cn("text-[10px] font-semibold uppercase tracking-wider flex-1", colors.headerText)}>
+                <span className={cn("text-xs font-medium flex-1", colors.headerText)}>
                   {section.label}
                 </span>
                 {section.collapsible && (
@@ -1006,9 +1025,6 @@ export function Sidebar() {
                                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                               )}
                             >
-                              {isActive && (
-                                <span className={cn("absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full", colors.activeBar)} />
-                              )}
                               <item.icon className="shrink-0 h-4.5 w-4.5" />
                             </Link>
                           </TooltipTrigger>
@@ -1029,10 +1045,7 @@ export function Sidebar() {
                               : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
                           )}
                         >
-                          {isActive && (
-                            <span className={cn("absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full", colors.activeBar)} />
-                          )}
-                          {!normalizedQuery && <GripVertical className="h-2.5 w-2.5 text-muted-foreground/20 group-hover/item:text-muted-foreground/60 transition-colors shrink-0 cursor-grab active:cursor-grabbing" />}
+                          {!normalizedQuery && <GripVertical className="absolute left-0 h-2.5 w-2.5 text-transparent group-hover/item:text-muted-foreground/60 transition-colors shrink-0 cursor-grab active:cursor-grabbing" />}
                           <item.icon className="shrink-0 h-4 w-4" />
                           <span className="truncate">{item.label}</span>
                           <div className="ml-auto flex items-center gap-1">
@@ -1045,10 +1058,10 @@ export function Sidebar() {
                             <button
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(item.id); }}
                               className={cn(
-                                "transition-opacity",
+                                "overflow-hidden transition-opacity",
                                 favorites.has(item.id)
                                   ? "text-amber-400 opacity-100"
-                                  : "text-muted-foreground/40 opacity-0 group-hover/item:opacity-100"
+                                  : "w-0 text-muted-foreground opacity-0 group-hover/item:w-3 group-hover/item:opacity-100 focus-visible:w-3 focus-visible:opacity-100"
                               )}
                             >
                               <Star className={cn("h-3 w-3", favorites.has(item.id) && "fill-current")} />
@@ -1115,13 +1128,10 @@ export function Sidebar() {
                 "focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:outline-none",
                 collapsed ? "justify-center p-2" : "px-2.5 py-1.5",
                 isActive
-                  ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  ? "bg-amber-500/10 text-foreground [&>svg]:text-amber-400 border border-transparent"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
               )}
             >
-              {isActive && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full bg-amber-500" />
-              )}
               <item.icon className={cn("shrink-0", collapsed ? "h-4.5 w-4.5" : "h-4 w-4")} />
               {!collapsed && <span className="truncate">{item.label}</span>}
             </Link>

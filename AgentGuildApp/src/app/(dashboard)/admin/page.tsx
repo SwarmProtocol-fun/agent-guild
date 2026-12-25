@@ -370,7 +370,7 @@ export default function AdminPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="submissions">
-        <TabsList className="bg-muted/50">
+        <TabsList>
           <TabsTrigger value="submissions">
             Submissions {stats?.pendingReviews ? `(${stats.pendingReviews})` : ""}
           </TabsTrigger>

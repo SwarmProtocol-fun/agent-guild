@@ -5,7 +5,8 @@
  * Supports multi-stage pipeline: intake → security_scan → sandbox → product_review → decision.
  *
  * GET  ?status=pending&collection=community|agents&stage=security_scan
- * POST { itemId, action: "advance"|"approve"|"reject"|"request_changes", collection?, reviewComment?, skipTo? }
+ * POST { itemId, action: "advance"|"approve"|"reject"|"request_changes", collection?, reviewComment?, skipTo?, manifestHash? }
+ *      manifestHash is required to approve a third-party mod: the listing's remoteManifestHash as reviewed.
  *
  * Auth: Platform admin only
  */
@@ -20,6 +21,7 @@ import {
     type SubmissionStage,
 } from "@/lib/submission-protocol";
 import { recordAuditEntry } from "@/lib/audit-log";
+import { approveRemoteListing, RemoteModError } from "@/lib/mods/remote/store";
 
 const COLLECTIONS = {
     community: "communityMarketItems",
@@ -141,6 +143,15 @@ export async function POST(req: NextRequest) {
         }
 
         case "approve": {
+            // Third-party mods: manifestHash says which manifest was reviewed.
+            if (col === "community" && current.remoteManifest) {
+                try {
+                    await approveRemoteListing(itemId, body.manifestHash, "platform-admin");
+                } catch (err) {
+                    if (err instanceof RemoteModError) return Response.json({ error: err.message }, { status: err.status });
+                    throw err;
+                }
+            }
             newStatus = "approved";
             newStage = "decision";
             newEntry.stage = currentStage;

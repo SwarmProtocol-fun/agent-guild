@@ -1,0 +1,33 @@
+{
+  "id": "x-dice-roller",
+  "name": "Dice Roller",
+  "version": "1.0.0",
+  "description": "Rolls dice for agents. A starter for building third-party Swarm mods.",
+  "agentGuildApi": 1,
+  "baseUrl": "https://dice.example.com",
+  "permissions": [],
+  "tools": [
+    {
+      "name": "roll_dice",
+      "description": "Roll one or more dice and return each result and the total.",
+      "method": "POST",
+      "path": "/roll",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sides": { "type": "integer", "minimum": 2, "maximum": 1000 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": ["sides"]
+      }
+    },
+    {
+      "name": "roll_stats",
+      "description": "How many rolls your organization has made since the server started.",
+      "method": "GET",
+      "path": "/stats",
+      "input_schema": { "type": "object", "properties": {} }
+    }
+  ],
+  "panels": [{ "id": "main", "title": "Dice Roller", "icon": "Sparkles", "path": "/panel" }]
+}

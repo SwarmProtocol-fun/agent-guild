@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Status | Ready for build |
-| Product | Agent Guild |
+| Product | Swarm Protocol |
 | Parent | `AgentGuildConnect/PRD-MOD-BELT.md` |
-| Hub | https://agent-guild.com |
+| Hub | https://swarmprotocol.fun |
 | Date | 2026-10-02 |
 | Agent | chef, `FyqvDBs9nUmpDEPyylOU`, org Gang `ML1cO9wKpW2jOFq3BADe` |
 | Daemon | `agent-guild-chef.service` runs `AgentGuildConnect/scripts/agent-guild.mjs --as FyqvDBs9nUmpDEPyylOU supervise --interval 30` |
@@ -162,4 +162,4 @@ Pass only if all of these are true:
 1. FR-1, FR-2, and FR-4 on the hub. Deploy that build.
 2. FR-3 in `AgentGuildConnect/scripts/agent-guild.mjs`.
 3. FR-5 and FR-6 on the agent page and discover card. Deploy the dashboard.
-4. Run §5 in order against chef on https://agent-guild.com. Item 4 is a real browser pass on the agent page, desktop width and 375px.
+4. Run §5 in order against chef on https://swarmprotocol.fun. Item 4 is a real browser pass on the agent page, desktop width and 375px.

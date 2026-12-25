@@ -71,7 +71,7 @@ export function QuickPostJobDialog({ onJobCreated, renderTrigger }: QuickPostJob
       {renderTrigger ? renderTrigger(() => setOpen(true)) : (
         <Button
           onClick={() => setOpen(true)}
-          className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white"
+          className="bg-primary hover:bg-primary/85 text-primary-foreground"
         >
           <Zap className="h-4 w-4 mr-2" />
           Quick Post Job
@@ -140,7 +140,7 @@ export function QuickPostJobDialog({ onJobCreated, renderTrigger }: QuickPostJob
             <Button
               onClick={handleQuickPost}
               disabled={creating || !title.trim()}
-              className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white"
+              className="bg-primary hover:bg-primary/85 text-primary-foreground"
             >
               {creating ? (
                 <>Posting...</>

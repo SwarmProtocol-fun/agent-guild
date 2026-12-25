@@ -434,20 +434,22 @@ service cloud.firestore {
     // ── Category C: genuinely shared/cross-org by design ────────────────
     // marketplaceAgents: public marketplace listings (src/lib/skills.ts's
     // getMarketplaceAgents queries status == "approved" with no org
-    // filter — meant to be browsed by any org). Writable only by the
-    // publishing creator (`authorWallet`).
+    // filter — meant to be browsed by any org). Created and changed only by
+    // the server (/api/v1/marketplace/publish and admin review), because
+    // `status` decides what's approved; the creator may delete their own.
     match /marketplaceAgents/{docId} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.authorWallet == request.auth.uid;
-      allow update, delete: if request.auth != null && resource.data.authorWallet == request.auth.uid;
+      allow create, update: if false;
+      allow delete: if request.auth != null && resource.data.authorWallet == request.auth.uid;
     }
     // communityMarketItems: same pattern (src/lib/skills.ts's
     // getCommunityItems / submitMarketItem) — public community listings,
-    // writable only by their submitter (`submittedBy`).
+    // server-written so nobody can approve their own; the submitter may
+    // delete theirs.
     match /communityMarketItems/{docId} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.submittedBy == request.auth.uid;
-      allow update, delete: if request.auth != null && resource.data.submittedBy == request.auth.uid;
+      allow create, update: if false;
+      allow delete: if request.auth != null && resource.data.submittedBy == request.auth.uid;
     }
     // agentRatings / communityItemRatings: reviews of a shared marketplace
     // item, queried and displayed by packageId/itemId across every org

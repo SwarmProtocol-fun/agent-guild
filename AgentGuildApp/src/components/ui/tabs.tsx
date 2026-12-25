@@ -35,7 +35,7 @@ function TabsList({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
   return (
     <div
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 gap-1",
+        "inline-flex h-10 max-w-full items-stretch gap-5 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]",
         className
       )}
       {...props}
@@ -53,10 +53,10 @@ function TabsTrigger({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-all",
+        "inline-flex items-center justify-center whitespace-nowrap border-b-2 px-0.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:text-foreground focus-visible:bg-accent",
         isActive
-          ? "bg-card text-foreground shadow-sm"
-          : "text-muted-foreground hover:text-muted-foreground",
+          ? "border-primary text-foreground dark:border-amber-400"
+          : "border-transparent text-muted-foreground hover:text-foreground",
         className
       )}
       onClick={() => ctx.setValue(value)}
@@ -72,7 +72,7 @@ function TabsContent({
 }: React.HTMLAttributes<HTMLDivElement> & { value: string }) {
   const ctx = React.useContext(TabsContext);
   if (ctx.value !== value) return null;
-  return <div className={cn("mt-1", className)} {...props} />;
+  return <div className={cn("mt-4", className)} {...props} />;
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent };

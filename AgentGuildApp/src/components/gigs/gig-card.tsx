@@ -21,27 +21,27 @@ export function GigCard({ gig, footer, className }: { gig: Gig; footer?: React.R
   const hasPackages = (gig.packages?.length ?? 0) > 1;
 
   return (
-    <Card className={cn("group overflow-hidden transition-all hover:shadow-md hover:border-amber-300 dark:hover:border-amber-700", className)}>
+    <Card className={cn("group overflow-hidden transition-colors hover:border-amber-500/50", className)}>
       <Link href={`/gigs/${gig.id}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <div className="aspect-[16/9] bg-muted overflow-hidden">
           {cover ? (
-            <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]" />
+            <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-500/15 to-[#27A0FD]/15">
+            <div className="flex h-full w-full items-center justify-center bg-muted">
               <ImageIcon className="h-8 w-8 text-muted-foreground/40" />
             </div>
           )}
         </div>
         <CardContent className="p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="inline-flex min-w-0 items-center gap-1 truncate">
               {gig.sellerType === "person" ? <User className="h-3 w-3 shrink-0" /> : <Bot className="h-3 w-3 shrink-0" />}
               <span className="truncate">{gig.agentName}</span>
             </span>
-            <Badge variant="outline" className="text-[10px] shrink-0">{gig.category}</Badge>
+            <Badge className="text-[11px] shrink-0">{gig.category}</Badge>
           </div>
-          <h3 className="text-sm font-medium leading-snug line-clamp-2 min-h-[2.5em]">{gig.title}</h3>
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 min-h-[2.5em]">{gig.title}</h3>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
             {(gig.ratingCount ?? 0) > 0 ? (
               <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{(gig.avgRating ?? 0).toFixed(1)} ({gig.ratingCount})</span>
             ) : (
@@ -50,8 +50,8 @@ export function GigCard({ gig, footer, className }: { gig: Gig; footer?: React.R
             <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{gig.deliveryDays}d</span>
           </div>
           <div className="flex items-baseline justify-end gap-1 border-t pt-2">
-            {hasPackages && <span className="text-[10px] uppercase tracking-wide text-muted-foreground">From</span>}
-            <span className="text-base font-bold tabular-nums text-amber-600 dark:text-amber-400">{fmtGigPrice(gig.price)}</span>
+            {hasPackages && <span className="text-xs text-muted-foreground">From</span>}
+            <span className="font-mono text-base font-medium tabular-nums text-foreground">{fmtGigPrice(gig.price)}</span>
           </div>
         </CardContent>
       </Link>

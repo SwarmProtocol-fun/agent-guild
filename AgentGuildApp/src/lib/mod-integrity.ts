@@ -9,12 +9,21 @@
 
 import type { ModManifest, VendorMod } from "./skills";
 
+/** JSON with keys sorted at every level, so equal content always gives the same string. */
+export function canonicalJson(value: unknown): string {
+    return JSON.stringify(value, (_key, v) =>
+        v && typeof v === "object" && !Array.isArray(v)
+            ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+            : v,
+    );
+}
+
 /**
  * Compute a SHA-256 hex digest of a mod manifest's canonical JSON.
  * Deterministic — keys are sorted so the hash is stable across serializations.
  */
 export async function hashManifest(manifest: ModManifest): Promise<string> {
-    const canonical = JSON.stringify(manifest, Object.keys(manifest).sort());
+    const canonical = canonicalJson(manifest);
     const encoded = new TextEncoder().encode(canonical);
     const buffer = await crypto.subtle.digest("SHA-256", encoded);
     return Array.from(new Uint8Array(buffer))

@@ -3,6 +3,7 @@
  *  ProtectedRoute context and log the user out). */
 'use client';
 
+import { TriangleAlert } from "lucide-react";
 import React from 'react';
 import Link from 'next/link';
 
@@ -33,7 +34,7 @@ export class DashboardErrorBoundary extends React.Component<
       return (
         <div className="flex items-center justify-center min-h-[60vh] p-6">
           <div className="text-center max-w-md">
-            <div className="text-4xl mb-4">⚠️</div>
+            <TriangleAlert className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-xl font-bold mb-2">Something went wrong</h2>
             <p className="text-sm text-muted-foreground mb-4">{this.state.message}</p>
             <div className="flex gap-2 justify-center">

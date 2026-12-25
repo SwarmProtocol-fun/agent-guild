@@ -37,6 +37,25 @@ jobs:
       - run: npm ci
       - run: npm run lint || true
 
+  typecheck:
+    name: Typecheck (AgentGuildApp)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AgentGuildApp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: AgentGuildApp/package-lock.json
+      - run: npm ci
+      # `next build` skips type errors (see next.config.ts), so this job is the
+      # only check that catches them. typegen writes the route types tsc needs.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+
   test:
     name: Test (AgentGuildApp)
     runs-on: ubuntu-latest
@@ -57,7 +76,7 @@ jobs:
 
   build:
     name: Build (AgentGuildApp)
-    needs: [lint, test]
+    needs: [lint, typecheck, test]
     runs-on: ubuntu-latest
     defaults:
       run:

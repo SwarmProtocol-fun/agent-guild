@@ -187,7 +187,8 @@ describe("the tick", () => {
     store.applyPaperFill.mockImplementation(async () => ({ realized: 0, cash: 990 }));
     const r = await runPolymarketTick(T15 + 620_000);
     expect(r.entered).toBe(1);
-    const legs = store.applyPaperFill.mock.calls.map((c) => ({ token: (c[2] as { tokenId: string }).tokenId, shares: (c[4] as { shares: number }).shares }));
+    const fills = store.applyPaperFill.mock.calls as unknown as [string, string, { tokenId: string }, string, { shares: number }][];
+    const legs = fills.map(([, , market, , fill]) => ({ token: market.tokenId, shares: fill.shares }));
     expect(legs.map((l) => l.token)).toEqual(["c15-up", "c5-down"]);
     expect(legs[0].shares).toBe(legs[1].shares);
   });

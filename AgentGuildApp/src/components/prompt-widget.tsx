@@ -103,7 +103,7 @@ export function PromptWidget({ onDispatch, agents }: PromptWidgetProps) {
                 size="sm" 
                 onClick={handleSend}
                 disabled={!prompt.trim() || isDispatching}
-                className="bg-amber-500 hover:bg-amber-600 text-black px-4"
+                className="bg-amber-500 hover:bg-amber-600 text-white px-4"
               >
                 {isDispatching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

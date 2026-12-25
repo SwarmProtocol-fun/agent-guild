@@ -140,7 +140,7 @@ function NoOrgsState() {
         </p>
       </div>
       <Link href="/onboarding">
-        <Button className="bg-amber-600 hover:bg-amber-700 text-black">
+        <Button className="bg-amber-600 hover:bg-amber-700 text-white">
           Create Organization
         </Button>
       </Link>
@@ -161,7 +161,7 @@ function NoAgentsState() {
         </p>
       </div>
       <Link href="/onboarding">
-        <Button className="bg-amber-600 hover:bg-amber-700 text-black">
+        <Button className="bg-amber-600 hover:bg-amber-700 text-white">
           Register Agent
         </Button>
       </Link>

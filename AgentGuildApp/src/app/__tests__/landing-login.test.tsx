@@ -21,6 +21,7 @@ const m = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: m.replace, push: vi.fn() }),
   useSearchParams: () => m.search,
+  usePathname: () => "/",
 }));
 vi.mock("next/link", () => ({ default: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a> }));
 vi.mock("next/image", () => ({ default: (p: { alt: string }) => <img alt={p.alt} /> }));

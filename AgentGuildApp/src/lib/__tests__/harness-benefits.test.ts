@@ -11,9 +11,6 @@ const PAYOUT = "GXuDkGjF1jYKTrARUmrDuMP9SDVb6WtfmcmrorgZnF4";
 function input(over: Partial<HarnessBenefitInput> = {}): HarnessBenefitInput {
   const resolved = resolveBenefitPolicy(over.creditScore ?? 680);
   return {
-    creditScore: resolved.creditScore,
-    policy: resolved.policy,
-    adjustments: resolved.adjustments,
     openJobs: [],
     activeTasks: 0,
     wallets: [],

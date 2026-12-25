@@ -145,6 +145,10 @@ export async function POST(req: NextRequest) {
           break;
         }
         case "approve":
+          if (current.remoteManifest) {
+            results.push({ id: itemId, status: "error", stage: currentStage, error: "Third-party mods must be opened and approved one at a time" });
+            continue;
+          }
           newStatus = "approved";
           newStage = "decision";
           newEntry.result = "passed";

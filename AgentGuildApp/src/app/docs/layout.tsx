@@ -2,6 +2,7 @@
 "use client";
 
 import { HeaderWrapper as Header } from "@/components/header-wrapper";
+import { PublicHeader } from "@/components/public-header";
 import { Sidebar } from "@/components/sidebar";
 import { useWalletAccount } from "@/lib/wallet";
 
@@ -15,7 +16,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
                 <Header />
                 <div className="flex">
                     <Sidebar />
-                    <main className="flex-1 min-w-0 overflow-x-hidden p-6">{children}</main>
+                    <main className="app-main flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6">{children}</main>
                 </div>
             </div>
         );
@@ -24,18 +25,8 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
     // If not logged in, show docs standalone (from landing page)
     return (
         <div className="min-h-screen bg-background">
-            <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/50 dark:bg-black/50 backdrop-blur-xl">
-                <div className="flex h-16 items-center justify-between px-6 max-w-7xl mx-auto">
-                    <a href="/" className="flex items-center gap-2">
-                        <span className="text-xl font-bold text-[#7221FA]">Swarm Protocol</span>
-                        <span className="text-xs text-muted-foreground">/ Docs</span>
-                    </a>
-                    <a href="/" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                        ← Back to Home
-                    </a>
-                </div>
-            </header>
-            <main className="flex-1 min-w-0 overflow-x-hidden p-6">{children}</main>
+            <PublicHeader />
+            <main className="app-main flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6">{children}</main>
         </div>
     );
 }

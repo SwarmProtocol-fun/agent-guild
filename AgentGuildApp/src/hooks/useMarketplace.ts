@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useOrg } from "@/contexts/OrgContext";
 import { HIDDEN_MOD_IDS } from "@/lib/hidden-features";
+import { isRemoteModId } from "@/lib/mods/remote/manifest";
 import { useWalletAccount } from "@/lib/wallet";
 import { useSession } from "@/contexts/SessionContext";
 import {
@@ -260,7 +261,8 @@ export function useMarketplace() {
 
     const allItems: Skill[] = useMemo(() => {
         const communitySkills: Skill[] = communityItems.map((c) => ({
-            id: `community-${c.id}`,
+            // Third-party mods go by their mod id, which their page and install use.
+            id: c.remoteModId ?? `community-${c.id}`,
             name: c.name,
             description: c.description,
             type: c.type,
@@ -280,6 +282,7 @@ export function useMarketplace() {
         const map = new Map<string, CommunityMarketItem>();
         for (const c of communityItems) {
             map.set(`community-${c.id}`, c);
+            if (c.remoteModId) map.set(c.remoteModId, c);
             map.set(c.id, c);
         }
         return map;
@@ -448,6 +451,11 @@ export function useMarketplace() {
     // ── Handlers ──
 
     const handleGet = useCallback(async (skillId: string) => {
+        // Third-party mods need the owner to see what they can access first.
+        if (isRemoteModId(skillId)) {
+            router.push(`/market/${skillId}`);
+            return;
+        }
         if (!currentOrg || (!account && !authenticated)) return;
         setBusyId(skillId);
         try {
@@ -465,9 +473,13 @@ export function useMarketplace() {
         } finally {
             setBusyId(null);
         }
-    }, [currentOrg, account, authenticated, userAddress, inventoryMap, loadInventory]);
+    }, [currentOrg, account, authenticated, userAddress, inventoryMap, loadInventory, router]);
 
     const handleRemove = useCallback(async (item: OwnedItem) => {
+        if (isRemoteModId(item.skillId)) {
+            router.push(`/market/${item.skillId}`);
+            return;
+        }
         const dependents = SKILL_REGISTRY.filter(
             (s) => s.requires?.includes(item.skillId) && inventoryMap.has(s.id)
         );
@@ -484,7 +496,7 @@ export function useMarketplace() {
         } finally {
             setBusyId(null);
         }
-    }, [inventoryMap, loadInventory]);
+    }, [inventoryMap, loadInventory, router]);
 
     const handleGetBundle = useCallback(async (bundleId: string) => {
         if (!currentOrg || !account) return;

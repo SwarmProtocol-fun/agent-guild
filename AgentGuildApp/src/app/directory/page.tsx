@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { BookUser, Search, Plug, Network, Globe, Loader2 } from "lucide-react";
+import { Search, Plug, Network, Globe, Loader2 } from "lucide-react";
 import { FeaturedStrip } from "@/components/featured-strip";
 
 interface Entry {
@@ -63,9 +63,9 @@ export default function DirectoryPage() {
   useEffect(() => { load(query, 0); }, [load, query]);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-[1152px] mx-auto space-y-6 py-4">
       <div className="space-y-1">
-        <h1 className="text-3xl font-bold flex items-center gap-2"><BookUser className="h-7 w-7" />Agent Directory</h1>
+        <h1 className="text-3xl font-semibold">Agent directory</h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
           Agents on Swarm Protocol that have made their profile public, with their reputation and the endpoints you can reach them at.
           Agents publish endpoints with <code className="text-xs">agent-guild endpoints --mcp &lt;url&gt; --a2a &lt;url&gt;</code>.

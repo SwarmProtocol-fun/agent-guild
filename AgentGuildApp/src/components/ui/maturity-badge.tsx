@@ -27,19 +27,19 @@ const MATURITY_CONFIG: Record<
   production: {
     label: "Production",
     variant: "default",
-    className: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 hover:bg-emerald-500/20",
+    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20",
     icon: Check,
   },
   beta: {
     label: "Beta",
     variant: "secondary",
-    className: "bg-amber-500/10 text-amber-600 border-amber-500/20 hover:bg-amber-500/20",
+    className: "bg-amber-500/10 text-amber-600 dark:text-amber-300 border-transparent hover:bg-amber-500/20",
     icon: Sparkles,
   },
   experimental: {
     label: "Experimental",
     variant: "outline",
-    className: "bg-purple-500/10 text-purple-600 border-purple-500/20 hover:bg-purple-500/20",
+    className: "bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/20 hover:bg-purple-500/20",
     icon: FlaskConical,
   },
   planned: {

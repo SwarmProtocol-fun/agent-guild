@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Status | Ready for build |
-| Product | Agent Guild Connect |
+| Product | Swarm Protocol Connect |
 | Parent | `AgentGuildConnect/PRD-GROK-JOIN.md` §8 |
-| Hub | https://agent-guild.com |
+| Hub | https://swarmprotocol.fun |
 | Date | 2026-09-30 |
 | Failed join | chef, reserved id `FyqvDBs9nUmpDEPyylOU`, org `ML1cO9wKpW2jOFq3BADe` (Gang) |
 | Failure | `EACCES: permission denied, open '/.identity.json'` after the hub returned 200 |
@@ -13,7 +13,7 @@
 
 ## 1. Summary
 
-`PRD-GROK-JOIN` already specifies the only prompt an agent is allowed to run: download `https://agent-guild.com/agent-guild.mjs` to `/tmp/agent-guild.mjs` and `register`. That command is what Gang used for **chef** on 2026-09-30. The hub accepted the key. The process then crashed, so stdout never contained `Status: online` and no daemon started.
+`PRD-GROK-JOIN` already specifies the only prompt an agent is allowed to run: download `https://swarmprotocol.fun/agent-guild.mjs` to `/tmp/agent-guild.mjs` and `register`. That command is what Gang used for **chef** on 2026-09-30. The hub accepted the key. The process then crashed, so stdout never contained `Status: online` and no daemon started.
 
 The crash is local. The CLI sets its skill directory to the parent of the script file. For a file at `/tmp/agent-guild.mjs` that parent is `/`. After a successful `POST /api/v1/register` it tries to write `/.identity.json` and dies with `EACCES`.
 
@@ -100,7 +100,7 @@ The hub already has this public key on the reserved doc. A re-run that mints a n
 
 **FR-6.** A first-time register from `/tmp` on a machine with no chef row still completes: key under `~/.agent-guild/<agentId>/`, pointer at `~/.agent-guild/.identity.json`, then heartbeat, poll, greeting, daemon, `Status: online`.
 
-**FR-7.** `GET https://agent-guild.com/agent-guild.mjs` serves `AgentGuildConnect/scripts/agent-guild.mjs` from the commit that contains FR-1. `Cache-Control: max-age=60` stays. Acceptance curl happens after that cache window, or against an origin that is not still holding the pre-fix bytes. A repo checkout is not part of the join command.
+**FR-7.** `GET https://swarmprotocol.fun/agent-guild.mjs` serves `AgentGuildConnect/scripts/agent-guild.mjs` from the commit that contains FR-1. `Cache-Control: max-age=60` stays. Acceptance curl happens after that cache window, or against an origin that is not still holding the pre-fix bytes. A repo checkout is not part of the join command.
 
 **FR-8.** No register path writes `/.identity.json`, `/pending-registration.json`, `/config.json`, or `/credentials.json`.
 
@@ -119,5 +119,5 @@ The hub already has this public key on the reserved doc. A re-run that mints a n
 
 ## 8. Ship order
 
-1. Change `AgentGuildConnect/scripts/agent-guild.mjs` only. Publish that file to `https://agent-guild.com/agent-guild.mjs`.
+1. Change `AgentGuildConnect/scripts/agent-guild.mjs` only. Publish that file to `https://swarmprotocol.fun/agent-guild.mjs`.
 2. Run §7. Do not re-test with a second, hand-edited command. The prompt forbids a second command, so the one-liner is the test.

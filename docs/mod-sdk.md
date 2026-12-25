@@ -1,5 +1,7 @@
 # Swarm Protocol Mod SDK
 
+> This page covers mods bundled into the app. To connect a mod that runs on your own server, see [remote-mods.md](remote-mods.md).
+
 Swarm Protocol is a workspace (the "editor"); mods are packages you add on top — like Unity packages or Unreal plugins. Core owns a small, versioned contract (`@agent-guild/sdk`); everything else is a mod.
 
 ## Install a mod
@@ -40,11 +42,11 @@ mods/my-mod/
 | **Events** | `server.ts` → `events` | Subscribe to core events. Needs `events:subscribe`. Today: `auth.login`. Mods can add events via `AgentGuildEventMap` declaration merging and emit them with `ctx.emit` (needs `events:emit`). |
 | **Setup** | `server.ts` → `setup(ctx)` | Runs once on first load. |
 
-See `AgentGuildApp/mods/hello-world/` for a working example of each.
+See `AgentGuildApp/mods/opengym/` for a small working example.
 
 ## Trust model — read this
 
-Mods are **trusted, in-process code** that an operator reviews before installing, the same as an npm dependency. Declared permissions gate the host APIs a mod receives, and a mod that throws is logged and contained (it can't crash core or other mods, and gets a 500/503 from its own routes). **This is not a sandbox**: a hostile mod can read env vars and the filesystem. Don't install mods you haven't read. A real isolation boundary (workers/iframes, per-mod credentials) is future work.
+Mods are **trusted, in-process code** that an operator reviews before installing, the same as an npm dependency. Declared permissions gate the host APIs a mod receives, and a mod that throws is logged and contained (it can't crash core or other mods, and gets a 500/503 from its own routes). **This is not a sandbox**: a hostile mod can read env vars and the filesystem. Don't install mods you haven't read. Code from outside developers should be a [remote mod](remote-mods.md) instead, which never runs in this process.
 
 ## Validation
 
@@ -56,4 +58,4 @@ Per-mod persistent storage, agent-skill registration, themes as mods, and third-
 
 ## Relationship to marketplace "mods"
 
-`docs/creating-mods.md` describes *marketplace listings* (behavioral prompt modifiers with a `ModManifest` of tools/workflows). Those are data records for the marketplace; **runtime mods** (this document) are code packages with a `agent-guild.mod.json`. They will converge — a marketplace listing will point at an installable runtime mod — but are separate today.
+`docs/creating-mods.md` describes *marketplace listings* (behavioral prompt modifiers with a `ModManifest` of tools/workflows). Those are data records for the marketplace; **runtime mods** (this document) are code packages with a `agent-guild.mod.json`. Bundled mods listed in the Market (`SKILL_REGISTRY`) only answer for organizations that installed them; routes marked `public` stay open.

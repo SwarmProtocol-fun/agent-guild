@@ -84,7 +84,7 @@ export default async function build({ scene, THREE, physics, setSky, loadGLTF, l
   physics.staticCollider(sg.scene, 'trimesh');
 
   // ── Interactive objects (GLB-per-state, with actions/state machines) ───────
-  // Agent Guild: resolved against this module, so the scene works under any base path (/dimsim/).
+  // Swarm Protocol: resolved against this module, so the scene works under any base path (/dimsim/).
   const objectsUrl = new URL('./objects/', import.meta.url);
   const manifest = await fetch(new URL('manifest.json', objectsUrl)).then((r) => r.json());
 

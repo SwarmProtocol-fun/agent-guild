@@ -9,13 +9,14 @@
 import { NextRequest } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
-import { requirePlatformAdmin } from "@/lib/auth-guard";
+import { getWalletAddress, requirePlatformAdmin } from "@/lib/auth-guard";
 import { recordAuditEntry } from "@/lib/audit-log";
 import {
   getNextStage, getStartingStage, updatePublisherStats, runSecurityScan,
   type ReviewEntry, type SubmissionStage,
 } from "@/lib/submission-protocol";
 import type { PermissionScope } from "@/lib/skills";
+import { approveRemoteListing, RemoteModError } from "@/lib/mods/remote/store";
 
 const COLLECTIONS = {
   community: "communityMarketItems",
@@ -172,6 +173,14 @@ export async function POST(
     }
 
     case "approve": {
+      if (col === "community" && current.remoteManifest) {
+        try {
+          await approveRemoteListing(id, body.manifestHash, getWalletAddress(req) ?? "platform-admin");
+        } catch (err) {
+          if (err instanceof RemoteModError) return Response.json({ error: err.message }, { status: err.status });
+          throw err;
+        }
+      }
       newStatus = "approved";
       newStage = "decision";
       newEntry.stage = currentStage;

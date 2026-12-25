@@ -15,14 +15,16 @@ import {
     acquireItem, removeFromInventory, getOwnedItems,
 } from "@/lib/skills";
 import { useSkin, SKINS } from "@/contexts/SkinContext";
-import {
-    ArrowLeft, Download, Trash2, Check, Loader2,
-    ShieldCheck, Users, Shield, CreditCard,
-    Wrench, Zap, BookOpen, Code2, Bot,
-    ChevronDown, ChevronRight, Copy, CheckCircle2,
-} from "lucide-react";
+import { RemoteModDetail } from "@/components/mods/remote-mod-detail";
+import { isRemoteModId } from "@/lib/mods/remote/manifest";
+import { ArrowLeft, Download, Trash2, Check, Loader2, ShieldCheck, Users, Shield, CreditCard, Wrench, Zap, BookOpen, Code2, Bot, ChevronDown, ChevronRight, Copy, CheckCircle2, SearchX } from "lucide-react";
 
 export default function MarketItemPage() {
+    const itemId = useParams().id as string;
+    return isRemoteModId(itemId) ? <RemoteModDetail key={itemId} modId={itemId} /> : <RegistryItemPage />;
+}
+
+function RegistryItemPage() {
     const params = useParams();
     const router = useRouter();
     const { currentOrg } = useOrg();
@@ -101,7 +103,7 @@ export default function MarketItemPage() {
     if (!item) {
         return (
             <div className="max-w-4xl mx-auto px-6 py-16 text-center">
-                <div className="text-6xl mb-4 opacity-30">🔍</div>
+                <SearchX className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 <h1 className="text-2xl font-bold mb-2">Item Not Found</h1>
                 <p className="text-muted-foreground mb-6">
                     This marketplace item doesn&apos;t exist or has been removed.

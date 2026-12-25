@@ -20,11 +20,13 @@
  *   - Firebase env vars in .env.local
  */
 
-import * as dotenv from "dotenv";
+import * as fs from "fs";
 import * as path from "path";
 
-dotenv.config({ path: path.join(__dirname, "../.env.local") });
-dotenv.config({ path: path.join(__dirname, "../.env") });
+for (const name of [".env.local", ".env"]) {
+    const file = path.join(__dirname, "..", name);
+    if (fs.existsSync(file)) process.loadEnvFile(file);
+}
 
 import { initializeApp, getApps } from "firebase/app";
 import {

@@ -5,7 +5,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Flag, Paperclip, Mic, Square, X, Download, GripVertical } from "lucide-react";
+import { Flag, Paperclip, Mic, Square, X, Download, GripVertical, MessageSquare, Sparkles } from "lucide-react";
 import {
   uploadFiles,
   uploadVoiceRecording,
@@ -668,7 +668,7 @@ export default function ChatPage() {
   /* ── Render ── */
 
   return (
-    <div className="flex flex-col h-[calc(100vh-5rem)]">
+    <div className="flex flex-col h-[calc(100vh-6rem)]">
       {error && (
         <div className="p-2 rounded-md bg-red-950/40 border border-red-500/30 text-sm text-red-400 mx-4 mt-2">
           {error}
@@ -915,7 +915,7 @@ export default function ChatPage() {
                 {messages.length === 0 ? (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
                     <div className="text-center">
-                      <div className="text-5xl mb-4">✨</div>
+                      <Sparkles className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                       <p className="text-lg font-medium mb-1">New conversation</p>
                       <p className="text-sm text-muted-foreground">Send a message to get started</p>
                     </div>
@@ -948,7 +948,7 @@ export default function ChatPage() {
                               {showSender && (
                                 <div
                                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${isAgent
-                                    ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white"
+                                    ? "bg-primary text-primary-foreground"
                                     : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white"
                                     }`}
                                 >
@@ -1186,7 +1186,7 @@ export default function ChatPage() {
           ) : (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
-                <div className="text-6xl mb-4">💬</div>
+                <MessageSquare className="mx-auto mb-4 h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 <p className="text-lg font-medium mb-2">Welcome to Chat</p>
                 <p className="text-sm text-muted-foreground mb-4">
                   Create a new conversation to get started

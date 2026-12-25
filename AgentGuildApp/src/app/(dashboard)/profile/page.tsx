@@ -57,11 +57,11 @@ export default function ProfilePage() {
   const truncated = addr.slice(0, 6) + "..." + addr.slice(-4);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-6 md:p-10">
+    <div className="py-4 md:py-8">
       <div className="max-w-lg mx-auto">
-        <SpotlightCard className="p-0 border-[#1a1a2e] bg-[#0f0f1a]" spotlightColor="rgba(212, 168, 83, 0.1)">
+        <SpotlightCard className="rounded-xl border border-border bg-card" spotlightColor="rgba(212, 168, 83, 0.1)">
           <CardHeader>
-            <CardTitle className="text-[#d4a853]">Profile</CardTitle>
+            <CardTitle>Profile</CardTitle>
             <p className="text-sm text-muted-foreground font-mono">{truncated}</p>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -74,7 +74,6 @@ export default function ProfilePage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Enter your name..."
-                className="bg-[#1a1a2e] border-[#2a2a3e] focus:border-[#d4a853] text-white"
               />
             </div>
             <div className="space-y-2">
@@ -87,15 +86,15 @@ export default function ProfilePage() {
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Tell us about yourself..."
                 rows={4}
-                className="bg-[#1a1a2e] border-[#2a2a3e] focus:border-[#d4a853] text-white resize-none"
+                className="resize-none"
               />
             </div>
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="w-full bg-[#d4a853] hover:bg-[#c49a48] text-white font-semibold"
+              className="w-full"
             >
-              {saving ? "Saving..." : saved ? "✓ Saved!" : "Save Profile"}
+              {saving ? "Saving..." : saved ? "Saved" : "Save profile"}
             </Button>
           </CardContent>
         </SpotlightCard>
